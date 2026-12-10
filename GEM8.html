@@ -1190,9 +1190,10 @@
     }
 
     .demo-theater {
-      width: 100%;
-      aspect-ratio: 16 / 10;
-      max-height: 66svh;
+      width: min(100%, 41svh);
+      aspect-ratio: 9 / 16;
+      max-height: 73svh;
+      margin-inline: auto;
       position: relative;
       display: flex;
       align-items: center;
@@ -1683,7 +1684,7 @@
       }
 
       .chapter-rail { display: none; }
-      .demo-theater { aspect-ratio: 16 / 10; }
+      .demo-theater { width: min(100%, 40svh); }
       .horus-companion { width: 148px; }
       .horus-showcase {
         grid-template-columns: 1fr;
@@ -2091,16 +2092,16 @@
           "durationSeconds": 120,
           "rubricCue": "1:15–3:15 · Embedded demo",
           "presenterNotes": [
-            "Start the video at 1:15. Leave narration to the recording. At 3:15, move to the route decision slide and pick up with Elevator B."
+            "Start the video at 1:15. Leave narration to the recording. At 3:15, advance to the route decision slide and revisit the switch to Elevator B."
           ],
           "content": {
             "eyebrow": "Two-minute app demo",
             "headline": "One group, one shared plan",
             "media": {
               "type": "video",
-              "videoSrc": "media/demo.mp4?v=group-visit",
-              "fallbackImageSrc": "media/demo-poster.jpg?v=group-visit",
-              "alt": "Narrated group visit, itinerary blend, step-free floor map and simulated indoor reroute",
+              "videoSrc": "media/demo.mp4?v=mobile-visit",
+              "fallbackImageSrc": "media/demo-poster.jpg?v=mobile-visit",
+              "alt": "Portrait walkthrough of planning together, choosing a tour, step-free rerouting, feedback and saving a next visit",
               "placeholderTitle": "Group visit demo",
               "placeholderHint": "Open the local demo MP4 from the media folder."
             }
@@ -2117,7 +2118,7 @@
           "durationSeconds": 45,
           "rubricCue": "3:15–4:00 · Live",
           "presenterNotes": [
-            "The group is still heading to the Craft and Materials Trail. Their route starts at the Grand Hall, the landmark selected in the demo. Horus matches that landmark to a node on the ground floor. The route graph connects corridors to lifts and galleries. Step-free is a hard filter, so the engine drops stair links first. The shortest route initially uses Elevator A. When the sample signal marks the main concourse busy, the engine adds a cost to that corridor. The quieter path uses the side concourse and Elevator B. The destination and access preference stay the same."
+            "During the standard tour, the group was heading to the Craft and Materials Trail. Their route starts at the Grand Hall, the landmark selected in the demo. Horus matches that landmark to a node on the ground floor. The route graph connects corridors to lifts and galleries. Step-free is a hard filter, so the engine drops stair links first. The shortest route initially uses Elevator A. When the sample signal marks the main concourse busy, the engine adds a cost to that corridor. The quieter path uses the side concourse and Elevator B. The destination and access preference stay the same."
           ],
           "content": {
             "eyebrow": "How the reroute worked",
@@ -2193,13 +2194,13 @@
           "durationSeconds": 20,
           "rubricCue": "4:40–5:00 · Live",
           "presenterNotes": [
-            "The group agreed on a plan with something for the children and something the friends wanted to see. They saved it before arrival. Inside GEM, Horus offered a quieter route that everyone could use. The group could stay together and spend their time exploring."
+            "The group agreed on a plan that worked for children and friends. They adapted it inside GEM and stayed together. At the end, Nour left feedback and saved another visit in her profile, ready for next time."
           ],
           "content": {
             "eyebrow": "The visitor outcome",
             "projectName": "HORUS",
             "takeaway": "The group agreed on a visit before arriving and adapted it inside GEM.",
-            "ask": "One shared plan. The same next stop by a quieter, step-free route.",
+            "ask": "The group stayed together, shared feedback, and left with a plan for next time.",
             "teamCredits": "GEM Hackathon Team",
             "contactLink": "mvp/index.html",
             "contactLabel": "Open Horus ↗"
