@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5efe4">
+  <link rel="icon" href="data:,">
+  <title>HORUS · GEM Personalized Visitor Experience MVP</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-avatar">
+          <img src="../media/horus-falcon-companion.png" alt="Horus companion emblem">
+        </div>
+        <div>
+          <div class="brand-title">HORUS · GEM Companion</div>
+          <div class="brand-sub">Personalized Visitor Experience · Interactive Demo</div>
+        </div>
+      </div>
+      <div class="topbar-meta" aria-label="Visit summary">
+        <span class="pill pill-teal" id="hdr-identity">Nour · Explorer</span>
+        <span class="pill pill-gold" id="hdr-points">50 pts</span>
+        <span class="pill" id="hdr-visit-count">Visit #1</span>
+        <button type="button" class="btn-ghost" id="btn-reset-demo">Reset demo</button>
+      </div>
+    </header>
+
+    <!-- Connected 4-Stage Journey Stepper -->
+    <nav class="stepper" aria-label="Visitor journey stages">
+      <button type="button" class="step-tab is-active" data-stage="before">
+        <span class="step-num">1</span>
+        <span>
+          <span class="step-tab-label">Before Visit</span>
+          <span class="step-tab-title">Ticket, Profile &amp; Plan</span>
+        </span>
+      </button>
+      <button type="button" class="step-tab" data-stage="during">
+        <span class="step-num">2</span>
+        <span>
+          <span class="step-tab-label">During Visit</span>
+          <span class="step-tab-title">Map, Quests &amp; Adapt</span>
+        </span>
+      </button>
+      <button type="button" class="step-tab" data-stage="after">
+        <span class="step-num">3</span>
+        <span>
+          <span class="step-tab-label">After Visit</span>
+          <span class="step-tab-title">History &amp; Loyalty</span>
+        </span>
+      </button>
+      <button type="button" class="step-tab" data-stage="next">
+        <span class="step-num">4</span>
+        <span>
+          <span class="step-tab-label">Next Visit</span>
+          <span class="step-tab-title">Smarter Comeback</span>
+        </span>
+      </button>
+    </nav>
+
+    <!-- STAGE 1: BEFORE THE VISIT -->
+    <section class="stage-panel is-active" id="panel-before" aria-label="Before the visit">
+      <div class="grid-2">
+        <div class="card">
+          <span class="eyebrow">1.1 Your ticket details &amp; visit preferences</span>
+          <div class="ticket-pass">
+            <div>
+              <span class="pill pill-green" style="margin-bottom:4px;">Demo ticket · saved on this device</span>
+              <div class="stop-name" id="pass-summary">Nour Hassan · Ticket GEM-2026-8412</div>
+              <div class="stop-desc">This demo keeps visit history, stamps and rewards in this browser only.</div>
+            </div>
+            <div class="qr-mini" aria-hidden="true">
+              <span></span><span></span><span class="o"></span><span></span>
+              <span></span><span class="o"></span><span></span><span class="o"></span>
+              <span class="o"></span><span></span><span></span><span></span>
+              <span></span><span class="o"></span><span></span><span></span>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="inp-name">Visitor Name</label>
+              <input class="input" id="inp-name" value="Nour Hassan" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="inp-ticket">GEM Booking / Ticket Code</label>
+              <input class="input" id="inp-ticket" value="GEM-2026-8412" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label" id="identity-label">1.2 What would make this visit meaningful to you?</span>
+            <div class="choice-grid" id="identity-grid" role="group" aria-labelledby="identity-label"></div>
+          </div>
+
+          <div class="field">
+            <span class="field-label" id="followup-label">Adaptive follow-up</span>
+            <div class="toggle-row" id="followup-options" role="group" aria-labelledby="followup-label"></div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <span class="field-label" id="time-label">Available time</span>
+              <div class="toggle-row" id="time-options" role="group" aria-labelledby="time-label"></div>
+            </div>
+            <div class="field">
+              <span class="field-label" id="comfort-label">Access &amp; comfort</span>
+              <div class="toggle-row" role="group" aria-labelledby="comfort-label">
+                <button type="button" class="toggle-chip" id="toggle-stepfree" aria-pressed="false">Step-free preference</button>
+                <button type="button" class="toggle-chip" id="toggle-quiet" aria-pressed="false">Quiet / rest pacing</button>
+              </div>
+              <p class="field-help">Access notes are unverified demo examples. Ask museum staff for current step-free information.</p>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn-primary" id="btn-start-visit">Start suggested visit →</button>
+            <button type="button" class="btn-ghost" id="btn-generate-plan">Shuffle Suggestions</button>
+          </div>
+        </div>
+
+        <div class="card card-accent">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+            <span class="eyebrow">1.3 A suggested visit, yours to change</span>
+              <h2 class="card-title">Your Curated GEM Route</h2>
+            </div>
+            <span class="pill pill-gold" id="plan-duration-badge">Est. 119 min</span>
+          </div>
+          <p class="card-sub" id="plan-rationale"></p>
+          <div class="stop-list" id="before-plan-list"></div>
+          <p class="stop-desc">Tap <strong>Swap</strong> on any stop to tailor your route before arrival. Estimates include gallery transitions and rest buffers.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 2: DURING THE VISIT -->
+    <section class="stage-panel" id="panel-during" aria-label="During the visit">
+      <div class="grid-2 during-layout">
+        <!-- Left: Interactive Architectural Map & Adaptive Mood Controls -->
+        <div class="card during-map-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+            <span class="eyebrow">2.1 Your visit · demo guide</span>
+            <h2 class="card-title" id="during-gate-title">Gallery guide</h2>
+            </div>
+            <span class="pill pill-teal" id="during-progress-pill">0 / 4 visited</span>
+          </div>
+
+          <div class="mode-tabs" role="group" aria-label="Choose a guide mode">
+            <button type="button" class="mode-tab is-active" data-mode="regular">Regular Guide</button>
+            <button type="button" class="mode-tab" data-mode="single">Single Gamified</button>
+            <button type="button" class="mode-tab" data-mode="group">Group Gamified</button>
+          </div>
+
+          <div class="map-box">
+            <div class="map-caption">
+              <span>Illustrative floor-plan · location simulated</span>
+              <span id="map-access-tag">Route cues are demo-only</span>
+            </div>
+            <svg class="map-svg" id="gem-map-svg" viewBox="0 0 600 320" role="group" aria-label="Illustrative Grand Egyptian Museum map. Select a numbered stop or use the route list below."></svg>
+            <div class="map-legend" id="era-legend"></div>
+            <p class="map-note">Illustrative map and route only: positioning is simulated, and neither the venue plan, route, exhibit details, nor access cues are verified. Step-free notes and crowd labels are demo examples. Check current information with museum staff.</p>
+            <div class="route-list-wrap">
+              <h3 class="route-list-title">Route in words</h3>
+              <ol class="route-list" id="map-route-list" aria-label="Suggested route stops"></ol>
+            </div>
+          </div>
+
+          <div id="adapt-banner-slot"></div>
+
+          <div style="display:flex;flex-direction:column;gap:7px;">
+              <span class="eyebrow">2.4 Change the plan whenever you like</span>
+            <div class="btn-row">
+            <button type="button" class="btn-warn" id="btn-mood-bored">Show me something different</button>
+              <button type="button" class="btn-warn" id="btn-mood-crowded">Too Crowded</button>
+            <button type="button" class="btn-teal" id="btn-mood-break">Add a quiet break</button>
+              <button type="button" class="btn-ghost" id="btn-mood-short">Short on Time (-30m)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Current suggestion, story preview, quests/group & route progress -->
+        <div class="card card-accent during-guide-card">
+          <div class="stop-hero" id="active-stop-hero">
+            <img id="active-stop-img" src="../media/gem-atrium.jpg" alt="">
+            <div class="stop-hero-content">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <span id="active-stop-era"></span>
+                <span class="pill pill-green" id="active-stop-crowd">Calm Crowd · ~15m</span>
+              </div>
+              <h2 class="card-title" id="active-stop-title" style="font-size:1.28rem;">Colossus of Ramses II Atrium</h2>
+            </div>
+          </div>
+
+          <div class="turn-bar">
+            <span id="active-turn-cue"><strong>Next Landmark:</strong> Enter from Obelisk Plaza under the alabaster triangle.</span>
+            <span class="pill" id="active-walk-dist">80m</span>
+          </div>
+
+          <!-- Playable Horus Audio Story -->
+          <div class="audio-bar" id="audio-bar">
+            <button type="button" class="audio-play-btn" id="btn-audio-toggle" aria-label="Start story preview timer" aria-pressed="false">Start</button>
+            <div style="min-width:118px;">
+              <div class="stop-name" style="font-size:0.8rem;">Horus story preview</div>
+              <div class="stop-desc" id="audio-status" style="font-size:0.71rem;">Timer only · no audio</div>
+            </div>
+            <div class="waveform" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+
+          <p class="card-sub" id="active-stop-story"></p>
+          <div class="toggle-row" id="active-artifacts-row"></div>
+
+          <!-- Mode-specific interactive quest / group panel -->
+          <div id="mode-detail-box"></div>
+
+          <div class="btn-row">
+            <button type="button" class="btn-primary" id="btn-complete-stop">Mark Visited (+50 pts)</button>
+            <button type="button" class="btn-teal" id="btn-like-stop">Like this stop</button>
+            <button type="button" class="btn-ghost" id="btn-skip-stop">Skip Stop</button>
+            <button type="button" class="btn-ghost" id="btn-finish-visit" style="margin-left:auto;">Finish Visit →</button>
+          </div>
+
+          <div class="stop-list" id="during-stop-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 3: AFTER THE VISIT -->
+    <section class="stage-panel" id="panel-after" aria-label="After the visit">
+      <div class="grid-2">
+        <div class="card">
+          <span class="eyebrow">3.1 Saved Visit History &amp; Era Stamps</span>
+          <h2 class="card-title">Your GEM Journey Summary</h2>
+          <div class="stat-strip">
+            <div class="stat-tile"><strong id="stat-visited">0</strong><span>Attractions Visited</span></div>
+            <div class="stat-tile"><strong id="stat-quests">0</strong><span>Horus Quests Solved</span></div>
+            <div class="stat-tile"><strong id="stat-points">50</strong><span>Loyalty Points</span></div>
+          </div>
+          <div class="toggle-row" id="earned-stamps-row"></div>
+          <div class="stop-list" id="after-visited-list"></div>
+
+          <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:10px;">
+            <span class="eyebrow">3.3 Post-Visit Feedback (Improves Future Recommendations)</span>
+            <div class="field-row">
+              <div class="field"><label>Overall experience</label><div class="star-row" data-rating-key="overall" role="group" aria-label="Rate overall experience"></div></div>
+              <div class="field"><label>Navigation &amp; routes</label><div class="star-row" data-rating-key="navigation" role="group" aria-label="Rate navigation and routes"></div></div>
+              <div class="field"><label>Exhibitions</label><div class="star-row" data-rating-key="exhibitions" role="group" aria-label="Rate exhibitions"></div></div>
+              <div class="field"><label>Quests &amp; Horus</label><div class="star-row" data-rating-key="quests" role="group" aria-label="Rate quests and Horus"></div></div>
+            </div>
+            <textarea class="input" id="inp-feedback" rows="2" placeholder="Optional feedback on galleries, pace, or Horus pop-ups..."></textarea>
+            <div class="btn-row">
+              <button type="button" class="btn-primary" id="btn-submit-feedback">Submit Feedback (+30 pts)</button>
+              <button type="button" class="btn-teal" id="btn-go-next-visit">Preview Visit #2 Recommendations →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-accent">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <span class="eyebrow">3.2 Loyalty &amp; Rewards Program</span>
+              <h2 class="card-title" id="loyalty-tier-title">Tier: Explorer Initiate</h2>
+            </div>
+            <span class="pill pill-gold" id="rewards-balance-pill">50 pts available</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="loyalty-tier-bar" style="width:25%"></div></div>
+          <p class="card-sub">Demo points and voucher codes are stored in this browser only; redemption is not connected to GEM.</p>
+          <div class="grid-3" id="rewards-grid"></div>
+          <div id="redeemed-log" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 4: NEXT VISIT (RETURNING VISITOR) -->
+    <section class="stage-panel" id="panel-next" aria-label="Returning visitor next visit">
+      <div class="card card-accent">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <span class="eyebrow">Returning Visitor Intelligence · Personalized Comeback</span>
+            <h2 class="card-title" id="next-visit-heading">Fresh GEM Discoveries Built From Your Visit History</h2>
+          </div>
+          <span class="pill pill-teal">Excludes all previously visited galleries</span>
+        </div>
+        <p class="card-sub" id="next-visit-rationale"></p>
+        <div class="grid-3" id="next-visit-grid"></div>
+        <div class="btn-row">
+          <button type="button" class="btn-primary" id="btn-launch-return-visit">Launch Visit #2 with These Stops →</button>
+          <button type="button" class="btn-ghost" id="btn-back-after">← Back to Loyalty &amp; Feedback</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Contextual Horus Falcon Pop-Up -->
+  <aside class="horus-popup" id="horus-popup" role="status" aria-live="polite">
+    <img class="horus-popup-avatar" src="../media/horus-falcon-companion.png" alt="Horus falcon companion">
+    <div class="horus-popup-body">
+      <span class="horus-popup-tag" id="horus-tag">Horus Companion</span>
+      <div class="horus-popup-title" id="horus-title">Welcome to GEM</div>
+      <p class="horus-popup-text" id="horus-text">I’ll guide your route and adapt whenever your pace changes.</p>
+    </div>
+    <button type="button" class="horus-popup-close" id="horus-close" aria-label="Dismiss Horus pop-up">×</button>
+  </aside>
+
+  <script src="app.js"></script>
+</body>
+</html>

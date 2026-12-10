@@ -141,3 +141,61 @@
 #gem-discovery-launcher .gd-thumb-you[data-position-hidden]{display:none}
 #gem-discovery-dialog .gd-visit-stop .gd-pin-icon:has(b){min-width:30px;width:max-content;padding:0 4px}#gem-discovery-dialog .gd-place-copy small+small{display:block;color:#734018;font-weight:700}
 #gem-discovery-dialog .gd-plan-tether{fill:none;stroke:#8b5b2e;stroke-width:1.5;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+
+/* Keep the map itself dominant; discovery tools stay compact and reachable. */
+#gem-discovery-launcher{--gd-launch-size:58px;right:16px;bottom:75px}
+#gem-discovery-dialog .gd-header{min-height:62px}
+#gem-discovery-dialog .gd-tabs{
+  min-height:50px;gap:5px;padding-block:4px;
+  background:#f6f0e5;
+}
+#gem-discovery-dialog .gd-tabs button{
+  min-height:40px;padding-inline:11px;border-radius:20px;
+  color:#4f493e;background:#fffaf1;font-size:.84rem;
+}
+#gem-discovery-dialog .gd-tabs button[aria-pressed=true]{
+  color:#fffaf1;background:#263d54;border-color:#263d54;
+}
+#gem-discovery-dialog .gd-map-controls{gap:4px}
+#gem-discovery-dialog .gd-map-controls button{background:#fffaf1}
+#gem-discovery-dialog .gd-info{gap:5px 12px;padding-block:7px}
+#gem-discovery-dialog .gd-directory>div{
+  flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;
+  padding:2px 1px 5px;scrollbar-width:thin
+}
+#gem-discovery-dialog .gd-directory button{
+  flex:none;min-height:40px;border-radius:18px;padding-inline:11px;
+  background:#f8f2e7;font-size:.82rem
+}
+#gem-discovery-dialog .gd-place-copy{flex-basis:320px}
+#gem-discovery-dialog .gd-location-label{max-width:calc(100% - 20px)}
+@media(max-width:620px){
+  #gem-discovery-launcher{--gd-launch-size:54px;right:13px;bottom:72px}
+  #gem-discovery-dialog .gd-header{padding-bottom:7px}
+  #gem-discovery-dialog .gd-tabs{min-height:46px}
+  #gem-discovery-dialog .gd-info{max-height:32dvh}
+}
+
+/* A quiet, legible map frame; map content itself remains supplied and untouched. */
+#gem-discovery-launcher{
+  border-color:#b38a56;background:#eff0e6;color:#263d54;
+  box-shadow:0 4px 13px #28372b32
+}
+#gem-discovery-launcher:hover{border-color:#914a2e;box-shadow:0 5px 16px #28372b42}
+#gem-discovery-dialog{background:#fffaf0;color:#292d2b}
+#gem-discovery-dialog .gd-header{background:#fffaf0;border-color:#ddd4c3}
+#gem-discovery-dialog .gd-tabs{background:#f1ebdf;border-color:#ddd4c3}
+#gem-discovery-dialog .gd-tabs button{background:#fffaf1;border-color:#d0c5b2;color:#4d514a}
+#gem-discovery-dialog .gd-tabs button[aria-pressed=true]{background:#263d54;border-color:#263d54;color:#fffaf0}
+#gem-discovery-dialog .gd-viewport{background-color:#edf0e6;background-image:linear-gradient(90deg,#e7ecdf 1px,transparent 1px),linear-gradient(#e7ecdf 1px,transparent 1px)}
+#gem-discovery-dialog .gd-info{background:#fffaf0;border-color:#ddd4c3}
+#gem-discovery-dialog .gd-map-controls button,#gem-discovery-dialog .gd-info-title button{border-color:#c9c0ae;background:#fffaf1}
+#gem-discovery-dialog .gd-location-label{border-color:#c9c0ae;background:#fffaf1;color:#263d54}
+#gem-discovery-dialog .gd-directory button{border-color:#d0c5b2;background:#f7f1e7}
+#gem-discovery-dialog .gd-place-copy h3{color:#263d54}
+#gem-discovery-dialog .gd-zoom-value{background:#fffaf1;border-color:#d0cbbd;color:#354b43}
+#gem-discovery-dialog .gd-crowd{background:#f6ecdc;color:#70462e}
+@media(max-width:620px){
+ #gem-discovery-dialog .gd-header h2{font-size:1.35rem}
+ #gem-discovery-dialog .gd-info{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+}

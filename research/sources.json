@@ -1,0 +1,205 @@
+{
+  "museum-path-choice-review": {
+    "title": "Understanding Visitor Path Choice and Enhancing Wayfinding in Museums: A Critical Review of a Century of Research",
+    "url": "https://onlinelibrary.wiley.com/doi/full/10.1111/cura.70016",
+    "published": "2026",
+    "tier": 1,
+    "evidence": "research/sources/museum-visitor-ux-01-path-choice-review.md"
+  },
+  "museum-agency-framework": {
+    "title": "What do we mean by ‘agency’? A framework and tools for supporting visitors’ agency in museums and science centers",
+    "url": "https://onlinelibrary.wiley.com/doi/full/10.1111/cura.12655",
+    "published": "2025",
+    "tier": 1,
+    "evidence": "research/sources/museum-visitor-ux-02-visitor-agency.md"
+  },
+  "museum-label-study": {
+    "title": "Psychophysiological and behavioral responses to descriptive labels in modern art museums",
+    "url": "https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0284149",
+    "published": "2023",
+    "tier": 1,
+    "evidence": "research/sources/museum-visitor-ux-03-label-interpretation.md"
+  },
+  "museum-mobile-guide-personas": {
+    "title": "Museum Mobile Guide Preferences of Different Visitor Personas",
+    "url": "https://dl.acm.org/doi/10.1145/3423186",
+    "published": "2021",
+    "tier": 1,
+    "evidence": "research/sources/museum-visitor-ux-snippets.md"
+  },
+  "museum-wayfinding-case": {
+    "title": "Museum Wayfinding: Six Practical Design Tips",
+    "url": "https://www.museumnext.com/article/developing-wayfinding-systems-in-museums/",
+    "published": "Date not stated",
+    "tier": 2,
+    "evidence": "research/sources/museum-visitor-ux-snippets.md"
+  },
+  "smithsonian-exhibition-accessibility": {
+    "title": "Smithsonian Guidelines for Accessible Exhibition Design",
+    "url": "https://www.sifacilities.si.edu/sites/default/files/Files/Accessibility/accessible-exhibition-design1.pdf",
+    "published": "Date not stated",
+    "tier": 1,
+    "evidence": "research/sources/museum-accessibility-01-smithsonian-exhibition-design.md"
+  },
+  "historic-england-sensory-map": {
+    "title": "How Do We Produce a Sensory Map for Potential Visitors?",
+    "url": "https://historicengland.org.uk/advice/inclusion/make-heritage-accessible/sensory-map",
+    "published": "2024-10-28",
+    "tier": 1,
+    "evidence": "research/sources/museum-accessibility-02-historic-england-sensory-map.md"
+  },
+  "minnesota-accessible-web-maps": {
+    "title": "Accessibility Guide for Interactive Web Maps",
+    "url": "https://mn.gov/mnit/assets/Accessibility%20Guide%20for%20Interactive%20Web%20Maps_tcm38-403564.pdf",
+    "published": "2024-10",
+    "tier": 1,
+    "evidence": "research/sources/museum-accessibility-03-minnesota-interactive-maps.md"
+  },
+  "wcag-22": {
+    "title": "Web Content Accessibility Guidelines (WCAG) 2.2",
+    "url": "https://www.w3.org/TR/WCAG22/",
+    "published": "2024-12-12",
+    "tier": 1,
+    "evidence": "research/sources/museum-accessibility-snippets.md"
+  },
+  "scottish-wayfinding-guidance": {
+    "title": "Navigation and wayfinding — Sensory-inclusive learning environments",
+    "url": "https://www.gov.scot/publications/sensory-inclusive-learning-environments-additional-support-learning/pages/6",
+    "published": "Date not stated",
+    "tier": 1,
+    "evidence": "research/sources/museum-accessibility-snippets.md"
+  },
+  "cmhr-wayfinding": {
+    "title": "Inclusive and Accessible Design Guidelines — Wayfinding",
+    "url": "https://id.humanrights.ca/visitor-supports/wayfinding",
+    "published": "Date not stated",
+    "tier": 2,
+    "evidence": "research/sources/museum-accessibility-snippets.md"
+  },
+  "gem-accessibility-ar": {
+    "title": "دليل الإتاحة — Grand Egyptian Museum Accessibility Guide",
+    "url": "https://gem.eg/ar/visit/accessibility",
+    "published": "Date not stated",
+    "tier": 2,
+    "evidence": "research/sources/museum-accessibility-snippets.md"
+  },
+  "qatar-museum-accessibility-ar": {
+    "title": "سهولة الوصول والحركة — Qatar Museums accessibility and mobility",
+    "url": "https://qm.org.qa/ar/accessibility",
+    "published": "Date not stated",
+    "tier": 2,
+    "evidence": "research/sources/museum-accessibility-snippets.md"
+  },
+  "te-papa-universal-design": {
+    "title": "Universal Design — Accessibility for museums and galleries",
+    "url": "https://tepapa.govt.nz/learn/for-museums-and-galleries/how-guides/running-museum/accessibility-for-museums-and-galleries-0",
+    "published": "Date not stated",
+    "tier": 2,
+    "evidence": "research/sources/museum-accessibility-snippets.md"
+  },
+  "ogc-indoorgml-2": {
+    "title": "OGC IndoorGML 2.0 Part 1 — Conceptual Model",
+    "url": "https://docs.ogc.org/is/22-045r5/22-045r5.html",
+    "published": "2025-06-26",
+    "tier": 1,
+    "evidence": "research/sources/indoor-mapping-01-ogc-indoorgml-2-conceptual-model.md"
+  },
+  "w3c-coga-indoor-wayfinding": {
+    "title": "Technology Assisted Indoor Navigation / Wayfinding — Cognitive Accessibility Research Modules",
+    "url": "https://www.w3.org/TR/coga-wayfinding",
+    "published": "2026-02-05 (Group Note Draft)",
+    "tier": 1,
+    "evidence": "research/sources/indoor-mapping-02-w3c-coga-wayfinding.md"
+  },
+  "musa-museum-indoor-guide": {
+    "title": "MusA: Using Indoor Positioning and Navigation to Enhance Cultural Experiences in a Museum",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3892863/",
+    "published": "2013-12-17",
+    "tier": 1,
+    "evidence": "research/sources/indoor-mapping-03-musa-museum-study.md"
+  },
+  "esri-indoor-network": {
+    "title": "Create the indoor network — ArcGIS Pro documentation",
+    "url": "https://doc.esri.com/en/arcgis-pro/latest/help/data/indoors/create-the-indoors-network.html",
+    "published": "Current/latest docs; date not stated",
+    "tier": 2,
+    "evidence": "research/sources/indoor-mapping-snippets.md"
+  },
+  "accessible-wayfinding-systematic-review": {
+    "title": "Accessible wayfinding and navigation: a systematic mapping study",
+    "url": "https://link.springer.com/article/10.1007/s10209-021-00843-x",
+    "published": "2022",
+    "tier": 1,
+    "evidence": "research/sources/indoor-mapping-snippets.md"
+  },
+  "wifi-positioning-survey": {
+    "title": "A Survey of Latest Wi-Fi Assisted Indoor Positioning on Different Principles",
+    "url": "https://www.mdpi.com/1424-8220/23/18/7961",
+    "published": "2023",
+    "tier": 1,
+    "evidence": "research/sources/indoor-mapping-snippets.md"
+  },
+  "offline-indoor-routing-study": {
+    "title": "Offline System for 2D Indoor Navigation Utilizing Advanced Data Structures",
+    "url": "https://www.mdpi.com/2227-9709/12/2/34",
+    "published": "2025",
+    "tier": 1,
+    "evidence": "research/sources/indoor-mapping-snippets.md"
+  },
+  "ogc-indoorgml-publication-record": {
+    "title": "OGC IndoorGML 2.0 publication record",
+    "url": "https://www.ogc.org/standards/indoorgml",
+    "published": "2025-06-26",
+    "tier": 1,
+    "evidence": "research/sources/indoor-mapping-snippets.md"
+  },
+  "gem-visit-plan-ar": {
+    "title": "المتحف المصري الكبير — Plan your visit",
+    "url": "https://gem.eg/ar/visit/plan-your-visit",
+    "published": "Date not stated",
+    "tier": 1,
+    "evidence": "research/sources/indoor-mapping-snippets.md"
+  },
+  "gem-complex-map": {
+    "title": "Grand Egyptian Museum — GEM Complex Map",
+    "url": "https://gem.eg/en/visit/plan-your-visit/museum-maps",
+    "published": "Search metadata: 2025-10-27; page revision date not stated",
+    "tier": 1,
+    "evidence": "research/gem-venue-facts.md"
+  },
+  "gem-accessibility": {
+    "title": "Grand Egyptian Museum — Accessibility",
+    "url": "https://gem.eg/en/visit/accessibility",
+    "published": "Search metadata: 2025-10-27; page revision date not stated",
+    "tier": 1,
+    "evidence": "research/gem-venue-facts.md"
+  },
+  "gem-facilities": {
+    "title": "Grand Egyptian Museum — Facilities",
+    "url": "https://gem.eg/en/gem-experience/facilities",
+    "published": "Search metadata: 2025-10-27; page revision date not stated",
+    "tier": 1,
+    "evidence": "research/gem-venue-facts.md"
+  },
+  "gem-opening-hours": {
+    "title": "Grand Egyptian Museum — Opening Hours",
+    "url": "https://gem.eg/en/visit/plan-your-visit/opening-hours",
+    "published": "Search metadata: 2025-10-27; page revision date not stated",
+    "tier": 1,
+    "evidence": "research/gem-venue-facts.md"
+  },
+  "gem-faqs": {
+    "title": "Grand Egyptian Museum — FAQs",
+    "url": "https://gem.eg/en/faqs",
+    "published": "Search metadata: 2025-10-27; page revision date not stated",
+    "tier": 1,
+    "evidence": "research/gem-venue-facts.md"
+  },
+  "gem-plan-your-visit-en": {
+    "title": "Grand Egyptian Museum — Plan Your Visit",
+    "url": "https://gem.eg/en/visit/plan-your-visit",
+    "published": "Search metadata: 2025-10-27; page revision date not stated",
+    "tier": 1,
+    "evidence": "research/gem-venue-facts.md"
+  }
+}

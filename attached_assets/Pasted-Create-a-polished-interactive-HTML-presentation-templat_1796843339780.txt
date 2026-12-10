@@ -1,0 +1,108 @@
+Create a polished, interactive HTML presentation template for a live five-minute GEM Hack pitch. Build the complete working deck as a single file named index.html. We will fill in our project name, solution, demo media, results, and team details later.
+
+The deliverable should feel like a presentation designed for a stage and projector. Give each slide one clear message, large typography, and a visual composition that supports what the speaker is saying.
+
+## 1. Visual direction
+
+Use a contemporary, museum-inspired visual style for GEM Hack. Combine deep charcoal, warm ivory text, muted gold accents, and subtle architectural linework. Keep the overall feel refined and modern.
+
+- Design for a landscape projector. Adapt cleanly to smaller screens.
+- Use large, high-contrast headlines and generous spacing. Keep all essential content inside safe margins.
+- Vary the layouts throughout the pitch. Use a bold opening, a problem story, a solution reveal, a process diagram, a large demo frame, a comparison layout, and a clean closing.
+- Give the demo slide the most screen space for media.
+- Keep the audience-facing interface minimal. Use a small slide indicator and a thin progress bar.
+- Make colors, font stacks, spacing, and motion settings easy to change with CSS custom properties.
+- Use editable text placeholders such as [Project Name], [Target User], and [Main Benefit]. Make them readable in the layout so we can judge how the finished deck will look.
+
+## 2. Moving background and effects
+
+Create a continuous animated background that stays behind the deck as slides change. Use CSS or a lightweight Canvas layer.
+
+- Build an abstract architectural pattern with slowly drifting lines, sparse points of light, and a soft gradient glow. It may suggest movement through a physical space while staying suitable for any GEM Hack solution.
+- Keep the movement slow and low-contrast so the text remains easy to read on a projector.
+- Let the accent glow subtly shift between sections. Reduce the motion during the demo and closing slides.
+- Transition between slides with a short fade and slight vertical movement. Use a soft stagger for up to three key elements when it helps the speaker reveal an idea.
+- Keep transitions around 300–450 ms. Make the deck respond immediately to navigation, even during fast rehearsals.
+- Respect prefers-reduced-motion and add a manual motion toggle. All content and navigation must work with motion turned off.
+
+## 3. Pitch structure and timing
+
+Build exactly eight slides. The suggested speaking times must add up to 5 minutes. Keep the visible copy short and put speaking guidance in presenter notes. The timing is for rehearsal. Slides advance manually.
+
+### Slide 1 — Hook | 20 seconds
+- Show [Project Name] and [One-line pitch].
+- Include an optional [Opening question or scenario] and a small GEM Hack label.
+- Use a strong typographic composition with one visual focal point.
+- Presenter notes prompt us to open with a memorable situation the audience can picture.
+
+### Slide 2 — Problem | 35 seconds
+- Show [Target user], [Specific problem], and [Consequence].
+- Provide space for one optional [Verified statistic or observed example] with a source.
+- Use a simple story layout that makes the problem easy to understand at a glance.
+- Presenter notes prompt us to explain where the problem happens and why it matters.
+
+### Slide 3 — Solution | 35 seconds
+- Frame the pitch as “[Project Name] helps [Target User] achieve [Outcome] by [Core Approach].”
+- Offer space for one hero image or concept mockup and two short benefit labels.
+- Presenter notes prompt us to explain the value in plain language.
+
+### Slide 4 — How It Works | 45 seconds
+- Show a three-step visual flow using [User Input], [What the Solution Does], and [Result for the User].
+- Give each step a short label and an optional one-line description.
+- Reveal the three steps in sequence when motion is enabled. Keep all steps visible immediately when reduced motion is enabled.
+- Presenter notes prompt us to explain what happens at each step and why it matters to the user.
+
+### Slide 5 — Demo | 55 seconds
+- Create a large presentation frame that supports one screenshot or one locally stored video.
+- Include placeholders for [Demo Scenario], [Action], and [Result].
+- Keep video playback under presenter control. Provide an optional fallback screenshot and a readable placeholder if a media file is absent or fails to load.
+- Presenter notes prompt us to introduce the scenario, demonstrate one complete user journey, and point out the result.
+
+### Slide 6 — Why It’s Different | 35 seconds
+- Provide a concise side-by-side comparison labeled [Current Approach] and [Our Approach].
+- Include room for up to two concrete differentiators.
+- Presenter notes prompt us to name the existing approach fairly and explain the practical improvement.
+
+### Slide 7 — Feasibility and Impact | 45 seconds
+- Provide three editable areas for [What We Built], [What We Tested], and [What We Plan to Validate Next].
+- Add an optional [Verified Metric] and [Evidence Source] field. Hide that block when it is empty.
+- Presenter notes prompt us to distinguish prototype capabilities, observed results, and expected impact. Keep all example data as placeholders.
+
+### Slide 8 — Closing and Ask | 30 seconds
+- Show [Project Name], [One-sentence takeaway], and [Specific Ask or Next Step].
+- Include optional short team credits and a contact or project link.
+- Return to the visual motif from the opening. Keep the takeaway and ask readable from the back of the room.
+- Presenter notes prompt us to connect the closing to the opening and make one clear ask.
+
+## 4. Presenter controls
+
+- Support Left and Right Arrow keys to navigate, Space to advance, and Home and End to jump to the first and last slide.
+- Include clickable Previous and Next buttons with accessible names and visible keyboard focus.
+- Add a fullscreen button and support F as a shortcut where the browser allows it.
+- Add an audience view and a presenter panel toggled with P. The panel is hidden on load. It shows the current slide’s notes, its target duration, total elapsed time, and the next slide’s title.
+- Include Start, Pause, and Reset controls for a five-minute rehearsal timer in the presenter panel. Calculate each slide’s suggested time window from the individual durations. Keep the timer independent of manual slide navigation.
+- Make shortcuts ignore focused buttons, links, inputs, and video controls where intercepting keys would interrupt their normal use.
+- On small screens, keep navigation and presenter controls usable, and let longer content scroll within the slide.
+
+## 5. Editing and technical requirements
+
+- Use semantic HTML, modern CSS, and vanilla JavaScript. Keep all required code in index.html.
+- Open directly from disk in a modern browser without a server, build step, CDN, or internet connection. Optional screenshots and videos may use relative paths such as media/demo.mp4.
+- Put all editable deck content in one clearly marked configuration block near the top of the script. Include slide copy, speaking times, presenter notes, team credits, links, and optional media paths.
+- Keep the distinct layouts in HTML and CSS. Populate editable text from the configuration block. Render optional fields only when they have a value.
+- Preserve the deck’s layout if we leave optional items blank. Display a deliberate, well-designed placeholder when essential media has yet to be added.
+- Expose only the active slide to keyboard navigation and assistive technology. Label the slide and indicate its position in the deck.
+- Add a short editing guide in an HTML comment explaining where to change the copy, add local media, adjust the theme, and use the presentation shortcuts.
+- Use placeholders for claims, people, links, and evidence. Keep the template ready for our actual solution.
+
+## 6. Acceptance checks
+
+Before returning the file, verify that:
+- All slides display and the speaking times sum to exactly 300 seconds.
+- Navigation works in both directions and behaves correctly on the first and last slides.
+- The audience sees a clean deck on load, and the presenter can open the notes and timer.
+- Core content is readable at 1920×1080 and 1280×720, and remains accessible on mobile.
+- Missing media falls back cleanly, fullscreen failure leaves the deck usable, and reduced-motion mode preserves every feature.
+- The finished deck can be customized by editing its configuration block and theme variables.
+
+Return the complete index.html in one code block. Include every slide, its presenter notes, and the working CSS and JavaScript.

@@ -9,21 +9,27 @@ const previsitSubjects = [
   ['Boats','Boats & engineering','Ancient boats and construction','gem-obelisk-plaza.jpg']
 ];
 const previsitMotivations = [
-  ['education','Learn something new','Follow stories and explanations','gem-exhibition-hall.jpg'],
-  ['history','Explore history','Focus on periods, rulers and context','gem-staircase-statues.jpg'],
-  ['entertainment','Enjoy a memorable outing','Mix highlights and shared activities','gem-atrium.jpg'],
-  ['photography','Look for photo opportunities','Prioritize architecture and open views','gem-interior-statues.jpg'],
-  ['relax','Take it slowly','Build in quieter stops and room to pause','gem-obelisk-plaza.jpg']
+  ['explorer','Discover something new','Follow details and connections','gem-exhibition-hall.jpg'],
+  ['facilitator','Make this visit for someone else','Choose shared, easy-to-enjoy stops','gem-atrium.jpg'],
+  ['experience','See the defining highlights','Start with landmark attractions','gem-staircase-statues.jpg'],
+  ['hobbyist','Go deeper on a subject','Spend time with history and craft','gem-galleries.jpg'],
+  ['recharger','Take it at an easy pace','Leave room to pause and reflect','gem-obelisk-plaza.jpg']
+];
+const previsitAgeGroups = [
+  ['under12','12 or under','Use shorter, simpler activity prompts'],
+  ['teen','13–17','Use curious, compare-and-discover prompts'],
+  ['adult','18 or older','Use the standard level of detail'],
+  ['mixed','Mixed ages','Use clear prompts for the whole group']
 ];
 const previsitGroups = [
-  ['solo','Solo','Explore at your own pace'],['partner','Partner','A route for two'],
+  ['solo','Solo','Explore at your own pace'],['partner','Couple','A route for two'],
   ['friends','Friends','Make time for shared highlights'],['family','Family','Mix discovery with shorter stops'],
   ['group','Group','Balance different interests and must-sees']
 ];
 
 const extraVisitStops=[
-  {id:'boatFirst',name:'Khufu’s Boats Museum',area:'GEM Complex · Boats Museum',group:'galleries',mark:'●',time:25,access:true,image:'gem-obelisk-plaza.jpg',interests:['Boats','Craft','History','Family'],quest:'Look at the form of the vessel and talk about how its parts fit together.'},
-  {id:'tutLifestyle',name:'Tutankhamun Galleries',area:'Main Building · Third floor',group:'royal',mark:'◆',time:30,access:true,image:'gem-galleries.jpg',interests:['Icons','History','Beliefs','Discovery'],quest:'Choose an object that helps you imagine everyday life in the royal household.'},
+  {id:'boatFirst',name:'Khufu’s Boats Museum',area:'GEM Complex · Boats Museum',group:'galleries',mark:'●',time:22,access:true,image:'gem-obelisk-plaza.jpg',interests:['Boats','Craft','History','Family'],quest:'Look at the form of the vessel and talk about how its parts fit together.'},
+  {id:'tutLifestyle',name:'Tutankhamun Galleries',area:'Main Building · Upper floor',group:'royal',mark:'◆',time:18,access:true,image:'gem-galleries.jpg',interests:['Icons','History','Beliefs','Discovery'],quest:'Choose an object that helps you imagine everyday life in the royal household.'},
   {id:'merenptah',name:'Victory Column of Merenptah',area:'Main Building · Grand Hall',group:'royal',mark:'◆',time:10,access:true,image:'gem-atrium.jpg',interests:['Icons','History','Craft'],quest:'Look for a detail that tells you this object was designed to be seen from a distance.'}
 ];
 
@@ -36,8 +42,22 @@ const demoStopDescriptions={
   merenptah:'Take a short stop at the column marked on the Grand Hall map.'
 };
 const motivationTags={
-  education:['Discovery','Craft','Beliefs'],history:['History','Icons','Beliefs'],
-  entertainment:['Family','Icons','Discovery'],photography:['Views','Icons'],relax:['Quiet','Views']
+  explorer:['Discovery','Craft'],facilitator:['Family','Discovery'],
+  experience:['Icons','Family'],hobbyist:['Craft','History'],recharger:['Quiet','Views']
+};
+const personaByMotivation={
+  explorer:'Explorer',
+  facilitator:'Facilitator',
+  experience:'Experience Seeker',
+  hobbyist:'Professional / Hobbyist',
+  recharger:'Recharger'
+};
+const personaDescriptions={
+  Explorer:'curious about new discoveries',
+  Facilitator:'creating a good visit for someone else',
+  'Experience Seeker':'here for the defining highlights',
+  'Professional / Hobbyist':'ready to explore a subject in depth',
+  Recharger:'looking for a relaxed pace'
 };
 
 function selections(value) {
@@ -53,7 +73,10 @@ function rankVisitPlans({attractions,minutes,origin,visitors,stepFree,reducedWal
   }
   const required=[...new Set(visitors.flatMap(person=>selections(person.must)))];
   const eligible=attractions.filter(item=>(!stepFree||item.access)&&(!excluded.includes(item.id)||required.includes(item.id)));
-  const profiles=visitors.map(person=>[...new Set(person.subjects??[])]);
+  const profiles=visitors.map(person=>[...new Set([
+    ...(person.subjects??[]),
+    ...(profilesByPersona[person.persona]??[])
+  ])]);
   const companions=selections(groupType);
   const groupPreferences=[...new Set(companions.flatMap(type=>type==='family'||type==='group'?['Family']:type==='friends'?['Discovery']:[]))];
   const exitTimes=new Map();
@@ -83,8 +106,16 @@ function rankVisitPlans({attractions,minutes,origin,visitors,stepFree,reducedWal
       const dwell=visitDuration(item,pace);
       if (walkTime+visitTime+walkingTime+dwell>minutes) continue;
       const matches=profiles.reduce((total,prefs)=>total+Math.min(2,item.interests.filter(tag=>prefs.includes(tag)).length),0)/Math.max(1,profiles.length);
-      const motive=visitors.reduce((total,person)=>total+Number(item.interests.some(tag=>selections(person.motivation).some(reason=>motivationTags[reason]?.includes(tag)))),0)/Math.max(1,visitors.length);
-      const rating=4+matches*4+motive*3+(groupPreferences.some(preference=>item.interests.includes(preference))?1.5:0)
+      const motive=visitors.reduce((total,person)=>{
+        const tags=selections(person.motivation).flatMap(reason=>motivationTags[reason]??[]);
+        const personaBonus=person.persona==='Recharger'&&(item.group==='rest'||item.time<=15)?1.5
+          :person.persona==='Experience Seeker'&&item.group==='royal'?1.5
+          :person.persona==='Facilitator'&&item.time<=25?1.2
+          :person.persona==='Professional / Hobbyist'&&(item.interests.includes('Craft')||item.interests.includes('History'))?1.4
+          :person.persona==='Explorer'&&item.interests.includes('Discovery')?1.3:0;
+        return total+Number(item.interests.some(tag=>tags.includes(tag)))+personaBonus;
+      },0)/Math.max(1,visitors.length);
+      const rating=4+matches*4+motive*3.5+(groupPreferences.some(preference=>item.interests.includes(preference))?1.5:0)
         +(companions.includes('family')&&item.time<=15?1:0);
       search([...stops,item],item.id,visitTime+dwell,walkTime+walkingTime,points+rating,mask|bit);
     }
@@ -98,6 +129,14 @@ function rankVisitPlans({attractions,minutes,origin,visitors,stepFree,reducedWal
     ??other.find(plan=>plan.missing.length===best.missing.length)??other[0]??null;
   return {best,backup};
 }
+
+const profilesByPersona={
+  Explorer:['Discovery','Craft'],
+  Facilitator:['Family','Discovery'],
+  'Experience Seeker':['Icons','Family'],
+  'Professional / Hobbyist':['Craft','History'],
+  Recharger:['Quiet','Views']
+};
 
 function previsitCatalog() {
   return catalog.map(item=>({

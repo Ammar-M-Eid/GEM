@@ -62,6 +62,42 @@
 .dv-badges svg { flex: none; color: #776745; }
 .dv-badges > [data-earned=true] { background: #f8ecd2; }
 .dv-progress > h3 { margin: 0; }
+.dv-achievements,
+.dv-other-challenges,
+.dv-mode-menu,
+.dv-audio-help,
+.technology-overview { border-top: 1px solid var(--line); padding-top: 4px; }
+.dv-achievements > summary,
+.dv-other-challenges > summary,
+.dv-mode-menu > summary,
+.dv-audio-help > summary,
+.technology-overview > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--field-lapis, #132d4d);
+  font-weight: 700;
+  cursor: pointer;
+}
+.dv-other-challenges { display: grid; gap: 10px; }
+.dv-other-challenges > .panel { margin: 0; }
+.dv-switch { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.dv-mode-menu { margin-inline-start: auto; }
+.dv-mode-menu .row { padding-bottom: 7px; }
+.dv-audio-help .ghost { margin-bottom: 7px; }
+.technology-overview { color: var(--ink); }
+.technology-current { margin: 8px 0 13px; padding: 12px; border-radius: 9px; background: #f3ead8; }
+.technology-current p { margin: 7px 0 0; }
+.technology-overview h3 { margin: 12px 0 6px; color: var(--field-lapis, #132d4d); font: 1.15rem/1.25 Georgia,serif; }
+.technology-layers { display: grid; gap: 9px; margin: 8px 0 12px; padding-inline-start: 22px; }
+.technology-layers li { padding-inline-start: 3px; }
+.technology-layers strong,.technology-layers span { display: block; }
+.technology-layers strong { color: var(--field-lapis, #132d4d); }
+.technology-layers span { color: var(--muted); font-size: .9rem; line-height: 1.5; }
+.dv-challenge .dv-options { gap: 8px; }
+.dv-challenge .dv-options .ghost { min-height: 46px; }
+.dv-challenge .button { min-height: 46px; }
+.dv-challenge .dv-success { padding: 10px; border-radius: 8px; background: #e5efe7; }
 .dv-twin { display: grid; grid-template-columns: 62px 1fr; gap: 12px; align-items: center; }
 .dv-twin img { height: 62px; border-radius: 10px; }
 .dv-twin .eyebrow { margin: 0; }
@@ -73,3 +109,29 @@
   .dv-icon { width: 46px; }
   .dv-mode-link { margin-top: auto; }
 }
+
+/* Discovery and play share one restrained lapis / limestone language. */
+.dv .split-hero{background:linear-gradient(112deg,#263d54,#3d5260);border-inline-start-color:#c18a54}
+.dv-mode-card{border-color:#d4c7b0;border-radius:14px;background:#fffaf0;color:#263d54}
+.dv-mode-card:hover{border-color:#708a7a;box-shadow:0 7px 20px #2d3a2f12}
+.dv-mode-card:active{transform:translateY(1px)}
+.dv-icon{background:#eee4d3;color:#77452d}
+.dv-mode-card:nth-child(2) .dv-icon{background:#e5eadf;color:#365d4d}
+.dv-mode-card:nth-child(3) .dv-icon{background:#e4e8eb;color:#314e67}
+.dv-switch .ghost[aria-pressed=true]{background:#263d54;border-color:#263d54;color:#fffaf0}
+.dv-challenge{border-inline-start-color:#8ba891}
+.dv-challenge .dv-success{background:#e8eee3;color:#315442}
+.dv-rank{background:#eee4d3;color:#263d54}
+.dv-leaderboard li[data-you]{background:#e7eee6}
+.dv-badges>[data-earned=true]{background:#f4ead7}
+.dv-achievements,.dv-other-challenges,.dv-mode-menu,.dv-audio-help,.technology-overview{border-color:#e0d7c7}
+.technology-current{background:#f0eadc}
+.dv-heading h3,.technology-overview h3{color:#263d54}
+.evidence-form{display:grid;gap:10px;margin-top:12px}
+.evidence-form>.button{justify-self:start;min-height:48px}
+.evidence-input{min-height:104px;line-height:1.55;border-radius:10px}
+.game-picker{display:grid;gap:10px}
+.game-card{min-height:76px;border:1px solid #d5c8b1;border-radius:12px;background:#fffdf8;text-align:left;padding:14px;color:#263d54}
+.game-card:hover{background:#f5efe4;border-color:#9f7857}
+.game-card[aria-pressed=true]{background:#e8eee6;border-color:#557363;box-shadow:inset 0 0 0 1px #557363}
+@media(min-width:680px){.game-picker{grid-template-columns:repeat(3,minmax(0,1fr))}}

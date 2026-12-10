@@ -1,0 +1,31 @@
+Build a single-file, mobile-first clickable prototype (HTML + CSS + vanilla JS, no libraries or build step) called "Heru Visit Planner": the PRE-VISIT phase of a personalised visitor experience for the Grand Egyptian Museum (GEM), for a hackathon called "Your GEM, Your Way". It should look and feel like a language-learning app (big rounded answer tiles, chunky buttons, a mascot) with a cartoon peregrine falcon guide named Heru.
+
+RULES FOR CONTENT
+- Do not invent museum processes, titles or facts. We are at the museum's external gate/website, before the visit. No flights, no "entry", no "bag check", no ticket-QR step in the plan (the ticket QR exists only at the ticketing area).
+- Use only these real places: Colossal Statue of Ramesses II (Grand Hall), Victory Column of Merenptah, Grand Stairs statues (Senwosret I, Ptolemaic King and Queen), Mixed Reality Hall (1st floor), Children's Museum (2nd floor), Tutankhamun Galleries (3rd floor), Main Galleries (12 galleries, highlights route), Khufu's Boats Museum (outside the main building), Terraced Gardens break. Mark visit durations that are not official as estimates in a code comment.
+- Everything is bilingual: English and Arabic (RTL layout flip, Cairo font for Arabic, Nunito for English). All strings live in one UI dictionary plus per-item {en, ar} fields.
+- Support light and dark mode with CSS variables (lapis blue, gold, sand, turquoise, kohl black), plus prefers-reduced-motion and visible focus outlines.
+
+SCREENS / FLOW
+1. Booking screen: a mock payment screen (clearly labelled as a mock, no real card fields) with a date choice (e.g. Fri / Sat) and a "Pay" button.
+2. After payment, the falcon pops up from the bottom in a bubble (question text + a "Listen" button) and asks questions one at a time:
+   - How much time do you have? (single: about 90 min / 2 to 3 hours / half a day / a full day)
+   - What is your must-see? (multi, max 3: Tutankhamun Galleries, Colossal Ramesses II, Grand Stairs statues, Main Galleries, Mixed Reality Hall, Khufu's boats)
+   - Want to dive deep into something? (single: no / Tutankhamun / Khufu's boats / kingship / beliefs / society)
+   - What brings you to GEM today? (multi, max 2: curious / for my family / famous place / learning in depth / to recharge)
+   - Who are you visiting with? (single: family with kids / friends / solo / other group; default family)
+   Each answer is a big rounded tile with a letter badge A, B, C, D. Tapping selects; multi-select shows checkmarks and a Continue button. A progress bar shows position.
+3. Voice: a "Listen" pill reads the question and options aloud (Web Speech synthesis, ar-EG / en-US). A mic "Speak" button records the answer (SpeechRecognition, try/catch for unsupported browsers) and matches it to an option by: normalised text with fuzzy matching (Levenshtein), synonyms per option, letter/ordinal aliases in both languages ("B", "the third one", "التاني"), multi-select accepting every option that scores well, and text match taking priority over letters when the text score is good. Show what was heard. Keyboard: press A-D to answer.
+4. Falcon expressions (SVG, CSS-driven moods): smile (default), happy (squinting eyes), talking (beak moves), listening (head tilt). Falcon design: cartoon peregrine, dark slate-grey back and wings, cream chest with dark spots, dark malar "tear" stripe, yellow-ringed eye, hooked beak, gentle bob and blink animation. In dark mode add a thin light outline.
+5. Identity step: six short "how do you like to explore" style questions (each with five options mapped to five identities) used with the earlier answers to score five identities: Explorer, Family Supporter, Icon Seeker, Professional, Recharger.
+6. Plan screen "Your visit plan": a timed itinerary that starts at 10:00 with the first stop (no entry row). Build it with a scoring engine: stops have duration, tags, base score, identity fit, kid-friendliness; must-sees and deep-dive topics boost; family with kids boosts kid stops and removes the heaviest; pick stops greedily by score per minute until the time budget is full, order by a fixed route order (zone number), and insert a gardens break for the Recharger identity or long days. Show each stop with time, name, location line (floor) and duration, and a short "why" tag.
+7. Group update: a button to "add my group" that adds two mock members (Karim boosts Grand Stairs and Ramesses II; Laila boosts Children's Museum and Mixed Reality Hall), re-plans, and shows what changed versus the previous plan (added / removed / moved) with animated highlights.
+8. Ancient Egyptian twin reveal: based on identity, reveal a twin card (Explorer = Khufu, Family Supporter = Hapi, Icon Seeker = Tutankhamun, Professional = Merenptah, Recharger = Sekhmet) with an initial-letter avatar, three keywords and one factual sentence, in both languages.
+9. Journey passport: a final card that saves the visit (date, twin, stop list) as the "journey passport" stamp.
+
+POLISH
+- Top bar with language toggle (EN/AR), theme toggle, and the falcon in a dock that can be reopened.
+- Smooth transitions, haptic-like button press animation, toast messages.
+- Single file under about 70 KB; accessible labels; works offline except Google Fonts.
+
+Output only the finished HTML file.

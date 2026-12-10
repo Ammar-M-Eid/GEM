@@ -3,14 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#122638">
-  <title>HORUS · Your GEM visit</title>
+  <meta name="theme-color" content="#263d54">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="icon" href="data:,">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>GEM Falcon · Your GEM visit</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="journey.css">
   <link rel="stylesheet" href="discovery-map.css">
   <link rel="stylesheet" href="previsit.css">
   <link rel="stylesheet" href="during-visit.css">
   <link rel="stylesheet" href="visitor-story.css">
+  <link rel="stylesheet" href="shell.css">
   <script src="maps.js" defer></script>
   <script src="atlas.js" defer></script>
   <script src="navigation.js" defer></script>
@@ -26,22 +31,50 @@
   <script src="during-visit.js" defer></script>
   <script src="visitor-story.js" defer></script>
   <script src="app.js" defer></script>
-  <script src="discovery-data.js" defer></script>
-  <script src="discovery-map.js" defer></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      let hadController = Boolean(navigator.serviceWorker.controller);
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!hadController) { hadController = true; return; }
+        if (!refreshing) {
+          refreshing = true;
+          window.location.reload();
+        }
+      });
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js')
+          .catch((error) => console.warn('HORUS offline setup could not start:', error));
+      });
+    }
+  </script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to visit</a>
   <header class="mast">
     <div class="wrap mast-inner">
-      <a class="brand" href="index.html" aria-label="Horus home"><img class="gem-logo" src="../media/guide-falcon.webp" alt=""><span><strong>HORUS</strong><small>GEM VISITOR COMPANION</small></span></a>
-      <img class="gem-partner" src="../media/gem-wordmark.webp" alt="Grand Egyptian Museum">
+      <a class="brand" href="index.html" aria-label="GEM Falcon home"><img class="gem-logo" src="../media/guide-falcon.webp" alt=""><span><strong>GEM FALCON</strong><small>YOUR VISIT COMPANION</small></span></a>
+      <div class="mast-actions">
+        <div class="heru-presence"><img src="../media/guide-falcon.webp" alt="Heru, your GEM companion"><span>Heru</span></div>
+        <button class="theme-toggle" type="button" data-act="toggle-theme" aria-label="Switch to dark theme" aria-pressed="false">
+          <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+          <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 15.4A8.5 8.5 0 0 1 8.6 3.7 8.7 8.7 0 1 0 20.3 15.4Z"/></svg>
+          <span>Theme</span>
+        </button>
+      </div>
     </div>
   </header>
   <main id="main" class="wrap" tabindex="-1"></main>
-  <footer class="wrap footer"><span>HORUS · Grand Egyptian Museum experience concept</span><button type="button" class="text-btn" data-act="reset">Reset demo</button></footer>
+  <footer class="wrap footer"><span>GEM Falcon · Grand Egyptian Museum visit companion</span><button type="button" class="text-btn" data-act="reset">Reset demo</button></footer>
   <div id="announce" role="status" class="sr"></div>
-  <aside id="falcon-panel" aria-label="Horus companion" hidden></aside>
-  <button id="falcon-toggle" type="button" data-act="falcon-toggle" aria-controls="falcon-panel" aria-expanded="false"><img src="../media/guide-falcon.webp" alt="">Ask Horus</button>
+  <aside id="falcon-panel" aria-label="Heru companion" hidden></aside>
+  <aside id="heru-nudge" class="heru-nudge" role="status" aria-live="polite" hidden></aside>
+  <button id="falcon-toggle" type="button" data-act="falcon-toggle" aria-controls="falcon-panel" aria-expanded="false"><img src="../media/guide-falcon.webp" alt=""><span data-heru-label>Ask Heru</span></button>
+  <nav class="quick-nav" aria-label="Visit navigation">
+    <button type="button" data-act="quick-nav" data-value="plan" aria-label="Plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14v15H5zM8 8h8M8 12h8M8 16h5"/></svg><span>Plan</span></button>
+    <button type="button" data-act="quick-nav" data-value="map" aria-label="Map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 6 5.8-2 5.4 2 5.8-2v14l-5.8 2-5.4-2-5.8 2zM9.3 4v14m5.4-12v14"/></svg><span>Map</span></button>
+    <button type="button" data-act="quick-nav" data-value="passport" aria-label="Passport"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h14v17H5zM8.5 8h7M8.5 11.5h7M8.5 15h4"/><circle cx="16.5" cy="16" r="1.5"/></svg><span>Passport</span></button>
+  </nav>
   <dialog id="dialog"></dialog>
 </body>
 </html>

@@ -7,37 +7,94 @@ let arReferenceHeading=null;
 let arHeading=null;
 let portraitUrl='';
 let selfie=null;
+let lastHeruNudgeView=null;
+let heruNudgeTimer=0;
+let heruMood='smile';
+function heruText(en) { return en; }
+function heruMascotSvg(mood='smile') {
+  const eyes=mood==='think'
+    ? '<g class="heru-eyes"><circle cx="26.5" cy="27" r="6.2" fill="#fffdf6" stroke="#183b54" stroke-width="1.5"/><circle cx="28.5" cy="25.5" r="2.7" fill="#183b54"/><circle cx="29.4" cy="24.5" r="1" fill="#fff"/><circle cx="45.5" cy="27" r="6.2" fill="#fffdf6" stroke="#183b54" stroke-width="1.5"/><circle cx="47.5" cy="25.5" r="2.7" fill="#183b54"/><circle cx="48.4" cy="24.5" r="1" fill="#fff"/><path d="M21 20.5q5.5-2.2 10 0M41 21.5q5-2.6 10-.5" fill="none" stroke="#183b54" stroke-width="1.7" stroke-linecap="round"/></g>'
+    : mood==='concern'
+      ? '<g class="heru-eyes"><circle cx="26.5" cy="27" r="7.2" fill="#fffdf6" stroke="#183b54" stroke-width="1.6"/><circle cx="26.5" cy="27" r="2.2" fill="#183b54"/><circle cx="27.8" cy="25.6" r="1" fill="#fff"/><circle cx="45.5" cy="27" r="7.2" fill="#fffdf6" stroke="#183b54" stroke-width="1.6"/><circle cx="45.5" cy="27" r="2.2" fill="#183b54"/><circle cx="46.8" cy="25.6" r="1" fill="#fff"/><path d="M20 19q6-3 11 0M41 19q6-3 11 0" fill="none" stroke="#f2c85d" stroke-width="2" stroke-linecap="round"/></g>'
+      : mood==='dance'||mood==='happy'||mood==='ready'
+        ? '<g class="heru-eyes"><circle cx="26.5" cy="27" r="6.2" fill="#fffdf6" stroke="#183b54" stroke-width="1.5"/><path d="M22.5 28q4-5 8 0" fill="none" stroke="#183b54" stroke-width="2.4" stroke-linecap="round"/><circle cx="45.5" cy="27" r="6.2" fill="#fffdf6" stroke="#183b54" stroke-width="1.5"/><path d="M41.5 28q4-5 8 0" fill="none" stroke="#183b54" stroke-width="2.4" stroke-linecap="round"/></g>'
+        : '<g class="heru-eyes"><circle cx="26.5" cy="27" r="6.2" fill="#fffdf6" stroke="#183b54" stroke-width="1.5"/><circle cx="26.5" cy="27.2" r="3" fill="#183b54"/><circle cx="27.8" cy="25.8" r="1.1" fill="#fff"/><circle cx="45.5" cy="27" r="6.2" fill="#fffdf6" stroke="#183b54" stroke-width="1.5"/><circle cx="45.5" cy="27.2" r="3" fill="#183b54"/><circle cx="46.8" cy="25.8" r="1.1" fill="#fff"/></g>';
+  return `<svg class="heru-svg" data-mood="${mood}" viewBox="0 0 72 72" width="54" height="54" aria-hidden="true">
+    <circle cx="36" cy="36" r="34" fill="#183b54" stroke="#f2c85d" stroke-width="2.5"/>
+    <g class="heru-foot-l"><path d="M27 59l-3 5m3-5v5m0-5 3 4" stroke="#f2c85d" stroke-width="2.2" stroke-linecap="round"/></g>
+    <g class="heru-foot-r"><path d="M45 59l-3 4m3-4v5m0-5 3 5" stroke="#f2c85d" stroke-width="2.2" stroke-linecap="round"/></g>
+    <path class="heru-wing-l" d="M21 41c-8 1-12 7-9 14 5 1 10-2 12-8Z" fill="#167b78" stroke="#102b3c" stroke-width="1.5" stroke-linejoin="round"/>
+    <path class="heru-wing-r" d="M51 41c8 1 12 7 9 14-5 1-10-2-12-8Z" fill="#167b78" stroke="#102b3c" stroke-width="1.5" stroke-linejoin="round"/>
+    <path class="heru-body" d="M18 46c0-15 6-27 18-29 12 2 18 14 18 29 0 9-8 15-18 15s-18-6-18-15Z" fill="#20a39c" stroke="#102b3c" stroke-width="1.4"/>
+    <path d="M24 47c1-7 5-12 12-12s11 5 12 12c-3 7-7 11-12 11s-9-4-12-11Z" fill="#fdf5e2"/>
+    <path d="M22 40c4 5 24 5 28 0l-2 5c-6 4-18 4-24 0Z" fill="#f2c85d" stroke="#183b54" stroke-width="1.2"/>
+    <path d="M26 42.5h3m5.5 1h3m5.5-1h3" stroke="#183b54" stroke-width="1.6" stroke-linecap="round"/>
+    <g class="heru-head">
+      <path d="M32 15c2-4 6-4 8 0" fill="#f2c85d" stroke="#183b54" stroke-width="1.2"/>
+      <path d="M21 31 25 38l-6-2ZM51 31 47 38l6-2Z" fill="#183b54"/>
+      ${eyes}
+      <path class="heru-beak" d="M31.5 32.5h9l-4.5 7.5Z" fill="#f2c85d" stroke="#183b54" stroke-width="1.5" stroke-linejoin="round"/>
+    </g>
+  </svg>`;
+}
 
 function guideMessage() {
-  if (view===4) return 'Your Journey Passport holds your itinerary and completed discoveries.';
-  if (view===0) return state.profile ? 'Your route is ready. I can introduce your Egyptian Twin or show you how to get to the museum entrance.' : 'Tell me what you would enjoy at GEM. I’ll build a route around your choices.';
+  if (state.completedVisit) return 'That was a wonderful visit. Your summary is saved here on this device.';
+  if (view===4) return 'Your Journey Passport keeps your plan and discoveries together.';
+  if (view===0) return state.plan.length ? 'Your route is ready. I can open the map or show an optional Egyptian Twin match.' : 'Tell me what would make today great. I’ll shape a short route around your choices.';
   if (view===1) {
-    if (!state.navFree && ['solo','social'].includes(state.duringVisit?.mode)) return 'Each challenge is tied to a mapped stop. Choose Show on map to find it, or check your Journey Passport for your badges.';
+    if (state.visitDemo?.active) return 'I’m guiding the simulated visit automatically. This map does not track your real indoor location.';
     const data=walkRoutes();
-    if (data.alert) return `I found a busy passage ahead. ${data.routeChanged?'You can take a quieter path and keep your itinerary.':'I’ll keep your current route visible.'}`;
-    return currentStop() ? `Your next planned stop is ${currentStop().name}. Follow the map and confirm each checkpoint along the way.` : 'You’ve reached the end of your itinerary. I can take you to the nearest mapped exit.';
+    if (data.alert) return `I found a busy passage ahead. ${data.routeChanged?'The quieter route keeps your itinerary.':'I’ll keep your current route visible.'}`;
+    return currentStop() ? `Your next planned stop is ${currentStop().name}. Movement in this preview is simulated.` : 'Your planned stops are complete.';
   }
-  if (view===2) return 'Your visit is in the journal. I can guide you out or help you make a souvenir.';
-  return 'Your return trail brings forward your favorite themes and adds places you haven’t seen.';
+  if (view===2) return 'Your visit is complete. I’ve saved your highlights and stopped the simulated route.';
+  return 'Your saved interests can shape a different trail.';
 }
 function companionContent() {
   const panel=document.querySelector('#falcon-panel');
   if (!panel || panel.hidden) return;
-  panel.innerHTML=`<div class="falcon-title"><img src="${images}guide-falcon.webp" alt=""><div><strong>Horus</strong><small>Your GEM companion</small></div><button class="text-btn" data-act="falcon-toggle" aria-label="Close Horus">Close</button></div>
-  <p>${guideMessage()}</p><div class="row">${state.profile?chip('Egyptian Twin','twin-open'):''}${state.plan.length&&view<3?chip(view===2?'Show way out':'Show my map','falcon-map'):''}
-  ${view===1?chip('Find a quieter stop','falcon-quiet'):''}${!state.profile?'<a class="ghost" href="#visit-email">Plan my visit</a>':''}</div>`;
+  const mood=state.completedVisit?'happy':heruMood;
+  const showTwin=Boolean(state.plan.length && state.stage<2);
+  panel.innerHTML=`<div class="falcon-title">${heruMascotSvg(mood)}<div><strong>Heru</strong><small>Your GEM companion</small></div><button class="text-btn" data-act="falcon-toggle" aria-label="Close Heru">Close</button></div>
+  <p>${guideMessage()}</p><div class="heru-progress"><span>Journey progress</span><strong>${state.visited.length}/${state.plan.length||'—'} stops</strong></div>
+  ${showTwin?heruTwinBubble():''}
+  <div class="row">${state.completedVisit?'':chip('Open map','quick-nav','map')}${!state.completedVisit&&!state.visitDemo?.active?chip('Surprise me','heru-surprise'):''}
+  ${view===1&&!state.visitDemo?.active&&!state.completedVisit?chip('Find a quieter stop','falcon-quiet'):''}</div>`;
 }
 function openFalcon() {
   const panel=document.querySelector('#falcon-panel');
   const wasOpen=!panel.hidden;
   panel.hidden=wasOpen;
   document.querySelector('#falcon-toggle').setAttribute('aria-expanded',String(!wasOpen));
+  const nudge=document.querySelector('#heru-nudge');
+  if (nudge) nudge.hidden=true;
   if (wasOpen) document.querySelector('#falcon-toggle').focus();
   else {
     companionContent();
     panel.querySelector('button').focus();
   }
 }
+function heruNudgeText() {
+  if (view===0) return state.plan.length?'Your Journey Passport is ready. Tap Begin my visit when you are ready.':'Tell me what would make today great and I’ll plan your route.';
+  if (view===1) return state.plan.length?'Heru guides this sample route automatically. Location is simulated, not live.':'Choose a place on the map to preview a sample route.';
+  if (view===4) return 'Your plan and discoveries stay together here.';
+  if (view===2) return 'Your completed visit summary is saved on this device.';
+  return 'Your saved interests can shape a different trail.';
+}
+function showHeruNudge(message=heruNudgeText(),force=false) {
+  const nudge=document.querySelector('#heru-nudge');
+  if (!nudge || dialog.open || view===0 || state.visitDemo?.active || state.completedVisit || !document.querySelector('#falcon-panel')?.hidden) return;
+  if (!force && lastHeruNudgeView===view) return;
+  if (!force) lastHeruNudgeView=view;
+  const mapAction=view===0?'heru-nudge-map':'heru-nudge-open';
+  const mapLabel=view===0?'Open map':'Ask Heru';
+  nudge.innerHTML=`<div><strong>Heru’s tip</strong><p>${message}</p></div><div class="heru-nudge-actions"><button type="button" data-act="${mapAction}">${mapLabel}</button><button type="button" data-act="heru-nudge-dismiss" aria-label="Dismiss tip">×</button></div>`;
+  nudge.hidden=false;
+  window.clearTimeout(heruNudgeTimer);
+  heruNudgeTimer=window.setTimeout(()=>{nudge.hidden=true;},6500);
+}
+function maybeShowHeruNudge() { showHeruNudge(); }
 function toolDialog(title, body) {
   dialog.innerHTML=`<div class="dialog-head"><h2 id="dialog-title">${title}</h2><form method="dialog"><button class="ghost" aria-label="Close ${title}">Close</button></form></div>${body}`;
   dialog.setAttribute('aria-labelledby','dialog-title');
@@ -46,14 +103,23 @@ function toolDialog(title, body) {
 function openCameraGuide() {
   const data=walkRoutes();
   const leg=data.active.legs[0];
-  if (!leg) return toolDialog('AR view','<p>You’re at the destination. Choose a new destination to open camera guidance.</p>');
+  dialog.classList.add('ar-guide-dialog');
+  if (!leg) return toolDialog('Camera-assisted route preview',`<p>You’re at the destination. Choose a new destination to continue.</p><div class="row">${chip('Open route map','ar-map')}</div>`);
   const cameraPossible=Boolean(navigator.mediaDevices?.getUserMedia);
-  toolDialog('Falcon AR guide',`<div class="camera-view"><video autoplay muted playsinline aria-label="Live camera"></video>
+  const destination=data.destination?gemNodes[data.destination]?.name:'your next selected checkpoint';
+  const instruction=gemInstruction(leg);
+  const from=gemNodes[leg.from]?.name??'your current checkpoint';
+  const to=gemNodes[leg.to]?.name??'the next checkpoint';
+  const totalSteps=data.active.legs.length;
+  toolDialog('Camera-assisted route preview',`<div class="camera-view"><video autoplay muted playsinline aria-label="Live camera preview"></video>
     <div class="camera-arrow" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 6 89 57 63 49 63 89 37 89 37 49 11 57Z" fill="#f5c17e" stroke="#3b271a" stroke-width="4" stroke-linejoin="round"/></svg></div>
-    <div class="camera-label"><strong>${gemInstruction(leg)}</strong><small>${leg.minutes} min · From ${gemNodes[leg.from].name}</small></div></div>
-    <p class="subtle" id="camera-status">${cameraPossible?'Camera is off. Start the camera for checkpoint guidance.':'Camera is unavailable here. Open HORUS over HTTPS on your phone, or use the map.'}</p>
-    <div class="row">${cameraPossible?primary('Start camera','ar-start'):''}${cameraPossible?chip('Align arrow','ar-align'):''}</div>
-    <p class="subtle">Face the signed next checkpoint, then align the arrow. This preview uses your confirmed map position and phone rotation.</p>`);
+    <div class="camera-label"><small>Step ${totalSteps?1:0} of ${totalSteps}</small><strong>${html(instruction)}</strong><small>${leg.minutes} min · ${html(from)} → ${html(to)}</small></div></div>
+    <section class="ar-guidance-panel">
+      <div class="ar-route-step"><strong>Next checkpoint · ${html(to)}</strong><span>Follow the displayed route toward ${html(destination)}.</span></div>
+      <p class="ar-heading-status" id="camera-status" role="status" aria-live="polite">${cameraPossible?'Camera is off. Written directions stay available without camera access.':'Camera preview is unavailable. Use the written direction and route map.'}</p>
+      <div class="row">${cameraPossible?primary('Start camera preview','ar-start'):''}${chip('Align screen cue','ar-align')}${chip('Open route map','ar-map')}</div>
+    </section>
+    <div class="ar-fallback"><strong>Preview limits</strong><p>The camera shows a live view. The arrow is an alignment cue, not a marker anchored to GEM, and this prototype does not know your real indoor position.</p><p>Use the written direction and venue signs. Open the route map to review the path and confirm a checkpoint when you arrive.</p></div>`);
 }
 function rotateGuide() {
   const pointer=dialog.querySelector('.camera-arrow');
@@ -83,11 +149,11 @@ async function startGuideCamera() {
     }
     cameraStream=stream;
     video.srcObject=stream;
-    message.textContent='Camera active. Align the arrow at your checkpoint.';
+    message.textContent='Camera active. The arrow remains a screen cue; follow written directions and venue signs.';
     start.hidden=true;
   } catch {
     if (!message.isConnected) return;
-    message.textContent='Camera access is unavailable. Check your browser permissions or return to the map.';
+    message.textContent='Camera access is unavailable. Use the written direction and route map; your checkpoint progress is unchanged.';
   } finally { start.disabled=false; }
 }
 async function alignGuide() {
@@ -96,12 +162,29 @@ async function alignGuide() {
     if (typeof window.DeviceOrientationEvent?.requestPermission==='function' &&
       await window.DeviceOrientationEvent.requestPermission()!=='granted') throw new Error('Permission unavailable');
     if (!message?.isConnected) return;
+    window.removeEventListener('deviceorientation',readDeviceHeading);
     window.addEventListener('deviceorientation',readDeviceHeading);
+    if (arHeading===null) {
+      await new Promise(resolve=>{
+        const timer=window.setTimeout(()=>{
+          window.removeEventListener('deviceorientation',firstHeading);
+          resolve();
+        },1200);
+        function firstHeading(event) {
+          readDeviceHeading(event);
+          window.clearTimeout(timer);
+          window.removeEventListener('deviceorientation',firstHeading);
+          resolve();
+        }
+        window.addEventListener('deviceorientation',firstHeading,{once:true});
+      });
+    }
+    if (!message.isConnected) return;
     arReferenceHeading=arHeading;
     dialog.querySelector('.camera-arrow')?.style.setProperty('--heading','0deg');
     message.textContent=arReferenceHeading===null ?
-      'Arrow aligned on screen. Hold steady, then select Align arrow again if your phone offers rotation.' :
-      'Arrow aligned. Confirm the next checkpoint in the map when you arrive.';
+      'Phone heading is unavailable. The arrow stays a screen cue; use the written direction and venue signs.' :
+      'Cue aligned to your current facing. It is not anchored to the museum; use venue signs for the actual direction.';
   } catch {
     if (message?.isConnected) message.textContent='Rotation access is unavailable. The camera still shows the next checkpoint.';
   }
@@ -194,13 +277,47 @@ function setupGuide() {
 function guideAction(act,value) {
   switch(act) {
     case 'falcon-toggle': openFalcon(); return;
+    case 'heru-nudge-open': openFalcon(); return;
+    case 'heru-nudge-dismiss':
+      document.querySelector('#heru-nudge').hidden=true;
+      window.clearTimeout(heruNudgeTimer);
+      return;
+    case 'heru-nudge-map':
+      document.querySelector('#heru-nudge').hidden=true;
+      if (view===1&&main.querySelector('[data-walk-map]')) jumpToWalk();
+      else enterFreeExploration();
+      return;
+    case 'heru-surprise': {
+      const picks=['atrium','tutLifestyle','boatFirst','merenptah','hall','plaza'].filter(id=>gemNodes[id]&&(!state.stepFree||stop(id)?.access!==false));
+      const choice=picks[Math.floor(Math.random()*picks.length)]||'atrium';
+      if (!state.heruSurpriseBonus) {
+        state.heruSurpriseBonus=true;
+        state.points+=5;
+        save();
+      }
+      if (!document.querySelector('#falcon-panel').hidden) openFalcon();
+      enterFreeExploration(choice);
+      showHeruNudge(`Heru picked ${stop(choice)?.name??gemNodes[choice].name} for you! +5 demo curiosity points.`,true);
+      return;
+    }
     case 'falcon-map': openFalcon(); jumpToWalk(); return;
     case 'falcon-quiet':
       openFalcon(); adapt('quiet'); status.textContent=state.notice; save(); render('#walk-title'); return;
-    case 'twin-open': return startTwinQuiz();
+    case 'twin-open':
+      state.heruTwinOpen=true;
+      state.twinRole=matchEgyptianTwin();
+      save();
+      if (document.querySelector('#falcon-panel').hidden) openFalcon();
+      else companionContent();
+      return;
+    case 'heru-twin': return toggleHeruTwin();
     case 'twin-generate': return generateTwinPortrait();
     case 'ar-start': return startGuideCamera();
     case 'ar-align': return alignGuide();
+    case 'ar-map':
+      dialog.close();
+      jumpToWalk();
+      return;
     default: return egyptianTwinAction(act,value);
   }
 }

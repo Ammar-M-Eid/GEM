@@ -1,7 +1,8 @@
 'use strict';
 
-const navUi = {layer:'', zoom:1, x:0, y:0, inspected:'', feed:null, follow:false, arrived:''};
+const navUi = {layer:'', mapView:new URLSearchParams(location.search).get('view')==='3d'?'3d':'2d', zoom:1, x:0, y:0, inspected:'', feed:null, follow:false, arrived:''};
 const focusNav = '#walk-title';
+let occupancyTimer=0;
 const mapReferences = Object.fromEntries(siteMaps.gates.points
   .filter(([id,,x])=>x!==null && !['2','10'].includes(id))
   .map(([id,name,x,y,detail])=>[`ref${id}`,{name,layer:'campus',x,y,detail}]));
@@ -12,15 +13,21 @@ Object.assign(mapReferences,{
 });
 const walkNode = id => placeDetails(id);
 const collectionTargets = () => catalog.map(item=>item.id);
-const activeOptions = avoid => ({stepFree:state.stepFree, zones:zoneSnapshot(), avoid});
+const activeOptions = avoid => ({
+  stepFree:state.stepFree,
+  zones:zoneSnapshot(),
+  avoid,
+  closedLifts:[...new Set([...(state.closedLifts??[]),...(state.lift?['lift']:[])])]
+});
 
 function zoneSnapshot() {
   if (navUi.feed && Date.now() - navUi.feed.updated < 90000) return navUi.feed.zones;
   return state.navSample ? {campus:'busy',concourse:'busy',galleries:'busy'} : {};
 }
 function crowdSource() {
-  if (navUi.feed && Date.now() - navUi.feed.updated < 90000) return 'Venue occupancy feed';
-  return state.navSample ? 'Sample Wi-Fi occupancy' : 'Occupancy unavailable';
+  if (navUi.feed && Date.now() - navUi.feed.updated < 90000) return 'Unverified crowd data';
+  if (state.navSample) return 'Simulated crowd sample';
+  return 'No live crowd data';
 }
 function setupOccupancyFeed() {
   const path = entry.get('occupancy');
@@ -41,7 +48,11 @@ function setupOccupancyFeed() {
     if (view===1 || view===2) refreshWalkReadout();
   };
   update();
-  window.setInterval(update,30000);
+  occupancyTimer=window.setInterval(update,30000);
+}
+function stopOccupancyFeed() {
+  window.clearInterval(occupancyTimer);
+  occupancyTimer=0;
 }
 
 function walkRoutes() {
@@ -56,7 +67,7 @@ function walkRoutes() {
 }
 function navResetView() {
   cancelWalkMotion();
-  Object.assign(navUi,{layer:'',zoom:1,x:0,y:0,inspected:'',follow:false,arrived:''});
+  Object.assign(navUi,{layer:'',mapView:'2d',zoom:1,x:0,y:0,inspected:'',follow:false,arrived:''});
 }
 function navPoint(id, layer) {
   const node = walkNode(id);
@@ -80,7 +91,42 @@ function crowdPathsForMap(layer) {
 function fixedSites() {
   return ['gate2','bus','courtyard','ticket',...gemDoors,...gemExits,...collectionTargets(),...Object.keys(mapReferences),...atlasAreaList,...atlasStoredPlaces,...atlasDoors];
 }
+function campusAccessKey() {
+  const key=siteMaps.gates.points.map(([number,name,, ,detail])=>
+    `<li><strong>${html(name)}</strong>${detail?`<span>${html(detail)}</span>`:''}</li>`
+  ).join('');
+  return `<details class="campus3d-access-key"><summary>Gates &amp; access key · 10 numbered markers</summary>
+    <ol>${key}</ol>
+    <p class="subtle">The source calls marker 10 “Bus pickup (not a gate).” Gate 7′ is listed for the Conservation Centre, but has no plotted marker.</p>
+    <p class="subtle">Marker names and locations are from the supplied CamScanner access sheet, p. 9. Follow current venue signs.</p>
+  </details>`;
+}
+function campus3dDrawing(data) {
+  const {width,height}=gemLayers.campus;
+  const active=data.active;
+  const location=motionPosition('campus',data);
+  const gates=siteMaps.gates.points.filter(([, ,x,y])=>x!==null&&y!==null).map(([number,name,x,y,detail])=>{
+    const id=number==='2'?'gate2':number==='10'?'bus':`ref${number}`;
+    const selected=navUi.inspected===id;
+    return `<button type="button" class="campus3d-gate" data-marker="${number}" data-act="walk-pin" data-value="${id}" aria-label="${html(name)}${detail?`. ${html(detail)}`:''}" aria-pressed="${selected}" title="${html(name)}" style="left:${x/width*100}%;top:${y/height*100}%">${number}</button>`;
+  }).join('');
+  return `<div class="walk-world campus3d-world" style="aspect-ratio:${width}/${height}">
+    <div class="campus3d-plane">
+      ${atlasDrawing('campus')}
+      <svg class="walk-lines" viewBox="0 0 ${width} ${height}" aria-hidden="true">
+        <path class="story-busy-path" d="${crowdPathsForMap('campus')}"/>
+        ${data.routeChanged?`<path class="alternate-line" d="${pathForMap((active===data.baseline?data.alternate:data.baseline).ids,'campus')}"/>`:''}
+        <path class="route-shadow" d="${pathForMap(active.ids,'campus')}"/>
+        <path class="active-line" d="${pathForMap(active.ids,'campus')}"/>
+      </svg>
+      ${gates}
+      ${location?`<div class="walker" role="img" aria-label="Simulated position" style="left:${location[0]/width*100}%;top:${location[1]/height*100}%"><span class="walker-marker"><svg aria-hidden="true" viewBox="0 0 22 22"><path d="M11 3 17.8 17l-6.8-2.7L4.2 17Z" fill="#fff"/></svg></span><span class="walker-label">Demo position</span></div>`:''}
+    </div>
+    <div class="campus3d-note"><strong>Illustrative 3D overview</strong> · Not to scale. Route and demo position are simulated.</div>
+  </div>`;
+}
 function walkDrawing(layer,data) {
+  if (layer==='campus'&&navUi.mapView==='3d') return campus3dDrawing(data);
   const {width,height}=gemLayers[layer];
   const active = data.active;
   const waypoints = [...new Set([...fixedSites(),...active.ids])].filter(id=>id!==data.origin && navPoint(id,layer));
@@ -96,32 +142,53 @@ function walkDrawing(layer,data) {
     ${waypoints.map(id=>{
       const [x,y]=navPoint(id,layer);
       const index=active.ids.indexOf(id);
-      const style=id===next?'up-next':id===active.ids.at(-1)?'destination':gemExits.includes(id)?'site-exit':index>=0?'on-route':'landmark';
+      const gateNumber=id==='gate2'?'2':id==='bus'?'10':/^ref(\d+)$/.test(id)?id.slice(3):'';
+      const isGate=Boolean(gateNumber);
+      const style=id===next?'up-next':id===active.ids.at(-1)?'destination':gemExits.includes(id)?'site-exit':isGate?'site-gate':index>=0?'on-route':'landmark';
       const depth=style==='landmark' && !active.ids.includes(id) && !['gate2','bus','courtyard','ticket'].includes(id) ? (atlasAreaList.includes(id)||atlasDoors.includes(id)?' atlas-area-pin':' atlas-detail-pin') : '';
-      const label=id===next?'Next':id===active.ids.at(-1)?'End':gemExits.includes(id)?id.slice(-1):id==='gate2'?'2':id==='bus'?'Bus':'';
-      return `<button type="button" class="walk-pin ${style}${depth}" aria-label="${html(walkNode(id).name)}" aria-pressed="${navUi.inspected===id}" data-act="walk-pin" data-value="${id}" style="left:${x/width*100}%;top:${y/height*100}%"><span aria-hidden="true">${label}</span>${depth&&layer!=='gallery'? `<small aria-hidden="true">${html(walkNode(id).name)}</small>` : ''}</button>`;
+      const label=id===next?'Next':id===active.ids.at(-1)?'End':gemExits.includes(id)?id.slice(-1):gateNumber;
+      const markerAttr=isGate?` data-marker="${gateNumber}"`:'';
+      return `<button type="button" class="walk-pin ${style}${depth}"${markerAttr} aria-label="${html(walkNode(id).name)}" aria-pressed="${navUi.inspected===id}" data-act="walk-pin" data-value="${id}" style="left:${x/width*100}%;top:${y/height*100}%"><span aria-hidden="true">${label}</span>${depth&&layer!=='gallery'? `<small aria-hidden="true">${html(walkNode(id).name)}</small>` : ''}</button>`;
     }).join('')}
-    ${location?`<div class="walker" role="img" aria-label="Your location" style="left:${location[0]/width*100}%;top:${location[1]/height*100}%">
-      <span class="walker-marker"><svg aria-hidden="true" viewBox="0 0 22 22"><path d="M11 3 17.8 17l-6.8-2.7L4.2 17Z" fill="#fff"/></svg></span><span class="walker-label">You</span></div>`:''}
+    ${location?`<div class="walker" role="img" aria-label="Simulated position" style="left:${location[0]/width*100}%;top:${location[1]/height*100}%">
+      <span class="walker-marker"><svg aria-hidden="true" viewBox="0 0 22 22"><path d="M11 3 17.8 17l-6.8-2.7L4.2 17Z" fill="#fff"/></svg></span><span class="walker-label">Demo position</span></div>`:''}
   </div>`;
 }
 function walkSummary(data) {
-  const {active,destination,alert,routeChanged,useAlternate}=data;
+  const {active,destination,alert,routeChanged,useAlternate,origin}=data;
   const leg=active.legs[0];
   const turn=leg?gemTurn(state.previousPosition,leg):'';
   const door=active.ids.find((id,index)=>[...gemDoors,'boatExit','boatEntrance'].includes(id)&&gemNodes[active.ids[index+1]]?.layer==='campus');
   const arrival=gemNodes[active.ids.at(-1)];
   const browsing=state.navFree&&!state.navExit&&!destination;
+  const blocked=Boolean(destination&&active.legs.length===0&&origin!==destination);
   return `<div class="walk-summary">
     <div class="walk-direction"><span class="turn-icon" aria-hidden="true">${turn==='left'?'↰':turn==='right'?'↱':turn==='reverse'?'↶':'↑'}</span><div><div class="subtle">${browsing?'Free exploration':destination?'Navigation':'Way out'} · ${browsing?'Choose a destination':arrival?`${active.minutes} min walking`:'Route unavailable'}</div>
-    <h3>${leg?gemInstruction(leg,turn):arrival?`At ${arrival.name}`:'Select another checkpoint'}</h3><p class="subtle">${arrival&&!browsing?`To ${arrival.name}${door?` via ${gemNodes[door].name}`:''}`:''}</p></div></div>
-    ${alert ? `<div class="crowd-alert"><strong>${useAlternate?'Rerouted around':'Busy ahead ·'} ${crowdZones[alert.zone]}</strong><small>${crowdSource()}</small><p>${routeChanged?`The quieter route keeps ${destination?gemNodes[destination].name:'your exit'} and ${state.stepFree?'your step-free preference':'your planned stops'}. ${data.alternate.minutes} min walking.`:'The current route is the best available path for your preferences.'}</p>${routeChanged?chip(useAlternate?'Use original path':'Take quieter path','walk-avoid'):''}</div>`:''}
+    <h3>${blocked?'No feasible simulated route':leg?gemInstruction(leg,turn):arrival?`At ${arrival.name}`:'Select another checkpoint'}</h3><p class="subtle">${blocked?'Ask museum staff for an accessible route. Do not rely on this preview for live directions.':arrival&&!browsing?`To ${arrival.name}${door?` via ${gemNodes[door].name}`:''}`:''}</p></div></div>
+   ${state.visitDemo?.events?.liftClosure&&destination?`<div class="crowd-alert"><strong>Lift closed · simulated event</strong><small>Sample map event · not a live venue update</small><p>${state.stepFree?'The route uses the alternate lift shown on this demo map.':'The route was recalculated around the closed lift.'}</p></div>`:''}
+   ${state.visitDemo?.needsStaff?`<div class="notice" role="alert"><strong>No feasible simulated route.</strong> Ask museum staff for an accessible route. Do not rely on this preview for live directions.</div>`:''}
+   ${alert ? `<div class="crowd-alert"><strong>${useAlternate?'Rerouted around':'Busy ahead ·'} ${crowdZones[alert.zone]}</strong><small>${crowdSource()}</small><p>${routeChanged?`The quieter route keeps ${destination?gemNodes[destination].name:'your exit'} and ${state.stepFree?'your step-free preference':'your planned stops'}. ${data.alternate.minutes} min walking.`:'The current route is the best available path for your preferences.'}</p>${routeChanged?chip(useAlternate?'Use original path':'Take quieter path','walk-avoid'):''}</div>`:''}
   </div>`;
 }
 function crowdPanel() {
   const zones=zoneSnapshot();
   const activity=Object.entries(crowdZones).filter(([id])=>zones[id]).map(([id,name])=>`<li><strong>${name}</strong><span data-level="${zones[id]}">${zones[id]}</span></li>`).join('');
-  return `<section class="story-crowd" aria-labelledby="story-crowd-title"><div class="story-crowd-head"><div><h3 id="story-crowd-title">Campus &amp; gallery crowds</h3><p class="subtle" data-occupancy-status>${crowdSource()}</p></div><span class="story-step-label">${activity?'Signal available':'No signal'}</span></div>${activity?`<ul>${activity}</ul>`:'<p class="subtle">Try sample occupancy to see how Heru can route around a busy passage.</p>'}<div class="row">${chip(state.navSample?'Stop sample crowd feed':'Simulate busy passages','walk-sample','',state.navSample)}${chip('Auto-reroute','walk-auto','',Boolean(state.navAuto))}</div></section>`;
+  const signal=navUi.feed&&Date.now()-navUi.feed.updated<90000?'Unverified data':state.navSample?'Sample active':'No live signal';
+  return `<section class="story-crowd" aria-labelledby="story-crowd-title"><div class="story-crowd-head"><div><h3 id="story-crowd-title">Crowd preview</h3><p class="subtle" data-occupancy-status>${crowdSource()}</p></div><span class="story-step-label">${signal}</span></div>${activity?`<ul>${activity}</ul>`:'<p class="subtle">Simulate a busy passage to preview an alternate route. Crowd information is not verified for current conditions.</p>'}<div class="row">${chip(state.navSample?'Stop crowd sample':'Simulate busy passages','walk-sample','',state.navSample)}${chip('Auto-reroute','walk-auto','',Boolean(state.navAuto))}</div></section>`;
+}
+function navigationTechnology() {
+  return `<details class="technology-overview"><summary>How crowd mapping and navigation are designed</summary>
+    <div class="technology-current"><span class="tag">In this preview</span><p>This mobile web MVP uses a hand-authored sample map graph, weighted Dijkstra routing, accessibility filters, simulated crowd and lift events, and manually confirmed demo checkpoints. It does not scan BLE, read phone motion sensors, or receive live occupancy data. Venue geometry and routes are not verified.</p></div>
+    <h3>Planned mixed approach for GEM</h3>
+    <ol class="technology-layers">
+      <li><strong>Map foundation</strong><span>Authorized BIM/CAD plans become visitor vector maps and a multi-floor navigation graph, stored with spatial data in PostGIS and rendered with MapLibre.</span></li>
+      <li><strong>Indoor position</strong><span>BLE signal fingerprints with WKNN estimate position; phone IMU PDR tracks movement between readings. A Particle Filter and map matching combine these with walkable paths. BLE, barometer and map constraints help confirm floor changes.</span></li>
+      <li><strong>Adaptive routes</strong><span>A* scores time, crowding, queues, access needs and closures on a weighted graph. A closed lift or corridor is removed from usable edges and the route is recalculated. OR-Tools can optimize multi-stop itineraries.</span></li>
+      <li><strong>Crowd intelligence</strong><span>Combine anonymous overhead people counts (local processing, no face recognition or stored identifiable images), mmWave or infrared counters, staff-reported queues and closures, ticket demand, and optional aggregated app signals. No single sensor is treated as the whole picture.</span></li>
+      <li><strong>Service stack</strong><span>Flutter with native phone sensors, MapLibre, FastAPI, PostGIS and WebSockets connect maps, positioning, operations updates and the visitor app.</span></li>
+    </ol>
+    <p class="subtle">These are deployment design choices, not active integrations in this preview. The supplied accuracy figures are targets, not GEM field-test results; official plans, sensor permission and a radio survey are still required.</p>
+  </details>`;
 }
 function refreshWalkReadout() {
   const current=main.querySelector('.walk-summary');
@@ -148,30 +215,52 @@ function walkPanel() {
   const focused=walkNode(navUi.inspected);
   const fromLabel=view===0 ? 'Start at' : 'Set my checkpoint';
   const sourceChoices=view===0 ? gemArrivals : [...gemArrivals,...gemDoors,...collectionTargets()];
-  const markerStatus=view===0 ? 'Route preview' : walkMotion.running ? 'Demo walk' : 'Checkpoint location';
+  const markerStatus=view===0 ? 'Route preview' : walkMotion.running ? 'Simulated walk' : 'Simulated checkpoint';
   const canAdvance=active.legs.length && view!==0;
   const exits=state.navExit || view===2 || (!state.navFree&&!destination&&!state.navTarget);
   const targetOptions=[...new Set([...collectionTargets(),...atlasRoutable])].filter(id=>!state.stepFree || stop(id)?.access!==false);
-  return panel(`<div class="section-head walk-head"><h2 id="walk-title" tabindex="-1">Navigate GEM</h2><span class="tag">${markerStatus}</span></div>
+  const shortLayerLabels={campus:'Campus',hall:'Main Building',gallery:'Main Galleries',tut:'Tutankhamun',boats:'Boats'};
+  const routeChips=view===1&&!state.navFree&&state.plan.length
+    ? `<div class="walk-route-strip" aria-label="Planned route progress">${state.plan.map((id,idx)=>{
+        const done=state.visited.includes(id);
+        const next=!done&&currentStop()?.id===id;
+        return `<span class="walk-stop-pill${done?' is-done':next?' is-next':''}">${idx+1}. ${html(stop(id)?.name??id)}</span>`;
+      }).join('')}</div>`
+    : '';
+  const autoDemo=Boolean(state.visitDemo?.active && view===1);
+  return panel(`<div class="section-head walk-head"><h2 id="walk-title" tabindex="-1">Active route map</h2><div class="row"><span class="tag">${markerStatus}</span>${autoDemo?`<span class="tag">${html(gemLayers[layer].label)}</span>`:chip('Blueprints','walk-blueprints')}</div></div>
     ${navUi.arrived?`<p class="walk-arrival"><strong>Arrived at ${navUi.arrived}</strong></p>`: ''}
-    ${walkSummary(data)}
-    <div class="walk-top-actions row">${canAdvance?primary(walkMotion.running?'Pause demo walk':walkMotion.leg?'Resume demo walk':'Start demo walk','walk-play'):''}${!exits&&view!==0?chip('Find nearest exit','walk-exit'):''}${view===1?chip('Campus map','walk-campus'):''}${view===1&&!state.navFree?chip('Explore without the itinerary','walk-free'):''}</div>
-    ${atlasSearch()}
-    <fieldset><legend class="sr">Map level</legend><div class="row map-tabs">${Object.entries(gemLayers).map(([id,item])=>chip(item.label,'walk-layer',id,layer===id,'chip')).join('')}</div></fieldset>
-    <div class="walk-map ${layer}" data-walk-map data-level="${layer}" aria-label="${gemLayers[layer].label} route map">${walkDrawing(layer,data)}
+    ${autoDemo?'':`<div class="map-toolbar map-toolbar-compact">
+      <div class="map-floor-pills" role="group" aria-label="Map level">${Object.entries(gemLayers).map(([id,item])=>`<button type="button" class="chip" data-act="walk-layer" data-value="${id}" aria-pressed="${layer===id}">${html(shortLayerLabels[id]??item.label)}</button>`).join('')}</div>
+      ${layer==='campus'?`<div class="map-view-toggle" role="group" aria-label="Campus map view">${[['2d','2D'],['3d','3D']].map(([id,label])=>`<button type="button" data-act="walk-map-view" data-value="${id}" aria-pressed="${navUi.mapView===id}">${label}</button>`).join('')}</div>`:''}
+    </div>`}
+    <div class="walk-map ${layer}" data-walk-map data-level="${layer}" data-view="${layer==='campus'?navUi.mapView:'2d'}" aria-label="${navUi.mapView==='3d'&&layer==='campus'?'Illustrative 3D campus overview with ten numbered access markers':`Illustrative ${gemLayers[layer].label} route map`}">${walkDrawing(layer,data)}
       <div class="map-controls">${chip('<span aria-hidden="true">+</span><span class="sr">Zoom in</span>','walk-zoom','in')}${chip('<span aria-hidden="true">−</span><span class="sr">Zoom out</span>','walk-zoom','out')}${chip('<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="6"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg><span class="sr">Recenter</span>','walk-center')}</div>
-      <div class="map-caption"><span>${gemLayers[layer].label}</span> <span class="atlas-zoom">100%</span></div>
+      <div class="map-caption"><span>${gemLayers[layer].label} · Simulated</span> <span class="atlas-zoom">100%</span></div>
     </div>
     ${atlasSheet(focused,navUi.inspected)}
-    <div class="row walk-actions">${canAdvance&&!walkMotion.running?chip('Confirm next checkpoint','walk-advance'):''}${view!==0?chip('AR view','walk-ar'):''}${(state.navExit||state.navTarget||state.navFree)&&view===1&&!state.navFree?chip('Back to my itinerary','walk-resume'):''}</div>
-    ${view===1?crowdPanel():''}
-    ${view!==0?`<details class="walk-settings"><summary>Route options</summary><div class="form-grid">
+    ${walkSummary(data)}
+    ${routeChips}
+    ${autoDemo?'':`<div class="walk-top-actions row">${canAdvance?primary(walkMotion.running?'Pause demo walk':walkMotion.leg?'Resume demo walk':'Start automatic demo walk','walk-play'):''}${canAdvance&&!walkMotion.running?chip('Step once','walk-advance'):''}</div>`}
+    ${canAdvance?`<p class="subtle walk-sim-note">Simulated indoor location, queues, and operational events advance automatically; no live indoor tracking is active.</p>`:''}
+    ${autoDemo?'':atlasSearch()}
+    ${!autoDemo&&layer==='campus'?campusAccessKey():''}
+     ${view!==0&&!autoDemo?`<details class="walk-more"><summary>More navigation options</summary><div class="row">
+       ${!exits?chip('Find nearest exit','walk-exit'):''}
+       ${chip('Open blueprints','walk-blueprints')}
+       ${view===1&&!state.navFree?chip('Explore without the itinerary','walk-free'):''}
+       ${view!==0?chip('AR view','walk-ar'):''}
+       ${(state.navExit||state.navTarget||state.navFree)&&view===1&&!state.navFree?chip('Back to my itinerary','walk-resume'):''}
+     </div></details>`:''}
+     ${view===1&&!autoDemo?`<details class="walk-crowd"><summary>Crowd information</summary>${crowdPanel()}</details>`:''}
+    ${view!==0&&!autoDemo?`<details class="walk-settings"><summary>Route options</summary><div class="form-grid">
        <label>${fromLabel}<select data-walk-setting="${view===0?'arrival':'position'}">${!sourceChoices.includes(data.origin)?`<option value="${data.origin}">${gemNodes[data.origin].name}</option>`:''}${sourceChoices.map(id=>`<option value="${id}" ${data.origin===id?'selected':''}>${gemNodes[id].name}</option>`).join('')}</select></label>
        ${view===1?`<label>Find a stop<select data-walk-setting="navTarget"><option value="">${state.navFree?'Browse without a destination':'My next stop'}</option>${targetOptions.map(id=>`<option value="${id}" ${state.navTarget===id?'selected':''}>${gemNodes[id].name}</option>`).join('')}</select></label>`:''}
     </div></details>`:''}
     ${active.legs.length?`<details class="walk-steps"><summary>All ${active.legs.length} walking steps</summary><ol class="step-list">${active.legs.map(leg=>`<li>${gemInstruction(leg)} <span class="subtle">· ${leg.minutes} min</span></li>`).join('')}</ol></details>`:''}
-    ${atlasContext(layer)}
-    <p class="subtle">Demo walk animates your marker. On site, confirm signed checkpoints to update your location.</p>`, 'walk-panel stack');
+    ${autoDemo?'':navigationTechnology()}
+    ${autoDemo?'':atlasContext(layer)}
+     <p class="map-accuracy-note">Simulated prototype route map, not a verified venue map. Location, queues, and lift events are simulated; follow official museum signage on site.</p>`, 'walk-panel stack');
 }
 function transformWalk() {
   const world=main.querySelector('.walk-world');
@@ -223,31 +312,51 @@ function installMapPan() {
     dragged=false;
   },true);
   const search=main.querySelector('#atlas-search');
-  search.addEventListener('input',()=>{main.querySelector('#atlas-results').innerHTML=atlasResultList(search.value)});
-  search.addEventListener('keydown',event=>{
-    if (event.key==='Escape') {
-      search.value='';
-      main.querySelector('#atlas-results').replaceChildren();
-    }
-    if (event.key==='Enter') main.querySelector('.atlas-result')?.click();
-  });
+  if (search) {
+    search.addEventListener('input',()=>{
+      for (const button of main.querySelectorAll('[data-act="walk-category"]')) button.setAttribute('aria-pressed','false');
+      main.querySelector('#atlas-results').innerHTML=atlasResultList(search.value);
+    });
+    search.addEventListener('keydown',event=>{
+      if (event.key==='Escape') {
+        search.value='';
+        main.querySelector('#atlas-results').replaceChildren();
+      }
+      if (event.key==='Enter') main.querySelector('.atlas-result')?.click();
+    });
+  }
 
 }
 function walkAction(act,value) {
   const redraw = (focus=focusNav) => {
-    const open = Boolean(main.querySelector('.walk-settings[open]'));
+    const openDetails=[...main.querySelectorAll('details[open]')].map(details=>details.className);
     save();
     render(focus);
-    if (open) main.querySelector('.walk-settings')?.setAttribute('open','');
+    for (const className of openDetails) main.querySelector(`details.${className.split(' ').join('.')}`)?.setAttribute('open','');
   };
   switch(act) {
-    case 'walk-open-discovery': document.querySelector('#gem-discovery-launcher')?.click();return;
-    case 'walk-campus': window.dispatchEvent(new Event('horus-open-campus'));return;
+    case 'walk-blueprints':
+    case 'walk-open-discovery':
+    case 'walk-campus': openBlueprintsDialog();return;
+    case 'walk-category': {
+      const search=main.querySelector('#atlas-search');
+      if (search) search.value='';
+      for (const button of main.querySelectorAll('[data-act="walk-category"]')) button.setAttribute('aria-pressed',String(button.dataset.value===value));
+      const results=main.querySelector('#atlas-results');
+      if (results) results.innerHTML=atlasResultList('',value==='all'?'':value);
+      status.textContent=value==='all'?'Showing all mapped places.':`Showing ${{collections:'collection',food:'food and shop',services:'service',outdoors:'open-air'}[value]??'mapped'} places.`;
+      return;
+    }
     case 'walk-free': enterFreeExploration();return;
     case 'walk-play': return toggleDemoWalk();
     case 'walk-layer':
-      Object.assign(navUi,{layer:value,zoom:1,x:0,y:0,inspected:'',follow:false});
+      Object.assign(navUi,{layer:value,mapView:'2d',zoom:1,x:0,y:0,inspected:'',follow:false});
       redraw(`[data-act="walk-layer"][data-value="${value}"]`); return;
+    case 'walk-map-view':
+      if (!['2d','3d'].includes(value)) return;
+      Object.assign(navUi,{layer:'campus',mapView:value,zoom:1,x:0,y:0,inspected:'',follow:false});
+      redraw(`[data-act="walk-map-view"][data-value="${value}"]`);
+      return;
     case 'walk-search-pick': return selectAtlasPlace(value);
     case 'walk-pin':
       navUi.inspected=value;
@@ -289,8 +398,14 @@ function walkAction(act,value) {
     case 'walk-exit': state.navExit=true; state.navTarget=''; navResetView(); redraw(); return;
     case 'walk-resume': {
       const returnStage=state.navFree?state.freeReturn:1;
+      const returnMode=!state.navFree?state.duringVisit?.returnMode:'';
       state.navExit=false;state.navTarget='';state.navFree=false;
       if (returnStage!==1) changeStage(returnStage);
+      else if (returnMode&&Object.hasOwn(visitModes,returnMode)) {
+        state.duringVisit.mode=returnMode;
+        state.duringVisit.returnMode='';
+        navResetView();save();render('top');
+      }
       else { navResetView();redraw();jumpToWalk(); }
       return;
     }

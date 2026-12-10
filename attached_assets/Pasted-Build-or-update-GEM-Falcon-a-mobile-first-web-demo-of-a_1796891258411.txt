@@ -1,0 +1,35 @@
+Build or update GEM Falcon, a mobile-first web demo of a personalized visit to the Grand Egyptian Museum. The visitor should experience one continuous story, from planning their visit with Heru to arriving, exploring, adapting to changes, and seeing a happy farewell. End by automatically saving their profile and showing the completed visit summary.
+
+If a GEM Falcon project already exists, inspect it first and reuse its working components and assets. Use English throughout the experience, including the interface, Heru’s dialogue, map labels, voice guidance, and saved summary. Remove the Arabic interface and language toggle.
+
+## Heru, the falcon companion
+
+Design Heru as an original, funny cartoon falcon inspired by the expressive personality of Duolingo’s mascot. Give him a rounded shape, oversized expressive eyes, short wings, a little Egyptian collar, and an original turquoise and gold palette. Keep the Egyptian identity recognizable.
+
+Animate Heru himself. Have him tilt his head while waiting for an answer, flap his wings when the plan is ready, react with wide eyes when an elevator closes, and do a short victory dance at the end. Animate his eyes, wing joints, feet, and expression so each reaction reads clearly. Keep scene transitions gentle and give the visitor time to read each message. Support reduced motion.
+
+Use short, playful dialogue tied to what is happening. When an elevator closes, Heru might say, “Well, there goes my dramatic elevator entrance. Lift B it is.”
+
+## The visitor story
+
+1. **Plan the visit.** Open with Heru asking, “What would make today a great museum visit?” Let the visitor choose how much time they have, what interests them, one must-see stop, and whether they need a step-free route or a rest break. Keep planning short. Show how their answers affect the itinerary.
+
+2. **Reveal the Journey Passport.** Present the itinerary as an ordered timeline with estimated duration, must-see and optional stops, breaks, and an overview of the route. Have Heru explain one concrete choice, such as “I’ve kept Tutankhamun on the plan and saved time for a break before you head out.” Provide one button to begin the visit.
+
+3. **Arrive and start guiding.** Start the demo’s simulated indoor location automatically when the visit begins. Show the visitor marker, current floor, next stop, and active route on an interactive two-floor map. Advance the visit automatically and deliver landmark-based directions, with optional audio. The visitor should never have to scan a code, use a camera, select their floor, or tap to confirm each stop.
+
+4. **Adapt during the visit.** Trigger two events at sensible points. First, close an elevator while the visitor is approaching it. Recalculate from their current position and clearly show the new route. If they need step-free access, direct them to another available lift. Second, increase the queue at a must-see stop. Recalculate the remaining visit time and drop or reorder an optional stop when needed. Preserve the must-see and any required break whenever feasible. Have Heru explain each change in one sentence, and let the visitor continue without approving it.
+
+5. **Finish with a happy ending.** After the last stop, show Heru’s victory dance once and display a summary with the places visited and one highlight from their trip. Give him a warm farewell, such as “You made it! You met a pharaoh, outsmarted a queue, and still had time to put your feet up. Thanks for exploring with me. You made my day!”
+
+6. **Save and stop.** Automatically save the visitor’s preferences, accessibility settings, completed itinerary, summary, and optional Egyptian Twin result in local storage. Show a quiet “Profile saved on this device” confirmation after the save succeeds. Stop the movement, event timers, and guidance audio. Keep the completion screen visible. Refreshing should restore the saved summary without replaying the ending, restarting the questionnaire, or starting another visit. Omit a “Play again” button.
+
+## Egyptian Twin
+
+Make Egyptian Twin a small optional feature inside Heru’s speech bubble. After the Journey Passport is ready, offer “Meet your Egyptian Twin.” Use the interests already selected to show one match and a short explanation in the same bubble. Keep it skippable and avoid adding a quiz, separate page, or required step.
+
+## Make the demo work end to end
+
+Use a sample two-floor map and a real weighted route graph. Apply closures and step-free constraints before calculating a route. Update the map and spoken or written directions from the same route result. If there is no feasible route, show that clearly and direct the visitor to staff assistance. Label the map, live location, queues, and operational events as simulated. Use the visitor’s selections to drive the experience.
+
+Before finishing, test a full 90-minute, step-free visit with Tutankhamun as the must-see stop. Verify that the elevator closure changes the path, the queue delay changes the itinerary, the farewell plays once, and refreshing restores the saved summary without restarting the visit.

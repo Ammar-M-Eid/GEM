@@ -1,13 +1,13 @@
 'use strict';
 
 const requestControls={
-  minutes:{question:'How much time do you have at GEM?',hint:'Enter a time if you have one. You can also leave your visit open-ended.',icon:'clock',
-    actions:()=>[['60','1 hour'],['120','2 hours'],['180','3 hours'],['open','No fixed time']]},
-  must:{question:'Which attractions are must-sees?',hint:'Pick any stops you want me to protect first. I’ll show you if they won’t all fit.',icon:'pin',multiple:true,
-    actions:()=>[['','No must-see yet','Show me what fits'],...catalog.map(item=>[item.id,item.name,item.area,['boatFirst','tutLifestyle'].includes(item.id)?'':item.image])]},
+  minutes:{question:'How much time do you have at GEM?',hint:'I’ll fit the route to your time, including estimated walking and a way out.',icon:'clock',
+    actions:()=>[['90','About 90 minutes'],['150','About 2–3 hours'],['240','Half a day'],['open','No fixed time']]},
   subjects:{question:'What would you like to discover?',hint:'Choose the subjects or objects that make you curious.',icon:'spark',multiple:true,actions:()=>[...previsitSubjects,['','Surprise me','Give me a broad mix']]},
-  motivation:{question:'What brings you to GEM today?',hint:'Pick the reasons that fit today. I’ll make room for a mix.',icon:'eye',multiple:true,actions:()=>previsitMotivations},
-  group:{question:'Who are you visiting with?',hint:'Select everyone coming with you, or choose Solo if it’s just you.',icon:'group',multiple:true,exclusive:'solo',actions:()=>previsitGroups}
+  must:{question:'What is your one must-see stop?',hint:'I’ll protect this stop when I shape your route.',icon:'pin',
+    actions:()=>[['','No must-see yet','Show me what fits'],...catalog.map(item=>[item.id,item.name,item.area,['boatFirst','tutLifestyle'].includes(item.id)?'':item.image])]},
+  access:{question:'Do you need a step-free route or a rest break?',hint:'Choose step-free access, a planned pause, both, or no extra needs.',icon:'group',multiple:true,exclusive:'standard',
+    actions:()=>[['standard','No extra access needs'],['stepFree','Step-free route'],['break','Include a rest break']]}
 };
 const previsitFields=Object.keys(requestControls);
 const accessOptions=[['wheel','Wheelchair access'],['short','Reduced walking'],['audio','Audio assistance'],['large','Larger text']];
@@ -21,8 +21,23 @@ const visitIcons={
 function visitIcon(name) { return `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${visitIcons[name]}</svg>`; }
 
 function visitDraft() {
-  state.previsit ??= {step:0,answers:{},access:{wheel:state.stepFree},editing:false,plans:null,active:'best'};
-  return state.previsit;
+  state.previsit ??= {version:4,step:0,answers:{},access:{wheel:state.stepFree},editing:false,plans:null,active:'best'};
+  const draft=state.previsit;
+  draft.answers??={};
+  if (draft.version!==4) {
+    delete draft.answers.motivation;
+    delete draft.answers.ageGroup;
+    if (draft.answers.access===undefined) {
+      const priorAccess=[];
+      if (draft.access?.wheel) priorAccess.push('stepFree');
+      draft.answers.access=priorAccess.length?priorAccess:['standard'];
+    }
+    draft.version=4;
+    draft.plans=null;
+    draft.active='best';
+    draft.step=0;
+  }
+  return draft;
 }
 function applyVisitText() {
   main.classList.toggle('visit-large-text',Boolean(state.previsit?.access?.large));
@@ -50,23 +65,25 @@ function previsitScreen() {
   const answered=draft.answers[key];
   const step=draft.step+1;
   return `<section class="visit-wizard" aria-labelledby="visit-question">
-    <div class="visit-wizard-top"><div class="visit-progress" aria-label="Question ${step} of 5"><span>Question ${step} of 5</span><progress value="${step}" max="5" aria-label="Planning progress"></progress></div>
-    ${chip('Accessibility','pre-access')}</div>
+      <div class="visit-wizard-top"><div class="visit-progress" aria-label="Question ${step} of ${previsitFields.length}"><span>Question ${step} of ${previsitFields.length}</span><progress value="${step}" max="${previsitFields.length}" aria-label="Planning progress"></progress></div>
+    <details class="visit-assistance"><summary>Access and voice help</summary><div class="row">${chip('Accessibility','pre-access')}${chip('Hear question','pre-listen')}${chip('Speak a choice','pre-speak')}</div></details></div>
     <div class="visit-question-body" data-question="${key}">
-      <div class="visit-heru"><img src="${images}guide-falcon.webp" alt=""><div><strong>Heru</strong><p>${question.hint}</p></div></div>
+      <div class="visit-heru">${heruMascotSvg('think')}<div><strong>Heru</strong><p>${question.hint}</p></div></div>
       <h1 id="visit-question" tabindex="-1">${question.question}</h1>
-      ${question.multiple?'<p class="subtle">Select all that apply.</p>':''}
+      ${question.multiple?'<p class="subtle">Select all that apply.</p>':'<p class="subtle">Choose one.</p>'}
       ${key==='minutes'?`<div class="story-time"><label for="visit-minutes">Available time</label><div class="story-time-field"><input type="number" id="visit-minutes" name="visit-minutes" min="1" step="1" inputmode="numeric" autocomplete="off" placeholder="e.g. 95" value="${validVisitMinutes(answered)?Number(answered):''}" aria-describedby="visit-time-hint"><span>minutes</span></div><p class="subtle" id="visit-time-hint">Include time for visits, walking and getting to an exit.</p></div>`:''}
-      <div class="visit-option-grid ${key==='must'?'visit-many-options':''}${key==='minutes'?' story-time-options':''}" role="group" aria-labelledby="visit-question">${question.actions().map(([value,label,detail,photo])=>{
+      <div class="visit-option-grid ${key==='must'?'visit-many-options':''}${key==='minutes'?' story-time-options':''}" role="group" aria-labelledby="visit-question">${question.actions().map(([value,label,detail,photo],idx)=>{
         const pressed=question.multiple ? (value?selections(answered).includes(value):Array.isArray(answered)&&!answered.length):String(answered)===value;
-        return `<button type="button" class="visit-choice" data-act="pre-select" data-value="${value}" aria-pressed="${Boolean(pressed)}">
+        const letter=idx<26?String.fromCharCode(65+idx):String(idx+1);
+        return `<button type="button" class="visit-choice" data-act="pre-select" data-value="${value}" data-key-letter="${letter}" aria-pressed="${Boolean(pressed)}">
+          <span class="visit-letter-badge" aria-hidden="true">${letter}</span>
           ${photo?`<img src="${images+photo}" alt="" loading="lazy">`:`<span class="visit-card-icon">${visitIcon(question.icon)}</span>`}
           <span class="visit-choice-copy"><strong>${label}</strong>${detail?`<small>${detail}</small>`:''}</span><span class="visit-check" aria-hidden="true"></span></button>`;
       }).join('')}</div>
     </div>
-    <div class="visit-controls"><div class="row">${chip('Back','pre-back')}${chip('Hear question','pre-listen')}${chip('Speak a choice','pre-speak')}</div>
-      <button type="button" class="button" data-act="pre-next" ${answered===undefined?'disabled':''}>${arrow(step===5?'Build my itinerary':'Continue')}</button></div>
-    <p id="visit-voice-status" class="subtle" role="status"></p>
+    <div class="visit-controls"><div class="row">${step>1?chip('Back','pre-back'):''}</div>
+      <button type="button" class="button" data-act="pre-next" ${answered===undefined?'disabled':''}>${arrow(step===previsitFields.length?'Build my Journey Passport':'Continue')}</button></div>
+    <p id="visit-voice-status" class="subtle" role="status">Tip: press A–F on a keyboard or tap Speak to answer.</p>
   </section>`;
 }
 function presentPrevisit(focus='#visit-question',top=true) {
@@ -108,44 +125,83 @@ function speakVisitAnswer() {
   const [,field,question]=currentVisitQuestion();
   const spoken=new Recognition();
   spoken.lang='en-US';
-  line.textContent='Say a card’s title. Your browser handles voice recognition.';
+  line.textContent='Listening… say a letter (A, B, C) or a card title.';
+  const ordinals=[['a','first','1','one'],['b','second','2','two'],['c','third','3','three'],['d','fourth','4','four'],['e','fifth','5','five'],['f','sixth','6','six']];
   spoken.onresult=event=>{
     if (!line.isConnected || currentVisitQuestion()[1]!==field) return;
-    const clean=value=>value.toLowerCase().replace(/[^a-z0-9 .]/g,'').trim();
-    const words=clean(event.results[0][0].transcript);
-    const option=question.actions().find(([,label])=>clean(label)===words||clean(label)===words.replace(/\.$/,''));
-    if (option) chooseVisitAnswer(option[0]);
-    else line.textContent='Heru didn’t catch a card title. Try again or tap your choice.';
+    const raw=event.results[0][0].transcript;
+    const clean=value=>value.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff ]/g,'').trim();
+    const words=clean(raw);
+    const actions=question.actions();
+    let option=actions.find(([,label])=>{
+      const norm=clean(label);
+      return norm===words||norm.includes(words)||words.includes(norm);
+    });
+    if (!option) {
+      const ordIndex=ordinals.findIndex(list=>list.some(alias=>words===alias||words.split(/\s+/).includes(alias)));
+      if (ordIndex>=0 && actions[ordIndex]) option=actions[ordIndex];
+    }
+    if (option) {
+      chooseVisitAnswer(option[0]);
+      const updatedLine=document.querySelector('#visit-voice-status');
+      if (updatedLine) updatedLine.textContent=`Heru heard “${raw}” → selected ${option[1]}.`;
+    } else line.textContent=`Heru heard “${raw}” but didn’t match a card. Try a letter (A–D) or tap your choice.`;
   };
   spoken.onerror=()=>{if(line.isConnected)line.textContent='Voice input could not start. Tap any card to continue.';};
   try { spoken.start(); } catch { line.textContent='Voice input could not start. Tap any card to continue.'; }
 }
+document.addEventListener('keydown',event=>{
+  if (event.metaKey||event.ctrlKey||event.altKey) return;
+  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName??'')) return;
+  if (!main.querySelector('.visit-wizard')) return;
+  if (event.key==='Enter') {
+    const next=main.querySelector('[data-act="pre-next"]:not(:disabled)');
+    if (next) { event.preventDefault(); next.click(); }
+    return;
+  }
+  const key=event.key.toUpperCase();
+  const choice=main.querySelector(`.visit-choice[data-key-letter="${key}"]`);
+  if (choice) { event.preventDefault(); choice.click(); }
+});
 function preAccessDialog() {
   const draft=visitDraft();
   toolDialog('Accessibility preferences',`<p>Choose what helps you on this visit. Route access uses demonstration data.</p>
     <form class="stack" data-previsit-access>${accessOptions.map(([id,label])=>`<label class="check"><input name="${id}" type="checkbox" ${draft.access[id]?'checked':''}>${label}</label>`).join('')}
     <button type="submit" class="button">Apply preferences</button></form>`);
 }
+function inferVisitMotivation(subjects,mustSee,restBreak) {
+  if (mustSee.some(id=>id.startsWith('tut')||id==='atrium'||id==='royal')||subjects.includes('Icons')) return 'experience';
+  if (subjects.includes('Craft')||subjects.includes('History')) return 'hobbyist';
+  if (restBreak&&!subjects.length) return 'recharger';
+  return 'explorer';
+}
 function generatePrevisit() {
   const draft=visitDraft();
   const {answers,access}=draft;
   if (previsitFields.some(key=>answers[key]===undefined)) return;
-  const visitor={must:selections(answers.must),subjects:answers.subjects,motivation:selections(answers.motivation)};
+  const mustSee=selections(answers.must);
+  const subjects=selections(answers.subjects);
+  const accessChoices=selections(answers.access);
+  state.stepFree=accessChoices.includes('stepFree')||Boolean(access.wheel);
+  state.restBreak=accessChoices.includes('break');
+  access.wheel=state.stepFree;
+  const motivation=inferVisitMotivation(subjects,mustSee,state.restBreak);
+  const persona=personaByMotivation[motivation]??'Explorer';
+  const required=[...new Set([...mustSee,...(state.restBreak?['plaza']:[])])];
+  const visitor={must:required,subjects,motivation:[motivation],persona,ageGroup:'adult'};
   state.minutes=answers.minutes==='open'?null:Number(answers.minutes);
-  state.must=visitor.must;
-  state.stepFree=Boolean(access.wheel);
-  state.interest=answers.subjects[0]??'';
-  const companions=selections(answers.group);
-  state.profile=({education:'Explorer',history:'Hobbyist',entertainment:companions.includes('family')?'Facilitator':'Experience Seeker',photography:'Experience Seeker',relax:'Recharger'})[visitor.motivation[0]];
-  const request={attractions:previsitCatalog(),minutes:state.minutes??Infinity,origin:state.arrival,stepFree:state.stepFree,reducedWalking:Boolean(access.short),groupType:companions,route:gemWalk,exitRoute:gemExitWalk,pace:draft.pace,excluded:draft.excluded};
-  const members=groupPreferences();
+  state.must=mustSee;
+  state.interest=subjects[0]??'';
+  state.profile=persona;
+  const request={attractions:previsitCatalog(),minutes:state.minutes??Infinity,origin:state.arrival,stepFree:state.stepFree,reducedWalking:Boolean(access.short),groupType:[],route:gemWalk,exitRoute:gemExitWalk,pace:draft.pace,excluded:draft.excluded};
   const solo=rankVisitPlans({...request,visitors:[visitor]});
   draft.soloIds=solo.best.ids;
-  draft.plans=members.length?rankVisitPlans({...request,groupType:companions.includes('solo')?['group']:companions,visitors:[visitor,...members]}):solo;
+  draft.plans=solo;
   draft.editing=false;
   draft.active='best';
   state.plan=draft.plans.best.ids;
   state.navTarget='';
+  heruMood='ready';
   navResetView();
 }
 
@@ -154,16 +210,37 @@ function previsitReview() {
   if (!draft.plans) return '';
   const plan=draft.plans[draft.active];
   const missing=plan.missing.map(id=>stop(id).name);
-  const memberTotal=groupPreferences().length;
-  const changed=memberTotal&&draft.soloIds.join()!==draft.plans.best.ids.join();
-  return `<div class="visit-review"><div class="row">${chip('Recommended plan','pre-plan','best',draft.active==='best')}${draft.plans.backup?chip('Plan B','pre-plan','backup',draft.active==='backup'):''}</div>
+  const persona=state.profile||'Explorer';
+  const personaNote=personaDescriptions[persona]??'curious about new discoveries';
+  const accessChoices=selections(draft.answers?.access);
+  const chosenSubjects=selections(draft.answers?.subjects)
+    .map(id=>previsitSubjects.find(([key])=>key===id)?.[1])
+    .filter(Boolean);
+  const protectedNames=selections(draft.answers?.must)
+    .map(id=>stop(id)?.name)
+    .filter(Boolean);
+  const personaTags=(profilesByPersona[persona]??[]).join(' & ');
+  return `<div class="visit-review">
+    <div class="profile-summary">
+      <span class="visit-card-icon">${visitIcon('eye')}</span>
+      <div>
+        <p class="eyebrow">Your visitor persona</p>
+        <h3>${html(persona)}</h3>
+         <p class="subtle">Inferred from your visit motivation (${html(personaNote)}).</p>
+      </div>
+    </div>
+    <div class="why-this-plan">
+      <p><strong>How your answers shaped this plan:</strong></p>
+      <p>Prioritized <strong>${html(personaTags || 'Discovery')}</strong> stops for a ${html(persona)} within ${state.minutes===null?'an open-ended visit':`${state.minutes} minutes`}${chosenSubjects.length?`, focused on ${html(chosenSubjects.join(', '))}`:''}${protectedNames.length?`, protecting ${html(protectedNames.join(', '))}`:''}${accessChoices.includes('stepFree')?', using step-free route data':''}${accessChoices.includes('break')?', with a protected pause':''}. All timings and map geometry are simulated.</p>
+    </div>
+    <div class="row">${chip('Recommended plan','pre-plan','best',draft.active==='best')}${draft.plans.backup?chip('Plan B','pre-plan','backup',draft.active==='backup'):''}</div>
     ${missing.length?`<p class="notice"><strong>Must-see trade-off.</strong> This route leaves out ${missing.join(', ')}. Change the visit time, preferences or priorities to try to include them.</p>`:''}
     ${!plan.ids.length?'<p class="notice">No stops fit these preferences and this time budget. Edit your answers to try a longer visit.</p>':''}
     ${!draft.plans.backup?'<p class="subtle">There’s no distinct Plan B that fits this time budget.</p>':''}
-    ${memberTotal?`<p class="subtle">${changed?`Group preferences changed the recommendation. Your solo plan was ${draft.soloIds.map(id=>stop(id).name).join(' → ')}.`:'This route also fits the saved group preferences.'}</p>`:''}
     <p class="subtle">Demonstration data for visit durations and access. Follow official venue signage for live guidance.</p>
     <p id="visit-plan-audio" class="subtle" role="status"></p>
-    <div class="row">${chip('Hear itinerary','pre-hear-plan')}${chip('Edit answers','pre-edit')}${chip('Customize plan','pre-customize')}${chip('Accessibility','pre-access')}${chip('Plan as a group','pre-group')}${chip('Egyptian Twin quiz','twin-open')}</div></div>`;
+      <div class="row">${chip('Edit visit choices','pre-edit')}${chip('Hear itinerary','pre-hear-plan')}</div>
+      <details class="visit-review-more"><summary>Route details</summary><div class="row">${chip('Customize stops','pre-customize')}${chip('Accessibility','pre-access')}</div></details></div>`;
 }
 
 function previsitAction(act,value) {
@@ -171,12 +248,12 @@ function previsitAction(act,value) {
     case 'pre-select': chooseVisitAnswer(value);return;
     case 'pre-back':
       if (visitDraft().step>0) { visitDraft().step--;presentPrevisit(); }
-      else { editingEmail=true;render('#email-form input');main.querySelector('#visit-email')?.scrollIntoView({block:'center'}); }
+      else { main.querySelector('.story-cover h1')?.focus(); }
       return;
     case 'pre-next': {
       const [draft,key]=currentVisitQuestion();
       if (draft.answers[key]===undefined) return;
-      if (draft.step<4) { draft.step++;presentPrevisit(); }
+      if (draft.step<previsitFields.length-1) { draft.step++;presentPrevisit(); }
       else {
         generatePrevisit();save();render('#visit-itinerary');
         main.querySelector('#visit-itinerary')?.scrollIntoView({block:'start'});

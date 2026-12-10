@@ -4,7 +4,7 @@
 // source plan after rotation/crop; the route graph uses the same coordinates.
 const gemAtlas = {
   campus:{
-    source:'GEM Digital Map p. 1 · CamScanner pp. 7–9',
+    source:'GEM Digital Map p. 1 · CamScanner p. 9 access markers',
     boundary:'M 231,73 L 377,105 514,170 632,262 758,394 858,524 854,653 694,707 550,771 359,852 256,807 154,694 54,561 75,452 124,322 158,218 Z',
     roads:['M 187,39 L 265,83 404,124 550,197 692,315 874,513','M 156,155 L 111,306 60,460 37,513 62,632 177,767 293,857 377,889','M 867,511 Q 880,583 824,637 L 692,691 553,769 395,850 307,887'],
     areas:[
@@ -31,7 +31,7 @@ const gemAtlas = {
     ]
   },
   gallery:{
-    source:'GEM Digital Map p. 3 · CamScanner pp. 5–6',
+    source:'GEM Digital Map p. 3',
     boundary:'M 200,321 L 464,207 480,235 537,205 545,160 914,26 858,219 808,238 765,395 817,384 779,509 659,542 647,582 278,676 291,622 144,663 170,569 277,540 291,515 212,531 241,441 306,418 309,397 172,437 Z',
     areas:[
       ['g03','Gallery 03','era0','752,86 914,26 880,142 873,179 721,225','',862,148],
@@ -49,7 +49,7 @@ const gemAtlas = {
     ]
   },
   tut:{
-    source:'GEM Digital Map p. 4 · CamScanner pp. 1–2',
+    source:'GEM Digital Map p. 4',
     boundary:'M 55 425 L 870 30 870 159 928 176 928 275 55 625 Z',
     areas:[
       ['tutLifestyle','Lifestyle','tut-life','55,429 476,225 476,326 55,512','',343,315],

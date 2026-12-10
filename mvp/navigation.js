@@ -1,10 +1,11 @@
 'use strict';
 
-// Outdoor anchors registered to pages 5–7 of the supplied GEM Layout + Access.
-// Connectors, interior positions, times and accessible edges are prototype data.
+// Gate and exit anchors are illustrative references to the supplied access/exit
+// sheets. Route connectors, interior positions, times and accessible edges are
+// prototype data, not field-verified venue geometry.
 const gemNodes = {
-  gate2:{name:'Gate 2 · visitor drop-off', layer:'campus', x:622,y:320},
-  bus:{name:'Bus pickup',layer:'campus',x:380,y:149},
+  gate2:{name:'Gate 2 · visitor pickup and drop-off', layer:'campus', x:622,y:320},
+  bus:{name:'Bus pickup · marker 10 (not a gate)',layer:'campus',x:380,y:149},
   terrace:{name:'Campus approach',layer:'campus',x:544,y:303},
   courtyard:{name:'Entrance Courtyard',layer:'campus',x:551,y:442},
   ticket:{name:'Ticketing Building',layer:'campus',x:611,y:420},
@@ -27,8 +28,10 @@ const gemNodes = {
   side:{name:'Quiet concourse',layer:'hall',x:663,y:329},
   connector:{name:'Gallery junction',layer:'hall',x:604,y:135},
   stair:{name:'Grand Staircase',layer:'hall',x:470,y:288},
-  liftBase:{name:'Gallery lift · hall level',layer:'hall',x:421,y:156},
-  liftTop:{name:'Gallery lift · upper level',layer:'gallery',x:782,y:590},
+  liftBase:{name:'Gallery lift A · hall level',layer:'hall',x:421,y:156},
+  liftTop:{name:'Gallery lift A · upper level',layer:'gallery',x:782,y:590},
+  altLiftBase:{name:'Lift B (alternate lift · simulated)',layer:'hall',x:705,y:302},
+  altLiftTop:{name:'Lift B · upper level (simulated)',layer:'gallery',x:613,y:477},
   stairTop:{name:'Grand Staircase landing',layer:'gallery',x:688,y:572},
   westGallery:{name:'West gallery passage',layer:'gallery',x:656,y:517},
   eastGallery:{name:'East gallery passage',layer:'gallery',x:749,y:414},
@@ -87,7 +90,9 @@ const gemEdges = [
   ['atrium','concourse',1,'concourse'],['atrium','side',2],['side','connector',2],
   ['concourse','connector',1,'concourse'],['connector','liftBase',1],
   ['connector','stair',1,'',true],['hall','stair',2,'',true],['stair','stairTop',2,'',true],
-  ['liftBase','liftTop',2],['stairTop','westGallery',1,'',true],
+  ['liftBase','liftTop',2,'lift'],['side','altLiftBase',2],['altLiftBase','altLiftTop',3,'liftAlt'],
+  ['altLiftTop','westGallery',1,'galleries'],['altLiftTop','upperLink',1,'galleries'],['altLiftTop','tutLink',2],
+  ['stairTop','westGallery',1,'',true],
   ['liftTop','westGallery',1,'galleries'],['liftTop','eastGallery',2],
   ['westGallery','daily',1],['westGallery','craft',1,'galleries'],['eastGallery','upperLink',2],
   ['upperLink','craft',1],['upperLink','daily',2],['upperLink','royal',1],['eastGallery','stories',1],
@@ -154,7 +159,7 @@ const gemExits = ['exitA','exitB','exitC','exitD','exitE','exitF'];
 const crowdZones = {campus:'Campus entrance approach', concourse:'Main concourse', galleries:'West gallery passage'};
 const emptyRoute = {ids:[], legs:[], minutes:Infinity, cost:Infinity};
 
-function findGemRoute(origin, destination, {stepFree=false, zones={}, avoid=false, campusOnly=false}={}) {
+function findGemRoute(origin, destination, {stepFree=false, zones={}, avoid=false, campusOnly=false, closedLifts=[]}={}) {
   if (!gemNodes[origin] || !gemNodes[destination]) return emptyRoute;
   const distance = {[origin]:0};
   const previous = {};
@@ -165,6 +170,7 @@ function findGemRoute(origin, destination, {stepFree=false, zones={}, avoid=fals
     pending.delete(current);
     for (const [a,b,minutes,zone,stairs] of gemEdges) {
       if (stepFree && stairs) continue;
+      if (zone && closedLifts.includes(zone)) continue;
       const neighbor = a === current ? b : b === current ? a : null;
       if (!pending.has(neighbor) || (campusOnly && gemNodes[neighbor].layer!=='campus')) continue;
       const level = zones[zone];
@@ -209,6 +215,9 @@ function gemTurn(previous,leg) {
 }
 function gemInstruction(leg,turn='') {
   const from=gemNodes[leg.from], to=gemNodes[leg.to];
+  if (leg.zone==='liftAlt') return to.layer==='gallery' ? 'Take Lift B (alternate lift) to the upper gallery level' : 'Take Lift B (alternate lift) to the hall level';
+  if (leg.zone==='lift' && to.layer==='gallery') return 'Take Gallery lift A to the upper level';
+  if (leg.zone==='lift' && from.layer==='gallery') return 'Take Gallery lift A to the hall level';
   if (to.layer==='gallery' && from.layer==='hall') return leg.stairs ? 'Take the stairs to the gallery level' : 'Take the lift to the gallery level';
   if (to.layer==='hall' && from.layer==='gallery') return leg.stairs ? 'Take the stairs to the hall level' : 'Take the lift to the hall level';
   if (from.layer==='campus' && to.layer!=='campus') return `Enter at the ${to.name.toLowerCase()}`;
@@ -218,4 +227,4 @@ function gemInstruction(leg,turn='') {
   return `${action} to ${to.name}`;
 }
 
-if (typeof module !== 'undefined') module.exports={gemWalk,findGemRoute,gemExitWalk,gemNodes,crowdZones};
+if (typeof module !== 'undefined') module.exports={gemWalk,findGemRoute,gemExitWalk,gemNodes,gemEdges,crowdZones};

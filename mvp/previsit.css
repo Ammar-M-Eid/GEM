@@ -1,5 +1,10 @@
 .visit-wizard{max-width:900px;margin:0 auto 22px;padding:clamp(17px,4vw,33px);border:1px solid #d5bd99;border-radius:16px;background:#fbf6ec;scroll-margin-top:10px}
 .visit-wizard-top,.visit-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.visit-assistance{margin-inline-start:auto}
+.visit-assistance>summary,.visit-review-more>summary{min-height:44px;display:flex;align-items:center;color:#5b4b37;font-size:.86rem;font-weight:700;cursor:pointer}
+.visit-assistance .row,.visit-review-more .row{justify-content:flex-end;gap:6px;padding:2px 0 8px}
+.visit-review-more{border-top:1px solid #d9c7aa;padding-top:4px}
+.visit-review-more .row>*{flex:1 1 auto}
 .visit-progress{display:grid;gap:6px;min-width:min(210px,100%);color:#65462d;font-weight:750;font-size:.86rem}
 .visit-progress progress{width:100%;height:7px;accent-color:#925424}
 .visit-progress progress::-webkit-progress-bar{background:#e9ddc9;border-radius:6px}
@@ -50,6 +55,37 @@
  .visit-many-options .visit-choice{min-height:63px}
  .visit-controls .row{gap:5px}
  .visit-controls .ghost{font-size:.82em}
+ .visit-assistance{margin-inline-start:0}
+ .visit-wizard-top{align-items:flex-start}
+ .visit-review-more .row{justify-content:stretch}
 }
 @media(prefers-reduced-motion:reduce){.visit-question-body{animation:none}}
 #visit-plan-audio:empty{display:none}@media(max-width:680px){.visit-controls>.button{order:-1;margin-inline-start:0}.visit-controls .row{width:100%}.visit-controls{justify-content:flex-start}}
+
+/* Planning feels like a short conversation with a knowledgeable guide. */
+.visit-wizard{background:#fffaf0;border-color:#d8cbb7;border-radius:16px;box-shadow:0 9px 30px #3a34230c}
+.visit-progress{color:#344e5c}
+.visit-progress progress{accent-color:#914a2e}
+.visit-progress progress::-webkit-progress-bar{background:#e9e0d1}
+.visit-progress progress::-webkit-progress-value{background:#914a2e}
+.visit-heru{background:#eee7d9;color:#35352f;border:1px solid #e1d7c4}
+.visit-heru img{border-color:#c3a775}
+.visit-wizard h1{max-width:20ch}
+.visit-choice{min-height:76px;border-color:#d5c8b1;border-radius:11px;background:#fffdf8}
+.visit-choice:hover{border-color:#9b7050;background:#f7f0e5}
+.visit-choice[aria-pressed=true]{border-color:#914a2e;background:#f4e8db;box-shadow:inset 0 0 0 1px #914a2e}
+.visit-choice[aria-pressed=true] .visit-check{background:#914a2e;border-color:#f4e8db;outline-color:#914a2e}
+.visit-card-icon{background:#e8e9e0;border-color:#c4c7b8;color:#35566a}
+.visit-controls{border-color:#e0d5c4}
+.visit-controls>.button{min-height:48px}
+.story-time{background:#efefe6;border:1px solid #d9ddcf;border-radius:12px}
+.story-time-field input{border-radius:9px}
+.visit-assistance>summary,.visit-review-more>summary{color:#354f5a}
+.visit-review-more{border-color:#e1d7c8}
+.visit-review-more .row{gap:8px}
+@media(max-width:680px){
+ .visit-wizard{padding:17px}
+ .visit-option-grid{gap:8px}
+ .visit-choice{min-height:68px}
+ .visit-controls>.button{width:100%;min-height:50px}
+}

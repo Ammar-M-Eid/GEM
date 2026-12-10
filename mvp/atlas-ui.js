@@ -42,35 +42,48 @@ function atlasDrawing(layer) {
     ${layer==='campus'?mapText('Campus access road',686,750,'atlas-road-label'):''}
   </svg>`;
 }
-function atlasResultList(value) {
+function atlasPlaceCategory(place) {
+  const text=`${place?.name??''} ${place?.detail??''}`.toLowerCase();
+  if (/\b(cafe|cafés|restaurant|dining|shop|shops|retail|store|stores)\b/.test(text)) return 'food';
+  if (/\b(garden|plaza|obelisk)\b/.test(text)) return 'outdoors';
+  if (/\b(restroom|toilet|lift|clinic|prayer|information|info|entrance|ticket|access|service|kiosk|parking)\b/.test(text)) return 'services';
+  return 'collections';
+}
+function atlasResultList(value,category='') {
   const query=value.trim().toLowerCase();
-  if (!query) return '';
+  if (!query && !category) return '';
   const matching=atlasSearchList.filter(id=>{
     const place=placeDetails(id);
-    return place?.name.toLowerCase().includes(query);
-  }).slice(0,8);
-  if (!matching.length) return '<p class="subtle atlas-no-match">No mapped places match that search.</p>';
-  return matching.map(id=>{
+    return place && (!category||atlasPlaceCategory(place)===category) &&
+      (!query||`${place.name} ${place.detail??''}`.toLowerCase().includes(query));
+  }).slice(0,10);
+  if (!matching.length) return '<p class="subtle atlas-no-match">No mapped places match. Try another category or search term.</p>';
+  return `<p class="atlas-list-heading">${category?'Places in this category':'Search results'} · ${matching.length}${matching.length===10?'+':''}</p>${matching.map(id=>{
     const place=placeDetails(id);
-    return `<button type="button" class="atlas-result" data-act="walk-search-pick" data-value="${id}"><strong>${html(place.name)}</strong><small>${gemLayers[place.layer].label}</small></button>`;
-  }).join('');
+    return `<button type="button" class="atlas-result" data-act="walk-search-pick" data-value="${id}" aria-label="Show ${html(place.name)} on the ${gemLayers[place.layer].label} map"><strong>${html(place.name)}</strong><small>${gemLayers[place.layer].label} · ${({food:'Food & shops',outdoors:'Open air',services:'Services',collections:'Collections'})[atlasPlaceCategory(place)]}</small></button>`;
+  }).join('')}`;
 }
 function atlasSearch() {
   return `<div class="atlas-search"><label class="sr" for="atlas-search">Find a place on the map</label>
-    <input type="search" id="atlas-search" autocomplete="off" placeholder="Find a gallery, landmark or facility" aria-describedby="atlas-search-help">
-    <span class="sr" id="atlas-search-help">Results appear below as you type.</span><div id="atlas-results" class="atlas-results" aria-live="polite"></div></div>`;
+    <input type="search" id="atlas-search" autocomplete="off" placeholder="Search galleries, landmarks or services" aria-describedby="atlas-search-help">
+    <span class="sr" id="atlas-search-help">Search by name or choose a category. Results can be opened on the map.</span>
+    <details class="atlas-categories"><summary>Browse by category</summary><fieldset><legend class="sr">Browse places by category</legend><div class="row">
+      ${[['all','All places'],['collections','Collections'],['food','Food & shops'],['services','Services'],['outdoors','Open air']].map(([id,label])=>chip(label,'walk-category',id,false,'chip')).join('')}
+    </div></fieldset></details>
+    <div id="atlas-results" class="atlas-results" aria-live="polite"></div></div>`;
 }
 function atlasSheet(place,id) {
   if (!place) return '';
   const canDirect=Boolean(gemNodes[id]||atlasTransfer[id]) && !(state.stepFree && stop(id)?.access===false);
   const target=atlasTransfer[id]||id;
-  return `<section class="atlas-place" id="marker-info" tabindex="-1">
-    <div class="atlas-place-head"><div><h3>${html(place.name)}</h3><p class="subtle">${gemLayers[place.layer].label}${place.detail?` · ${html(place.detail)}`:''}</p></div>${chip('Close','walk-close-place')}</div>
-    <div class="row">${place.drill?primary(`Open ${gemLayers[place.drill].label} map`,'walk-drill',place.drill):''}
-    ${canDirect?chip('Directions','walk-direct',target):''}
+  const moreActions=`${place.drill&&canDirect?chip('Directions','walk-direct',target):''}
     ${canAddVisitStop()&&eligibleVisitStop(stop(id))?chip('Add to itinerary','story-pick',id):''}
     ${id==='demoKiosk'?chip('Directions to Main Entrance','walk-direct','internal'):''}
-    ${!place.drill&&place.layer==='campus'&&id==='ticketArea'?chip('Show entrance','walk-search-pick','ticket'):''}</div>
+    ${!place.drill&&place.layer==='campus'&&id==='ticketArea'?chip('Show entrance','walk-search-pick','ticket'):''}`;
+  return `<section class="atlas-place" id="marker-info" tabindex="-1">
+    <div class="atlas-place-head"><div><h3>${html(place.name)}</h3><p class="subtle">${gemLayers[place.layer].label}${place.detail?` · ${html(place.detail)}`:''}</p></div>${chip('Close','walk-close-place')}</div>
+    <div class="row atlas-place-primary">${place.drill?primary(`Open ${gemLayers[place.drill].label} map`,'walk-drill',place.drill):canDirect?primary('Directions','walk-direct',target):''}</div>
+    ${moreActions.trim()?`<details class="atlas-place-more"><summary>More actions</summary><div class="row">${moreActions}</div></details>`:''}
   </section>`;
 }
 

@@ -1,0 +1,510 @@
+# **GEM Falcon — Indoor Positioning and Navigation Technology**
+
+For GEM, I recommend a **hybrid indoor positioning system combining Bluetooth Low Energy (BLE) infrastructure, smartphone motion sensors, sensor fusion, and a digital museum map**, connected to a real-time adaptive routing engine.
+
+The objective is to create an experience similar to Google Maps, but inside the museum. Visitors should not need to scan QR codes, take pictures, manually select their location, or carry additional equipment.
+
+There is one unavoidable limitation: visitors must initially grant the necessary device permissions. After that, positioning and rerouting should operate automatically.
+
+## **1. Selected technologies**
+
+| Component                    | Selected technology                                          |
+| ---------------------------- | ------------------------------------------------------------ |
+| Museum mapping               | BIM/CAD floor plans + GeoJSON + IndoorGML-compatible graph   |
+| Indoor positioning           | BLE beacon fingerprinting                                    |
+| Continuous movement tracking | Pedestrian Dead Reckoning (PDR)                              |
+| Motion detection             | Smartphone accelerometer and gyroscope                       |
+| Floor detection              | BLE floor identification + barometer where available         |
+| Sensor fusion                | Particle Filter                                              |
+| Position correction          | Map Matching                                                 |
+| Map visualization            | MapLibre + indoor vector maps                                |
+| Wayfinding                   | Landmark-based instructions                                  |
+| Pathfinding                  | A\* algorithm                                                |
+| Dynamic rerouting            | D\* Lite or repeated A\*                                     |
+| Adaptive itinerary           | Google OR-Tools                                              |
+| Real-time communication      | WebSockets                                                   |
+| Spatial database             | PostgreSQL + PostGIS                                         |
+| Visitor application          | Native Android/iOS or Flutter with native sensor integration |
+
+This approach separates the four major problems: understanding the building, locating the visitor, deciding where they should go, and guiding them there.
+
+# **2. Complete system architecture**
+
+**Museum BLE infrastructure**
+
+Absolute position measurements
+
+**Smartphone sensors**
+
+Movement, steps and direction
+
+**Sensor Fusion Engine**
+
+Particle Filter + PDR + BLE fingerprinting
+
+**Map Matching**
+
+Correct position using walls, floors and walkable areas
+
+**Real-time visitor location**
+
+X coordinate · Y coordinate · Floor · Direction · Confidence
+
+**Digital museum map**
+
+Galleries, artifacts and paths
+
+**Live museum conditions**
+
+Crowds, queues and closures
+
+**Adaptive Navigation Engine**
+
+A\* + dynamic graph weights + accessibility constraints
+
+**Heru — Automatic visitor guidance**
+
+Live map · Voice · Instructions · Automatic rerouting
+
+# **3. Museum mapping**
+
+## **Selected approach: BIM/CAD + vector maps + navigation graph**
+
+[IndoorGML | Built Environment - UNSW Sydney](https://images.openai.com/static-rsc-4/_wcmqnkJRWaWZN5RXRUeB-02mWMyccFFDQ4QWYdYLL00wVi9rHlO4XvJvNiM1idqCHyAhUF4s7B_n0ReaPiAPGe4asCDQ9xndk8V-VWBjtoPkqzun2wN2tqsNOwJ6d1KHTNfxENkbIgkGynbiwAOiQ3DFILez0p0waXVFfHyxF4?purpose=inline)
+
+[mide Museo Interactivo de economia | Entasis Arquitectos, Alejandro De la Vega Zulueta](https://images.openai.com/static-rsc-4/daMWYO4G4QV1kaWfczGQbfUD6d3HI8i7nEgamGJvwMCY4A-NbFaTz9q5IiDgxcaMHCO4VtNEJukcmGo9iPvxY6pECt3H4ZelQar1cETNN-QEwi1Q-H3D86FIrIarxEI5XMNYDgzCMMEseBWz2txPaSHZw-D2jkXJ7WOlhp9PFLw?purpose=inline)
+
+[Route Planning for Emergency Evacuation Using Graph Traversal Algorithms](https://images.openai.com/static-rsc-4/UgceNZlgN7gNO8p9ssI7kU8OknyAw_PbQelvz87_0ChZhhCIvuZ01aR_XzCxUeEESDEj3tHJJgNSJIrzECWSuHUdT0vMIUoNNWCVvh2C9N1r2h3bS-06cxnTBSO5TmwD0iN16ZnkY1KEHlbnQ6AkVRjNKV5WqQu1y8-q3irYszc?purpose=inline)
+
+11
+
+We should not manually draw the entire museum from scratch if official architectural floor plans are available.
+
+Instead, obtain authorized architectural files from GEM and convert them into three different representations.
+
+| Representation      | Purpose                                        |
+| ------------------- | ---------------------------------------------- |
+| Architectural model | Accurate physical representation of the museum |
+| Vector map          | What visitors see on their phones              |
+| Navigation graph    | What algorithms use to calculate routes        |
+
+### **Mapping technologies**
+
+- **BIM (Building Information Modeling):** Contains structured information about buildings, floors, rooms and physical elements.
+- **CAD (Computer-Aided Design):** Contains architectural drawings and precise geometry.
+- **IFC (Industry Foundation Classes):** An open format for exchanging BIM information.
+- **GeoJSON:** Represents spatial objects, including points, lines and polygons.
+- **IndoorGML:** A standard designed for representing indoor spaces and navigation relationships.
+- **PostGIS:** Stores and processes spatial information.
+- **MapLibre:** Renders interactive vector maps.
+
+### **Information to extract**
+
+| Element             | Stored information                       |
+| ------------------- | ---------------------------------------- |
+| Galleries           | Boundaries, names, opening status        |
+| Artifacts           | Coordinates, descriptions, viewing areas |
+| Corridors           | Width, distance, accessibility           |
+| Stairs              | Connected floors                         |
+| Elevators           | Connected floors, operational status     |
+| Entrances and exits | Coordinates and availability             |
+| Restaurants         | Location and operating hours             |
+| Restrooms           | Location and accessibility               |
+| Rest areas          | Location and seating availability        |
+| BLE beacons         | Identifier, position and floor           |
+
+### **Navigation graph**
+
+Illustrative museum graph. Gold points represent navigation nodes, dashed lines represent connections, and blue represents the calculated route.
+
+The navigation graph is invisible to visitors but essential for pathfinding.
+
+**Recommended mapping tools:** IfcOpenShell, QGIS, Shapely, PostGIS, NetworkX and MapLibre.
+
+# **4. Automatic self-localization**
+
+This is the most technically challenging part of the project.
+
+We need to determine where the visitor is without asking them to perform any repeated action.
+
+## **4.1. Comparison of positioning technologies**
+
+The following accuracy ranges are indicative engineering estimates under suitable conditions, not measured results inside GEM.
+
+| Technology              | Typical accuracy                     | User interaction      | Infrastructure | Decision          |
+| ----------------------- | ------------------------------------ | --------------------- | -------------- | ----------------- |
+| GPS                     | Unreliable indoors                   | None                  | None           | Reject            |
+| QR codes                | Checkpoint location                  | Manual scanning       | Low            | Fallback only     |
+| NFC                     | Centimeters at checkpoint            | Manual tapping        | Low            | Reject as primary |
+| Wi-Fi fingerprinting    | 3–10 m                               | Initial permissions   | Medium         | Optional          |
+| Wi-Fi RTT               | 1–2 m                                | Initial permissions   | Compatible APs | Enhancement       |
+| BLE fingerprinting      | 1–5 m                                | Initial permissions   | Medium         | **Primary**       |
+| BLE Angle of Arrival    | Sub-meter to a few meters            | Compatible device/tag | High           | Future option     |
+| UWB                     | 10–50 cm                             | Compatible device/tag | High           | Future option     |
+| PDR                     | Drifts over time                     | None after setup      | None           | **Supporting**    |
+| Visual positioning      | Potentially sub-meter                | Camera visibility     | Medium–high    | Optional          |
+| Magnetic fingerprinting | Environment-dependent                | None after setup      | Calibration    | Supporting        |
+| LiDAR                   | Potentially centimeter-level mapping | Device-dependent      | High           | Mapping only      |
+
+## **4.2. Why BLE beacons?**
+
+[BLE Devices & BLE Beacons - Wall and Ceiling Mounted](https://images.openai.com/static-rsc-4/N3l80sbou3B-juCl3aGL7PzZJHY_J3ISvr4YYToM7jtr3oOCmarGoNGPJwXDNqXUhRHaoBCZfhtPrlJgapgpt6mGBTkub0wzFRqB3KJp_-s67-9ic_IXjBABPS0n8xRodLL1KlX8CyPXSwGt_5pF3iLDOZvRrNcWAckEKzui6j0?purpose=inline)
+
+BLE beacons are small wireless devices installed throughout the museum. They periodically broadcast Bluetooth signals containing unique identifiers.
+
+Visitors' phones receive these signals automatically when the necessary permissions and operating-system conditions are satisfied.
+
+Each beacon has a known location stored in the system.
+
+The phone receives signals from multiple beacons and estimates its location based on the observed signal patterns.
+
+Advantages include relatively affordable infrastructure, low power consumption, compatibility with many smartphones and no need for visitors to carry dedicated positioning tags.
+
+## **4.3. BLE fingerprinting instead of simple trilateration**
+
+I recommend **fingerprinting** over relying entirely on signal-strength-based trilateration.
+
+Inside a museum, walls, glass, metal structures, visitors and large artifacts can distort Bluetooth signals.
+
+Fingerprinting learns the signal patterns associated with different physical locations.
+
+Beacons
+
+Calibration points
+
+Visitor
+
+During installation, the technical team collects Bluetooth signal measurements at known positions.
+
+Example training data:
+
+| Location | Beacon 1 | Beacon 2 | Beacon 3 | Beacon 4 |
+| -------- | -------- | -------- | -------- | -------- |
+| Point A  | -42 dBm  | -76 dBm  | -68 dBm  | -89 dBm  |
+| Point B  | -60 dBm  | -48 dBm  | -82 dBm  | -72 dBm  |
+| Point C  | -81 dBm  | -70 dBm  | -44 dBm  | -66 dBm  |
+| Point D  | -75 dBm  | -82 dBm  | -65 dBm  | -40 dBm  |
+
+The system compares new measurements against the calibrated radio map.
+
+**Recommended initial model:** Weighted K-Nearest Neighbors (WKNN).
+
+Later, we can evaluate Random Forest, XGBoost and neural networks against the initial baseline.
+
+The calibration is performed by the museum installation team, not by visitors.
+
+# **5. Continuous movement tracking**
+
+## **Selected approach: Pedestrian Dead Reckoning (PDR)**
+
+BLE measurements alone may fluctuate or update too slowly to provide smooth navigation.
+
+PDR uses the phone's existing motion sensors to estimate how the visitor moves between position measurements.
+
+**Accelerometer**
+
+Steps and acceleration
+
+**Gyroscope**
+
+Rotation and turns
+
+**Magnetometer**
+
+Heading reference
+
+For each detected step:
+
+\\[ x_t=x\_{t-1}+L_t\cos(\theta_t) \\]
+
+\\[ y_t=y\_{t-1}+L_t\sin(\theta_t) \\]
+
+Where \\(L_t\\) is estimated step length and \\(\theta_t\\) is estimated walking direction.
+
+PDR provides continuous movement estimates even between BLE updates.
+
+However, errors accumulate over time. Therefore, BLE measurements periodically correct the estimated position. Magnetic readings should also be treated cautiously near metal structures.
+
+# **6. Sensor fusion**
+
+## **Selected algorithm: Particle Filter**
+
+A Particle Filter represents several possible visitor positions and continuously estimates which positions are most likely.
+
+It combines:
+
+- BLE fingerprinting measurements.
+- Detected steps.
+- Estimated walking direction.
+- Previous position.
+- Floor information.
+- Physical map constraints.
+- Sensor measurement uncertainty.
+
+### **How sensor fusion improves positioning**
+
+BLE onlyPDR onlyFusion
+
+Actual movement
+
+Estimated movement
+
+Sensor fusion combines both sources and uses the building layout to produce a more stable estimate.Conceptual simulation, not experimental results.
+
+### **Why Particle Filter instead of Kalman Filter?**
+
+| Capability                    | Kalman Filter     | Particle Filter     |
+| ----------------------------- | ----------------- | ------------------- |
+| Computational efficiency      | Excellent         | Moderate            |
+| Nonlinear movement            | Requires variants | Excellent           |
+| Multiple possible locations   | Limited           | Supported           |
+| Complex indoor environments   | Good              | Excellent           |
+| Wall and corridor constraints | More difficult    | Naturally supported |
+| Implementation complexity     | Lower             | Higher              |
+
+For a complex multi-floor museum, Particle Filtering is my preferred production approach.
+
+# **7. Automatic floor detection**
+
+GPS altitude is not sufficiently reliable for determining the visitor's floor indoors.
+
+The system should combine floor-specific BLE fingerprints, barometric pressure changes where supported, previous floor information and known elevator or staircase connections.
+
+Floor transitions are validated using the building's elevator and staircase connections.
+
+The visitor does not need to manually select their floor.
+
+# **8. Wayfinding**
+
+Wayfinding and navigation are related but different.
+
+**Wayfinding** helps visitors understand where they are and which direction they should move. **Navigation** calculates and continuously follows the best route to their destination.
+
+## **Selected approach: Landmark-based wayfinding**
+
+Instead of only saying:
+
+> Walk 25 meters and turn right.
+
+Heru should provide instructions such as:
+
+> Walk toward the Grand Staircase, then turn right after the information desk.
+
+[The Grand Egyptian Museum is due to finally open on 3 July, here’s a sneak peek - The Art Newspaper - International art news and events](https://images.openai.com/static-rsc-4/LdieTMShk8OHabLFYkz3GrQxgoBBnt17EegCGoI5lWe7HIN0H_EiEC3AZlwxsSUNxTvXDjAhxCR06CaljHuHnvLrHGTBgwTmQS3D2o4v9HuD9wMEV1obQBonUS5fPCZlFnj2zUExL9uoUZ6r05Zb-R1w3-t9B41gzY2oifpkZOU?purpose=inline)
+
+**Physical landmarks**
+
+Recognizable museum features, statues, information desks, elevators and gallery entrances become reference points for understandable directions.
+
+The system provides automatic turn-by-turn guidance through voice, visual directions, distance indicators, vibration alerts and gallery arrival notifications.
+
+The visitor should be able to keep their phone in their pocket while receiving optional audio or vibration guidance, subject to operating-system background execution restrictions.
+
+# **9. Intelligent navigation**
+
+## **Selected approach: A\* + dynamic weighted graph**
+
+A\* is the best initial choice for the hackathon because it is efficient, reliable, relatively simple to implement and suitable for indoor navigation graphs.
+
+Unlike ordinary shortest-path navigation, our graph incorporates real-time museum conditions.
+
+\\[ Cost(e)=w_1T_e+w_2Q_e+w_3D_e+w_4F_e \\]
+
+| Variable  | Meaning                             |
+| --------- | ----------------------------------- |
+| \\(T_e\\) | Estimated travel time               |
+| \\(Q_e\\) | Congestion or queue cost            |
+| \\(D_e\\) | Walking distance                    |
+| \\(F_e\\) | Physical effort                     |
+| \\(w_i\\) | Visitor-specific importance weights |
+
+Unavailable paths and paths incompatible with accessibility requirements are removed entirely.
+
+## **Interactive routing example**
+
+### **Real-time adaptive museum navigation**
+
+Route A congestion
+
+**30%**
+
+Elevator A operational
+
+Visitor requires step-free access
+
+Automatically selected route
+
+# **Route A**
+
+Estimated travel time
+
+# **6.4 min**
+
+Route A is currently the most efficient route.
+
+Simulated example. Route A has an adjacent staircase; Route B has an operational elevator.
+
+For the hackathon, recalculate A\* whenever a significant event occurs. For larger deployments with frequent graph changes, benchmark *D Lite*\* and introduce it if incremental replanning provides a measurable advantage.
+
+# **10. How to obtain live crowd information**
+
+We should not depend exclusively on visitor smartphones to estimate crowd density because not everyone will use the application.
+
+| Technology                         | Purpose                                    | Recommendation |
+| ---------------------------------- | ------------------------------------------ | -------------- |
+| Overhead people-counting cameras   | Count people entering and leaving areas    | Primary option |
+| mmWave radar                       | Anonymous occupancy and movement detection | Alternative    |
+| Infrared counters                  | Count entrance and exit crossings          | Supporting     |
+| Anonymous app location aggregation | Estimate visitor distribution              | Supporting     |
+| Staff dashboard                    | Report closures and unexpected events      | Essential      |
+| Ticketing data                     | Predict expected visitor volume            | Supporting     |
+
+For camera-based counting, processing should occur locally where possible, without facial recognition or storing identifiable visitor images.
+
+# **11. Why not use the other technologies as our primary solution?**
+
+[Pozyx | Industrial Location Tracking Solutions](https://images.openai.com/static-rsc-4/hslKkXPqjIhTcI7jdQIv_sXcDJvl610UXavrJXQcEXBVp5LTv1_T5WqcDLc_jXuEzI3lkDAkZBLFlfi7AbfdxUdN8OQ7_lxrJGlbyNNW9HRU9YlK1Jfp4-x-8cFAXcslXHSudaXe_zqBGhZkcVmm03LvBx_1LRBKvIMKjAgp49Q?purpose=inline)
+
+**UWB — Ultra-Wideband**
+
+Excellent positioning accuracy, but not universally supported by visitors' smartphones. It also requires specialized infrastructure and compatible devices or tags.
+
+[Bluetooth AoA RTLS for Enterprise Tracking | Blueiot](https://images.openai.com/static-rsc-4/m0UmyXQXUFRR6SjNfpHQdYl5d_-xnjs4gZ4SeJm6joBMYTllO5-xgbToBUvJk6lbbtAT49DZmE_LPVrmBhx7IxneNYDQc2F2ZLtSQGEMMKwwncvL-BBI1d5RDVhB09ThfjdfHSNFOF1PqrEe4T92yxgyWl5ZRGnV5WSHySELuXU?purpose=inline)
+
+**BLE AoA — Angle of Arrival**
+
+Potentially more accurate than conventional BLE fingerprinting, but requires specialized antenna arrays and compatible transmitting hardware.
+
+[Wazig zien | Oorzaken en ervaringen | Bartiméus Fonds](https://images.openai.com/static-rsc-4/zUt4N1cH9ETEPVmvy2ytMS5AEwiTNvZj1aCWZ7GWJuHG1mour28WrfHerOV_wxKOSqaaZCP6UmU8SnGkxneuqmKplWtxkU_Yim5nqCZV7-LIMVI_jnqen9w2CTHhtKHbJ6sVUvxV8s0GILEfeHoOZw2UUCETtUYApDwTyRY1jy4?purpose=inline)
+
+**VPS — Visual Positioning System**
+
+Can provide accurate localization using camera images, but requires camera visibility. This conflicts with the requirement for hands-free operation when a phone is inside a pocket.
+
+[Cisco Wireless Access Point AP 802.11ac Wave 2 - AIR-AP3802I-H-K9 - White](https://images.openai.com/static-rsc-4/7nxKsAp9z77QworhxrsANzJRvTvzxE3aXBD0jKGIWbw4qeO88LLGnSmiQXPU56JN1FPYOGsjYBSyvpEL0Ak3bYPT0zXU1_6A29EO4FYBKsmFJd7B7x0H_3qSutibBHdAxqa_0UjDgUgIAvau6Vo9oK48ZyQ8-6T7mWsfkpxInpM?purpose=inline)
+
+**Wi-Fi RTT — Round Trip Time**
+
+A promising enhancement that measures distance using Wi-Fi signal travel time. However, compatible access points and smartphone support are required, so it should not be the only positioning source.
+
+# **12. Expected positioning performance**
+
+### **Indicative indoor positioning accuracy**
+
+Lower error is better. Approximate ranges in suitable environments.
+
+UWB
+
+0.1–0.5 m
+
+Wi-Fi RTT
+
+1–2 m
+
+BLE + PDR fusion
+
+1–3 m
+
+BLE fingerprinting
+
+1–5 m
+
+Wi-Fi fingerprinting
+
+3–10 m
+
+Our production engineering targets should be:
+
+| Metric                              | Target          |
+| ----------------------------------- | --------------- |
+| Median positioning error            | 1–3 meters      |
+| Position estimation frequency       | 1–5 Hz          |
+| Route calculation                   | Under 1 second  |
+| Rerouting after closure event       | Under 2 seconds |
+| Floor detection accuracy            | Above 95%       |
+| Repeated manual positioning actions | Zero            |
+| Routing through closed paths        | Zero            |
+| Accessibility violations            | Zero            |
+
+These are targets requiring field validation, particularly in GEM's large open halls and galleries.
+
+# **13. Open-source tools and libraries**
+
+| Technology              | Resource                                                                                                                     |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Indoor mapping standard | [IndoorGML](https://www.ogc.org/standard/indoorgml/?utm_source=chatgpt.com)                                                  |
+| BIM extraction          | [IfcOpenShell](https://github.com/IfcOpenShell/IfcOpenShell?utm_source=chatgpt.com)                                          |
+| Map rendering           | [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js?utm_source=chatgpt.com)                                          |
+| Geographic processing   | [QGIS](https://github.com/qgis/QGIS?utm_source=chatgpt.com)                                                                  |
+| Spatial database        | [PostGIS](https://postgis.net/?utm_source=chatgpt.com)                                                                       |
+| Geometry processing     | [Shapely](https://github.com/shapely/shapely?utm_source=chatgpt.com)                                                         |
+| Graph algorithms        | [NetworkX](https://github.com/networkx/networkx?utm_source=chatgpt.com)                                                      |
+| Sensor fusion           | [FilterPy](https://github.com/rlabbe/filterpy?utm_source=chatgpt.com)                                                        |
+| Positioning ML          | [Scikit-learn](https://github.com/scikit-learn/scikit-learn?utm_source=chatgpt.com)                                          |
+| Itinerary optimization  | [Google OR-Tools](https://github.com/google/or-tools?utm_source=chatgpt.com)                                                 |
+| Android BLE             | [Android Bluetooth LE](https://developer.android.com/develop/connectivity/bluetooth/ble/ble-overview?utm_source=chatgpt.com) |
+| iOS Bluetooth           | [Apple Core Bluetooth](https://developer.apple.com/documentation/corebluetooth?utm_source=chatgpt.com)                       |
+| Mobile application      | [Flutter](https://github.com/flutter/flutter?utm_source=chatgpt.com)                                                         |
+| Backend                 | [FastAPI](https://github.com/fastapi/fastapi?utm_source=chatgpt.com)                                                         |
+
+# **14. Hackathon implementation vs. actual GEM deployment**
+
+| Component         | Hackathon prototype                   | Actual deployment                     |
+| ----------------- | ------------------------------------- | ------------------------------------- |
+| Mapping           | Sample museum floor plan              | Official BIM/CAD data                 |
+| Positioning       | Simulated movement or small BLE pilot | Installed BLE infrastructure          |
+| Sensor fusion     | Simulated or real phone sensors       | Calibrated production Particle Filter |
+| Navigation        | Working A\* algorithm                 | Validated multi-floor routing         |
+| Crowd monitoring  | Simulated occupancy events            | Actual occupancy sensors              |
+| Elevator closures | Staff dashboard controls              | Museum operational integration        |
+| Wayfinding        | Visual and voice instructions         | Verified physical landmarks           |
+| Application       | Mobile web demo                       | Native or hybrid native application   |
+| Itinerary         | Working optimization engine           | Real ticketing and museum information |
+
+I would strongly recommend demonstrating at least a small real BLE positioning experiment if hardware and time permit. This would distinguish the project from a purely simulated indoor navigation concept.
+
+# **15. Final technology decision**
+
+Mapping
+
+**BIM/CAD + GeoJSON + IndoorGML**
+
+Self-localization
+
+**BLE Fingerprinting + WKNN**
+
+Continuous tracking
+
+**PDR + Smartphone IMU**
+
+Sensor fusion
+
+**Particle Filter + Map Matching**
+
+Floor detection
+
+**BLE + Barometer + Map Constraints**
+
+Wayfinding
+
+**Contextual Landmark-Based Guidance**
+
+Navigation
+
+**A\* + Dynamic Weighted Graph**
+
+Adaptive itinerary
+
+**Google OR-Tools**
+
+Crowd intelligence
+
+**Anonymous People Counting + Prediction**
+
+Application
+
+**Flutter + Native Sensor Integration**
+
+**My recommendation is to build a Hybrid Context-Aware Indoor Positioning and Adaptive Navigation System.** It offers a practical balance between accuracy, cost, smartphone compatibility, scalability and minimal visitor interaction.
+
+The major unresolved dependencies are access to GEM's official floor plans, permission to install positioning infrastructure, a physical radio survey, and validation of Android and iOS background scanning behavior. I selected BLE fingerprinting as the primary technology assuming broad smartphone compatibility and reasonable infrastructure cost are more important than centimeter-level accuracy. If GEM already has compatible Wi-Fi RTT or other positioning infrastructure, that decision should be reevaluated before purchasing hardware.
