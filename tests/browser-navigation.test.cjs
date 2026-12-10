@@ -58,7 +58,7 @@ async function openDeck(options = {}) {
 }
 
 async function expectActiveSlide(page, index) {
-  const expected = `${String(index + 1).padStart(2, '0')} / 08`;
+  const expected = `${String(index + 1).padStart(2, '0')} / 09`;
   await page.waitForFunction(
     (counter) => document.querySelector('#rail-counter')?.textContent === counter,
     expected
@@ -123,9 +123,9 @@ test('keyboard navigation reaches opening, middle, and closing slides during rap
     await expectActiveSlide(page, 4);
 
     await page.keyboard.press('End');
-    await expectActiveSlide(page, 7);
+    await expectActiveSlide(page, 8);
     await page.keyboard.press('ArrowLeft');
-    await expectActiveSlide(page, 6);
+    await expectActiveSlide(page, 7);
   } finally {
     await context.close();
   }
@@ -134,7 +134,7 @@ test('keyboard navigation reaches opening, middle, and closing slides during rap
 test('chapter rail targets opening, middle, and closing slides', async () => {
   const { context, page } = await openDeck();
   try {
-    for (const index of [0, 3, 7]) {
+    for (const index of [0, 3, 8]) {
       await page.locator('.rail-dot').nth(index).click();
       await expectActiveSlide(page, index);
     }
@@ -160,9 +160,9 @@ test('manual wheel scrolling updates the opening, middle, and closing chapter', 
       await page.mouse.wheel(0, viewportHeight * 0.48);
       await page.waitForTimeout(100);
       const activeIndex = Number((await page.locator('#rail-counter').textContent()).split('/')[0]) - 1;
-      if (activeIndex >= 7) break;
+      if (activeIndex >= 8) break;
     }
-    await expectActiveSlide(page, 7);
+    await expectActiveSlide(page, 8);
   } finally {
     await context.close();
   }
@@ -416,5 +416,30 @@ test('survey choices and their images fit a small portrait screen',async()=>{
       await action(page,'pre-next').click();
     }
     await page.getByRole('heading',{name:'Review your visit plan'}).waitFor();
+  } finally { await context.close(); }
+});
+
+test('Cave Quest awards the Tomb Detective badge only after all three public exhibits',async()=>{
+  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  try {
+    const page=await context.newPage();
+    await openSoloPlan(page);
+    await action(page,'dv-mode','solo').click();
+    await action(page,'dv-game','caves').click();
+    for (const [id,correct] of [['tutDiscovery','1922'],['tutIdentity','Tutankhamun’s family'],['tutFuneral','The king’s mummy']]) {
+      await action(page,'dv-arrive',id).click();
+      const form=page.locator('[data-dv-evidence-form]');
+      await form.getByRole('radio',{name:correct,exact:true}).check();
+      await form.locator('textarea').fill('I found a detail worth adding to my field notes.');
+      await form.getByRole('button',{name:'Complete challenge'}).click();
+      await page.getByText('Field Notes badge earned',{exact:true}).waitFor();
+      assert.equal(await page.getByText('Tomb Detective badge earned',{exact:true}).count(),Number(id==='tutFuneral'));
+    }
+    await page.getByText('45 quest points',{exact:true}).waitFor();
+    await action(page,'finish').click();
+    await action(page,'finish-confirm').click();
+    await page.reload();
+    await page.getByRole('button',{name:'Profile',exact:true}).click();
+    await page.getByText('Tomb Detective badge earned',{exact:true}).waitFor();
   } finally { await context.close(); }
 });

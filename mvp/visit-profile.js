@@ -1,5 +1,16 @@
 'use strict';
 
+function questRewardsPanel() {
+  const past=state.history.flatMap(visit=>visit.activities??[]);
+  const activities=[...past,...(state.stage===1?visitCompletions():[])].filter(isVerifiedActivity);
+  if (!activities.length) return '';
+  const caveCount=new Set(activities.filter(item=>item.game==='caves').map(item=>item.id).filter(id=>Object.hasOwn(caveTrail,id))).size;
+  const complete=caveCount===Object.keys(caveTrail).length;
+  return panel(`<div class="section-head"><h2>Quest rewards</h2><span class="tag">${visitChallengePoints(activities)} quest points</span></div>
+    <div class="row"><span class="tag">Field Notes badge earned</span>${complete?'<span class="tag">Tomb Detective badge earned</span>':''}</div>
+    ${caveCount&&!complete?`<p class="subtle">Tomb Detective badge: ${caveCount}/3 exhibits explored.</p>`:''}
+    <p class="subtle">Digital achievements saved in Profile.</p>`,'stack quest-rewards');
+}
 function feedbackPanel(visit) {
   const feedback=visit?.feedback;
   const labels=['Very poor','Poor','Okay','Good','Excellent'];

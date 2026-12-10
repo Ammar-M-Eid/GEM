@@ -12,7 +12,7 @@ function visitStopTools() {
 }
 
 function eligibleVisitStop(item) {
-  return item&&!state.plan.includes(item.id)&&!state.visited.includes(item.id)&&(!state.stepFree||item.access);
+  return catalog.includes(item)&&!state.plan.includes(item.id)&&!state.visited.includes(item.id)&&(!state.stepFree||item.access);
 }
 
 function stopInsertion(item) {

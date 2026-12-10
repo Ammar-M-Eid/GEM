@@ -3,7 +3,8 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const {randomBytes,createHash}=require('node:crypto');
-const allowedGames=new Set(['scarab','horus','guardian']);
+const allowedGames=new Set(['scarab','horus','guardian','caves']);
+const caveStops=new Set(['tutDiscovery','tutIdentity','tutFuneral']);
 const publicId=key=>createHash('sha256').update(key).digest('hex').slice(0,24);
 const roomCode=()=>randomBytes(4).toString('hex').toUpperCase();
 function playerData(payload) {
@@ -40,8 +41,9 @@ async function handleGame(req,res,pathname,dataDir,stops,json) {
     if (req.method!=='POST') return json(res,405,{error:'Method not allowed'});
     const body=await gameBody(req);
     const player=playerData(body);
-    const ids=Array.isArray(body?.ids)?[...new Set(body.ids.filter(id=>stops.has(id)))]:[];
-    if (!player||!allowedGames.has(body?.game)||!ids.length||ids.length>4) return json(res,400,{error:'Invalid game'});
+    const allowedStops=body?.game==='caves'?caveStops:stops;
+    const ids=Array.isArray(body?.ids)?[...new Set(body.ids.filter(id=>allowedStops.has(id)))]:[];
+    if (!player||!allowedGames.has(body?.game)||!ids.length||ids.length>4||(body.game==='caves'&&ids.length!==caveStops.size)) return json(res,400,{error:'Invalid game'});
     const room={code:roomCode(),game:body.game,ids,community:body.community===true,players:[player],updatedAt:Date.now()};
     fs.mkdirSync(dataDir,{recursive:true});
     fs.writeFileSync(path.join(dataDir,'game-'+room.code+'.json'),JSON.stringify(room),{flag:'wx'});

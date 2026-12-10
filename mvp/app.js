@@ -27,11 +27,6 @@ const catalog = [
   {id:'stories', name:'Beliefs & Stories Trail', area:'Main Galleries · Beliefs', group:'galleries', mark:'●', time:25, access:true, image:'gem-galleries.jpg', interests:['History','Family','Discovery'], quest:'Choose an object and imagine the story a museum label might tell.'},
   ...extraVisitStops
 ];
-const rewards = [
-  {id:'gift', name:'Gift Shop offer', cost:40},
-  {id:'ticket', name:'Return ticket offer', cost:70},
-  {id:'trail', name:'Comeback trail offer', cost:90}
-];
 const stageNames = ['Plan visit','During visit','Visit summary'];
 const modes = [['regular','Regular'],['solo','Solo quest'],['group','Group quest']];
 const entry = new URLSearchParams(location.search);
@@ -46,7 +41,7 @@ function initialState() {
   return {
     stage:0, account:null, profile:'', picks:[], priority:'', interest:'', minutes:120, stepFree:false, must:'',
     theme:'light', twinRewarded:false, restBreak:false,
-    plan:[], visited:[], quests:[], questProofs:{}, history:[], points:0, vouchers:[],
+    plan:[], visited:[], quests:[], questProofs:{}, history:[], points:0,
     mode:'regular', group:null, notice:'', crowd:false, lift:false,
     arrival:'gate2', position:'', previousPosition:'', navTarget:'', navExit:false, navAvoid:false, navAuto:false,navSample:false,navFree:false,freeReturn:0,walkedMinutes:null,
     duringVisit:null, closedLifts:[], queueDelay:0, visitDemo:null, completedVisit:null, heruTwinOpen:false, twinRole:'', voiceGuidance:false
@@ -100,7 +95,10 @@ function save() {
     return false;
   }
 }
-function stop(id) { return catalog.find(item => item.id === id); }
+function stop(id) {
+  const exhibit=Object.hasOwn(caveTrail,id)?caveTrail[id]:null;
+  return catalog.find(item=>item.id===id)??(exhibit?{id,name:exhibit.name,area:'Tutankhamun Galleries',time:5,access:true,interests:['History','Discovery'],quest:exhibit.task}:undefined);
+}
 function html(value) {
   return String(value ?? '').replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
 }
@@ -394,6 +392,7 @@ function journal() {
   return `<div class="visit-finish stack">
     ${panel(`<div class="completion-welcome"><div class="completion-heru">${heruMascotSvg('dance')}</div><div><h1 tabindex="-1">Thanks for exploring GEM!</h1><p>${visited.length===1?'You visited one stop.':visited.length?`You visited ${visited.length} stops.`:'Your visit has ended.'} Your visit is in Profile.</p></div></div>`,'stack completion-card')}
     ${feedbackPanel(visit)}
+    ${questRewardsPanel()}
     ${nextVisitCard()}
     ${visited.length?`<details class="panel"><summary>Places you visited</summary>${list(visited.map(item=>item.id))}</details>`:''}
   </div>`;
@@ -507,13 +506,6 @@ function finishVisit() {
   state.completedVisit.savedOnDevice=saved;
   heruMood='dance';
   render('top');
-}
-function redeem(id) {
-  const item = rewards.find(reward=>reward.id===id);
-  if (!item || state.points < item.cost || state.vouchers.some(voucher=>voucher.id===id)) return;
-  state.points -= item.cost;
-  state.vouchers.push({id,code:`HORUS-${id.toUpperCase()}-DEMO`});
-  status.textContent = `${item.name} claimed.`;
 }
 function continueWithEmail(email, name=state.account?.name) {
   state.account = {email,name};
@@ -655,7 +647,6 @@ function renderAction(button) {
       visit.liked = visit.liked.includes(value) ? visit.liked.filter(id=>id!==value) : [...visit.liked,value];
       break;
     }
-    case 'redeem': redeem(value); nextFocus = '[data-act="next"]'; break;
     case 'next': view=3;render('top');return;
     case 'journal': view=2; render('top'); return;
     case 'return-start': startSavedNextVisit(); return;

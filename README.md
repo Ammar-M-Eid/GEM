@@ -14,7 +14,7 @@ npm start
 - [Five-minute pitch](http://127.0.0.1:8000/GEM8.html)
 - [Two-minute portrait MP4](media/demo.mp4)
 
-On the pitch, press **P** for notes and the rehearsal timer, **F** for fullscreen, and the arrow keys to advance. Start the embedded video at **1:15**, then move to the route decision slide at **3:15**. The pitch ends at **5:00**. Keep the HTML and media folder together when presenting offline.
+On the pitch, press **P** for notes and the rehearsal timer, **F** for fullscreen, and the arrow keys to advance. Start the embedded video at **1:15**, then move to the route decision slide at **3:15**. The **Business Model Canvas** starts at **4:20** and the pitch ends at **5:00**. Keep the HTML and media folder together when presenting offline.
 
 To invite someone on another device, both visitors need access to the same instance of the app. On a trusted local network, set `GEM_HOST=0.0.0.0`, open the app at the computer’s network address, and copy the invitation from there. The Node server stores group responses in `.group-data/` by default. Set `GEM_GROUP_DATA` to select a different persistent directory. The host’s browser stores the private token needed to read the group roster. Nicknames and preferences are shared with the host. The itinerary and personal profile stay in the visitor’s browser.
 
@@ -35,6 +35,12 @@ On static hosting, open the invitation in any browser and send the generated res
 - **Finish visit** opens the feedback form and the next-visit planner. Feedback, history, and a saved next visit are available in **Profile** on the same browser. Choose **Start this visit** to activate the saved itinerary.
 
 Use the Node server for shared games. Community lists sessions with activity within the past four hours. Private session links work for participants with the code.
+
+## Cave Quest and rewards
+
+**Cave Quest: Tomb Detectives** is available in Solo Game and Group & Community Game. Its three clues use the Discovery, Identity and Funeral displays in the public Tutankhamun Galleries. Each completed challenge earns 15 quest points. The first completed quest earns a Field Notes badge. Exploring all three cave-quest exhibits earns the Tomb Detective badge. Progress and rewards appear in Profile. [GEM gallery guide](https://gem.eg/collection/tutankhamun-galleries/)
+
+The supplied Business Model Canvas proposes free access for visitors. The workbook models institutional agreements and mission or badge sponsorship slots. Game rewards are digital achievements. Any future sponsorship requires GEM approval.
 
 ## Museum data and positioning
 

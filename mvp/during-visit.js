@@ -5,7 +5,13 @@ const visitModes={
   solo:{title:'Solo game',detail:'Follow clues at your own pace and collect points as you explore.',icon:'spark'},
   social:{title:'Group & community game',detail:'Invite friends or join a community session and compare progress.',icon:'group'}
 };
+const caveTrail={
+  tutDiscovery:{name:'Discovery display',title:'Find the tomb entrance story',task:'Read the Discovery display. Note one detail that helped you picture how the tomb was found.',prompt:'When was Tutankhamun’s tomb discovered?',options:['1881','1922','1960'],answer:1},
+  tutIdentity:{name:'Identity display',title:'Follow the evidence',task:'Find an example of how researchers learned about the king or his family. Describe the evidence in your own words.',prompt:'Which subject does the Identity display explore?',options:['Tutankhamun’s family','Khufu’s boat construction','The building of GEM'],answer:0},
+  tutFuneral:{name:'Funeral display',title:'Look inside the burial story',task:'Look closely at a coffin or shrine. Describe a feature you noticed and what you think it was for.',prompt:'What did the nested coffins and shrines protect?',options:['A chariot','Food offerings','The king’s mummy'],answer:2}
+};
 const visitGames = {
+  caves:{id:'caves',title:'Cave Quest: Tomb Detectives',tagline:'Follow three clues through the public Tutankhamun Galleries.',stops:Object.keys(caveTrail)},
   scarab:{
     id:'scarab',
     title:'Scarab Hunter',
@@ -79,6 +85,8 @@ function ageTailoredTask(task) {
 function visitChallenge(catalogueId) {
   const item=stop(catalogueId);
   if (!item) return null;
+  const cave=caveTrail[catalogueId];
+  if (cave) return {item,points:15,...cave,task:ageTailoredTask(cave.task)};
   if (visitQuiz[catalogueId]) return {item,points:15,task:ageTailoredTask(item.quest),...visitQuiz[catalogueId]};
   const node=gemNodes[catalogueId];
   const levels=Object.entries(gemLayers);
@@ -93,6 +101,7 @@ function visitChallenge(catalogueId) {
 
 function visitChallengeIds(team=false, gameId=visitExperience().game) {
   const game=visitGames[gameId]??visitGames.scarab;
+  if (game.id==='caves') return [...game.stops];
   const answers=state.previsit?.answers;
   const interests=[...new Set([...selections(pickInterests()),...selections(answers?.motivation).flatMap(id=>motivationTags[id]??[])])];
   const members=team?groupPreferences():[];
@@ -110,7 +119,7 @@ function gamePickerPanel(mode, sessionCode='') {
   const visit=visitExperience();
   const activeGame=visit.game;
   const completed=visitCompletions().filter(item=>item.mode===mode && item.session===sessionCode);
-  return panel(`<div class="dv-heading"><div><p class="eyebrow">Choose your game</p><h2>Three GEM adventures</h2></div><span class="tag">${html(visitGames[activeGame].title)}</span></div>
+  return panel(`<div class="dv-heading"><div><p class="eyebrow">Choose your game</p><h2>GEM adventures</h2></div><span class="tag">${html(visitGames[activeGame].title)}</span></div>
     <p class="subtle">Pick a game to switch your active quests. Find each stop, answer a clue, and add a short observation or photo.</p>
     <div class="game-picker" role="group" aria-label="Choose a museum game">${Object.values(visitGames).map(game=>{
       const ids=visitChallengeIds(mode==='social',game.id);
@@ -158,7 +167,7 @@ function journeyPassport() {
     ${state.position&&!finished?`<p class="subtle">Current checkpoint · ${html(gemNodes[state.position]?.name)}</p>`:''}
     <div class="row">${canEnter?primary(arrow(beforeVisit?'Begin my visit':'Continue my visit'),beforeVisit?'activate':'dv-continue'):''}${state.stage===1&&!state.visitDemo?.active?chip('Add a stop','story-add'):''}${backLabel?chip(backLabel,'dv-back'):''}</div>`,'stack')}
     ${activities.length?visitProgressPanel(activities):''}
-  </div><aside class="stack">${nextVisitCard()}${state.history.length?panel(`<h2>Visit history</h2><ul class="route">${state.history.map((visit,index)=>`<li><div><strong>Visit ${index+1}</strong><small>${visit.visited.length} stops visited${visit.feedback?` · Rated ${visit.feedback.rating}/5`:''}</small></div></li>`).join('')}</ul>${chip('View latest summary','journal')}`,'stack'):''}</aside></div></div>`;
+  </div><aside class="stack">${nextVisitCard()}${questRewardsPanel()}${state.history.length?panel(`<h2>Visit history</h2><ul class="route">${state.history.map((visit,index)=>`<li><div><strong>Visit ${index+1}</strong><small>${visit.visited.length} stops visited${visit.feedback?` · Rated ${visit.feedback.rating}/5`:''}</small></div></li>`).join('')}</ul>${chip('View latest summary','journal')}`,'stack'):''}</aside></div></div>`;
 }
 
 function visitModeCards(selected) {
@@ -203,11 +212,11 @@ function visitChallengeCard(id,mode,session='',gameId=visitExperience().game) {
     ${activity.proof?.photoDataUrl?`<p><img src="${activity.proof.photoDataUrl}" alt="Submitted quest evidence photo" style="max-width:140px;border-radius:8px;margin-top:6px"></p>`:activity.proof?.photoName?`<p class="subtle"><strong>Photo attached:</strong> ${html(activity.proof.photoName)}</p>`:''}
   </div>`:'';
   return panel(`<div class="dv-heading"><div><p class="eyebrow">${html(game.title)} · ${html(item.name)} · ${done?'Verified':'Checkpoint + evidence'}</p><h3 id="dv-challenge-${id}" tabindex="-1">${html(title)}</h3></div><span class="tag">${done?'Verified':`+${points} pts`}</span></div>
-    ${done?verifiedDetails:!reached?`<p class="subtle">Reach this stop and confirm its checkpoint first. Once arrived, answer the map check and submit your evidence.</p><div class="row">${primary('Navigate to this stop','dv-location',id)}${chip('I’m at this stop','dv-arrive',id)}</div>`:`
+    ${done?verifiedDetails:!reached?`<p class="subtle">Reach this stop and confirm its checkpoint first. Once arrived, answer the clue and add an observation.</p><div class="row">${primary('Navigate to this stop','dv-location',id)}${chip('I’m at this stop','dv-arrive',id)}</div>`:`
       <p>${html(challenge.task??'')}</p>
       <form class="evidence-form" data-dv-evidence-form data-id="${html(id)}" data-mode="${html(mode)}" data-session="${html(session)}" data-game="${html(gameId)}">
         <fieldset class="stack">
-          <legend class="label">1. Map check: ${html(prompt)}</legend>
+          <legend class="label">1. Answer the clue: ${html(prompt)}</legend>
           <div class="dv-options">${options.map((option,index)=>`<label class="check"><input type="radio" name="choice" value="${index}" required><span>${html(option)}</span></label>`).join('')}</div>
         </fieldset>
         <label class="stack">
@@ -236,7 +245,9 @@ function soloVisit() {
   const next=remainingIds[0];
   return `${gamePickerPanel('solo')}
     ${panel(`<div class="dv-heading"><h2>${html(visitGames[gameId].title)} trail</h2><span class="tag">${remaining} remaining</span></div><progress aria-label="Solo quests completed" value="${ids.length-remaining}" max="${Math.max(ids.length,1)}"></progress><p class="subtle">${ids.length?remaining?`${ids.length-remaining} of ${ids.length} verified with evidence · ${visitChallengePoints(done)} pts`:'Game complete. Your verified quests and evidence are saved in your Journey Passport.':'There are no quests matching your current access preferences.'}</p>`,'stack')}
+    ${gameId==='caves'?panel(`<h2>Explore the tomb story</h2><p>Follow clues at three public exhibits in the Tutankhamun Galleries. Complete the trail to earn the Tomb Detective badge.</p><a href="https://gem.eg/collection/tutankhamun-galleries/" target="_blank" rel="noopener">GEM gallery guide</a>`,'stack'):''}
     ${next?visitChallengeCard(next,'solo','',gameId):''}
+    ${done.length?questRewardsPanel():''}
     ${remainingIds.length>1?`<details class="dv-other-challenges"><summary>Other ${html(visitGames[gameId].title)} quests · ${remainingIds.length-1}</summary>${remainingIds.slice(1).map(id=>visitChallengeCard(id,'solo','',gameId)).join('')}</details>`:''}`;
 }
 
@@ -287,7 +298,7 @@ function submitQuestEvidence(form) {
     return;
   }
   if (choice===null || Number(choice)!==challenge.answer) {
-    visitFeedback={id,mode,message:'That map answer does not match. Check the map and try again.'};
+    visitFeedback={id,mode,message:'That answer doesn’t match the clue. Check the exhibit or map and try again.'};
     status.textContent=visitFeedback.message;
     render(`#dv-challenge-${id}`);
     return;
@@ -361,6 +372,7 @@ function duringVisitAction(action,value) {
   if (action==='dv-arrive') {
     if (!stop(value)) return;
     state.position=value;
+    state.positionSource='manual';
     state.previousPosition='';
     if (!state.visited.includes(value)) {
       state.visited.push(value);
