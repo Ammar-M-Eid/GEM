@@ -65,7 +65,7 @@ function serveFile(req,res,pathname) {
   if (!['GET','HEAD'].includes(req.method)) return res.writeHead(405).end();
   if (pathname==='/mvp') return res.writeHead(308,{Location:req.url.replace('/mvp','/mvp/')}).end();
   const name=pathname==='/'?'/index.html':pathname.endsWith('/')?pathname+'index.html':pathname;
-  if (!/^\/(?:index\.html|GEM8\.html|(?:mvp|media)\/[a-z\d_.-]+)$/i.test(name)) return res.writeHead(404).end();
+  if (!/^\/(?:index\.html|GEM8\.html|(?:mvp|media)\/[a-z\d_.-]+|mvp\/media\/[a-z\d_.-]+)$/i.test(name)) return res.writeHead(404).end();
   const file=path.join(__dirname,name.slice(1));
   const stats=fs.statSync(file,{throwIfNoEntry:false});
   if (!stats?.isFile()) return res.writeHead(404).end();

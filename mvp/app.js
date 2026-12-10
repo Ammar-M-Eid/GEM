@@ -1,6 +1,6 @@
 'use strict';
 
-const images = '../media/';
+const images = './media/';
 const profiles = {
   Explorer: ['Discovery','Craft'],
   Facilitator: ['Family','Discovery'],

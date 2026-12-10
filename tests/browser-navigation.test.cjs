@@ -395,6 +395,19 @@ test('a shared game link joins real players and syncs completed challenges acros
   } finally { await hostContext.close();await guestContext.close(); }
 });
 
+test('MVP media resolves from its own app directory',async()=>{
+  const context=await browser.newContext();
+  try {
+    const page=await context.newPage();
+    await page.goto(serverUrl+'/mvp/');
+    const logo=page.locator('.gem-logo');
+    await logo.evaluate(image=>image.decode());
+    assert.equal(new URL(await logo.evaluate(image=>image.currentSrc)).pathname,'/mvp/media/guide-falcon.webp');
+    const facade=await page.request.get(serverUrl+'/mvp/media/gem-facade.jpg');
+    assert.equal(facade.status(),200);
+  } finally { await context.close(); }
+});
+
 test('survey choices and their images fit a small portrait screen',async()=>{
   const context=await browser.newContext({viewport:{width:360,height:760},isMobile:true,hasTouch:true});
   try {
