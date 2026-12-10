@@ -998,7 +998,7 @@
     .hero-frame img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       display: block;
     }
 
@@ -1191,8 +1191,8 @@
 
     .demo-theater {
       width: 100%;
-      aspect-ratio: 16 / 8.6;
-      max-height: 58svh;
+      aspect-ratio: 16 / 10;
+      max-height: 66svh;
       position: relative;
       display: flex;
       align-items: center;
@@ -1240,31 +1240,6 @@
       background: rgba(20, 48, 56, 0.96);
       color: var(--gold-bright);
       border-color: var(--accent-gold-bright);
-    }
-
-    .demo-strip {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-      margin-top: 20px;
-    }
-
-    .demo-cell { padding: 16px 20px; }
-
-    .demo-cell-label {
-      display: block;
-      font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--accent-gold-bright);
-      margin-bottom: 6px;
-    }
-
-    .demo-cell-text {
-      font-size: 0.96rem;
-      line-height: 1.48;
-      color: var(--ink-secondary);
     }
 
     .media-placeholder {
@@ -1692,7 +1667,6 @@
       .problem-grid,
       .solution-grid,
       .process-grid,
-      .demo-strip,
       .compare-grid,
       .diff-row,
       .impact-pillars {
@@ -1774,7 +1748,7 @@
   <main class="deck-main" id="deck-main">
 
     <!-- SLIDE 1: HOOK (20s) — Depth zoom & vertical clip unmask over GEM twilight facade -->
-    <section class="slide slide-hook" id="hook" data-slide-index="0" aria-label="Slide 1 of 8: Hook">
+    <section class="slide slide-hook" id="hook" data-slide-index="0" aria-label="Slide 1 of 8: A ticket is only the start">
       <div class="hook-frame" aria-hidden="true"></div>
       <div class="slide-inner">
         <div class="hook-content">
@@ -1790,8 +1764,8 @@
       </a>
     </section>
 
-    <!-- SLIDE 2: PROBLEM (35s) — Enters from LEFT, Evidence from BOTTOM-RIGHT -->
-    <section class="slide" id="problem" data-slide-index="1" aria-label="Slide 2 of 8: Problem">
+    <!-- SLIDE 2: PROBLEM (20s) — Enters from LEFT, Evidence from BOTTOM-RIGHT -->
+    <section class="slide" id="problem" data-slide-index="1" aria-label="Slide 2 of 8: The decisions after booking">
       <div class="slide-inner">
         <p class="eyebrow" data-bind="s2.eyebrow" data-enter="left"></p>
         <h2 class="slide-headline" data-bind="s2.headline" data-enter="left" data-stagger="1"></h2>
@@ -1813,7 +1787,7 @@
           </div>
 
           <aside class="glass-card evidence-card" id="s2-evidence-card" data-enter="bottom-right" data-stagger="2">
-            <span class="evidence-tag">Observed Evidence</span>
+            <span class="evidence-tag">Visit scenario</span>
             <p class="evidence-stat" data-bind="s2.evidenceStat"></p>
             <p class="evidence-source" data-bind="s2.evidenceSource"></p>
           </aside>
@@ -1821,15 +1795,15 @@
       </div>
     </section>
 
-    <!-- SLIDE 3: SOLUTION (35s) — Copy descends from TOP, Mockup glides from RIGHT -->
-    <section class="slide" id="solution" data-slide-index="2" aria-label="Slide 3 of 8: Solution">
+    <!-- SLIDE 3: SOLUTION (18s) — Copy descends from TOP, Mockup glides from RIGHT -->
+    <section class="slide" id="solution" data-slide-index="2" aria-label="Slide 3 of 8: Build a plan together">
       <div class="slide-inner solution-grid">
         <div>
           <p class="eyebrow" data-bind="s3.eyebrow" data-enter="top"></p>
           <h2 class="slide-headline" data-bind="s3.headline" data-enter="top" data-stagger="1"></h2>
           <p class="glass-card solution-formula" data-enter="top" data-stagger="2">
             <strong data-bind="s3.projectName"></strong> helps
-            <strong data-bind="s3.targetUser"></strong> achieve
+            <strong data-bind="s3.targetUser"></strong> build
             <strong data-bind="s3.outcome"></strong> by
             <strong data-bind="s3.coreApproach"></strong>.
           </p>
@@ -1840,8 +1814,8 @@
       </div>
     </section>
 
-    <!-- SLIDE 4: HOW IT WORKS (45s) — Header TOP-LEFT, Steps from LEFT / BOTTOM / RIGHT -->
-    <section class="slide" id="how-it-works" data-slide-index="3" aria-label="Slide 4 of 8: How It Works">
+    <!-- SLIDE 4: HOW IT WORKS (17s) — Header TOP-LEFT, Steps from LEFT / BOTTOM / RIGHT -->
+    <section class="slide" id="how-it-works" data-slide-index="3" aria-label="Slide 4 of 8: The indoor navigation problem">
       <div class="slide-inner">
         <p class="eyebrow" data-bind="s4.eyebrow" data-enter="top-left"></p>
         <h2 class="slide-headline" data-bind="s4.headline" data-enter="top-left" data-stagger="1"></h2>
@@ -1853,8 +1827,8 @@
       </div>
     </section>
 
-    <!-- SLIDE 5: DEMO (55s) — Theater zooms from BOTTOM, notes glide from LEFT / BOTTOM / RIGHT -->
-    <section class="slide" id="demo" data-slide-index="4" aria-label="Slide 5 of 8: Demo">
+    <!-- SLIDE 5: DEMO (120s) — Theater zooms from BOTTOM, notes glide from LEFT / BOTTOM / RIGHT -->
+    <section class="slide" id="demo" data-slide-index="4" aria-label="Slide 5 of 8: A group visit in two minutes">
       <div class="slide-inner">
         <div class="demo-header">
           <p class="eyebrow" data-bind="s5.eyebrow" data-enter="top"></p>
@@ -1863,25 +1837,11 @@
 
         <div class="demo-theater" id="s5-media-frame" data-enter="zoom" data-stagger="1"></div>
 
-        <div class="demo-strip">
-          <div class="glass-card demo-cell" data-enter="left" data-stagger="1">
-            <span class="demo-cell-label">Scenario</span>
-            <p class="demo-cell-text" data-bind="s5.scenario"></p>
-          </div>
-          <div class="glass-card demo-cell" data-enter="bottom" data-stagger="2">
-            <span class="demo-cell-label">Action</span>
-            <p class="demo-cell-text" data-bind="s5.action"></p>
-          </div>
-          <div class="glass-card demo-cell" data-enter="right" data-stagger="3">
-            <span class="demo-cell-label">Result</span>
-            <p class="demo-cell-text" data-bind="s5.result"></p>
-          </div>
-        </div>
       </div>
     </section>
 
-    <!-- SLIDE 6: WHY IT'S DIFFERENT (35s) — Opposing Split-Axis LEFT vs RIGHT -->
-    <section class="slide" id="why-different" data-slide-index="5" aria-label="Slide 6 of 8: Why It's Different">
+    <!-- SLIDE 6: WHY IT'S DIFFERENT (45s) — Opposing Split-Axis LEFT vs RIGHT -->
+    <section class="slide" id="why-different" data-slide-index="5" aria-label="Slide 6 of 8: The reroute decision">
       <div class="slide-inner">
         <p class="eyebrow" data-bind="s6.eyebrow" data-enter="top"></p>
         <h2 class="slide-headline" data-bind="s6.headline" data-enter="unmask" data-stagger="1"></h2>
@@ -1904,8 +1864,8 @@
       </div>
     </section>
 
-    <!-- SLIDE 7: FEASIBILITY & IMPACT (45s) — Header RIGHT, Pillars cascade from TOP, Metric from LEFT -->
-    <section class="slide" id="feasibility-impact" data-slide-index="6" aria-label="Slide 7 of 8: Feasibility and Impact">
+    <!-- SLIDE 7: FEASIBILITY & IMPACT (40s) — Header RIGHT, Pillars cascade from TOP, Metric from LEFT -->
+    <section class="slide" id="feasibility-impact" data-slide-index="6" aria-label="Slide 7 of 8: What GEM would need to validate">
       <div class="slide-inner">
         <p class="eyebrow" data-bind="s7.eyebrow" data-enter="right"></p>
         <h2 class="slide-headline" data-bind="s7.headline" data-enter="right" data-stagger="1"></h2>
@@ -1939,15 +1899,15 @@
       </div>
     </section>
 
-    <!-- SLIDE 8: CLOSING & ASK (30s) — Grand Converging Finale Over GEM Facade -->
-    <section class="slide" id="closing-ask" data-slide-index="7" aria-label="Slide 8 of 8: Closing and Ask">
+    <!-- SLIDE 8: CLOSING & ASK (20s) — Grand Converging Finale Over GEM Facade -->
+    <section class="slide" id="closing-ask" data-slide-index="7" aria-label="Slide 8 of 8: The group’s visit">
       <div class="slide-inner closing-wrap">
         <p class="eyebrow" data-bind="s8.eyebrow" data-enter="top"></p>
         <h2 class="closing-project" data-bind="s8.projectName" data-enter="unmask" data-stagger="1"></h2>
         <p class="closing-takeaway" data-bind="s8.takeaway" data-enter="bottom" data-stagger="2"></p>
 
         <div class="glass-card closing-ask-box" data-enter="left" data-stagger="3">
-          <span class="closing-ask-label">Our Ask</span>
+          <span class="closing-ask-label">What the group gained</span>
           <p class="closing-ask-text" data-bind="s8.ask"></p>
         </div>
 
@@ -2008,234 +1968,246 @@
        Leave optional fields as "" or [] to hide them cleanly.
        ========================================================================= */
     const DECK_CONFIG = {
-      meta: {
-        deckTitle: 'HORUS · GEM Personalized Visitor Experience',
-        totalTargetSeconds: 300
+      "meta": {
+        "deckTitle": "HORUS · A shared visit at GEM",
+        "totalTargetSeconds": 300
       },
-
-      slides: [
+      "slides": [
         {
-          id: 'hook',
-          title: 'Hook',
-          durationSeconds: 20,
-          glow: { x: '74%', y: '44%', color: 'rgba(228, 183, 119, 0.28)' },
-          rubricCue: 'GEM Content & Experience Alignment (10%) · Innovation & Creativity (20%) — Anchor the audience in "Your GEM, Your Way" from the first sentence.',
-          presenterNotes: [
-            'Ask the jury to imagine planning two hours at GEM for a family with different interests.',
-            'Introduce HORUS as a mobile companion that remembers the visit.'
+          "id": "hook",
+          "title": "A ticket is only the start",
+          "durationSeconds": 20,
+          "rubricCue": "0:00–0:20 · Live",
+          "presenterNotes": [
+            "Imagine you’ve just booked tickets to the Grand Egyptian Museum. You have two hours and everyone has a different idea of what to see. The tickets are booked, but your group still has to decide what’s worth seeing together and how to get there."
           ],
-          content: {
-            eventBadge: 'GEM Hackathon · Fourth Edition',
-            openingScenario: 'You have two hours at the Grand Egyptian Museum. Where do you start? What if your plans change halfway through?',
-            projectName: 'HORUS',
-            oneLinePitch: 'Follow a falcon guide from the GEM arrival point to your galleries, then take home a portrait with your pharaoh twin.'
+          "content": {
+            "eventBadge": "GEM Hackathon",
+            "openingScenario": "You’ve booked your GEM tickets. What will you see together?",
+            "projectName": "HORUS",
+            "oneLinePitch": "Plan a visit together and find your way across the museum."
+          },
+          "glow": {
+            "x": "74%",
+            "y": "44%",
+            "color": "rgba(228, 183, 119, 0.28)"
           }
         },
         {
-          id: 'problem',
-          title: 'Problem',
-          durationSeconds: 35,
-          glow: { x: '22%', y: '62%', color: 'rgba(212, 136, 92, 0.26)' },
-          rubricCue: 'Understanding of the Visitor Problem (15%) — Define target visitor identities, concrete journey friction, and the cost of static one-size-fits-all museum tools.',
-          presenterNotes: [
-            'Give two concrete examples: a first-time visitor wanting highlights and a family looking for a shared activity.',
-            'Frame decision fatigue and return engagement as hypotheses to test with museum visitors.'
+          "id": "problem",
+          "title": "The decisions after booking",
+          "durationSeconds": 20,
+          "rubricCue": "0:20–0:40 · Live",
+          "presenterNotes": [
+            "One friend wants to see how objects were made. The children want something hands-on. Another visitor needs step-free access. They need to agree on a plan before arrival and find those stops across several floors. A busy corridor can disrupt that plan."
           ],
-          content: {
-            eyebrow: '01 · Visitor Problem',
-            headline: 'Different visitors need different ways through GEM',
-            targetUser: 'Diverse GEM visitors—from first-time Experience Seekers and family Facilitators to deep-dive Hobbyists, Explorers, and calm Rechargers.',
-            specificProblem: 'A fixed trail can leave visitors deciding what fits their time, where to go next, and how to change pace partway through.',
-            consequence: 'Visitors may miss a priority stop or finish without a clear reason to return.',
-            evidenceStat: 'Five visit motivations',
-            evidenceSource: 'Design input: John H. Falk’s museum visitor identity framework, as referenced in the project handoff.'
+          "content": {
+            "eyebrow": "The visitor problem",
+            "headline": "The group has to agree before it can explore",
+            "targetUser": "One group may have different interests, ages and access needs.",
+            "specificProblem": "Visitors decide what fits, then find the route between floors.",
+            "consequence": "A busy passage can disrupt a plan everyone has already agreed on.",
+            "evidenceStat": "Two hours at GEM",
+            "evidenceSource": "An illustrative visit with friends and children."
+          },
+          "glow": {
+            "x": "22%",
+            "y": "62%",
+            "color": "rgba(212, 136, 92, 0.26)"
           }
         },
         {
-          id: 'solution',
-          title: 'Solution',
-          durationSeconds: 35,
-          glow: { x: '76%', y: '34%', color: 'rgba(86, 194, 188, 0.24)' },
-          rubricCue: 'Conceptual Clarity · User Experience & Personalization (20%) — Show how HORUS adapts across Before, During, After, and Next Visit.',
-          presenterNotes: [
-            'Describe the four-stage experience as a single saved visitor journey.',
-            'Visitors browse suggested experiences and pick up to two. HORUS infers a style and asks what to try first only when the choices point to different styles.',
-            'Visual identity reference: GEM branding by Tarek Atrissi Design and Atelier Brückner. GEM mark: official ticketing site.'
+          "id": "solution",
+          "title": "Build a plan together",
+          "durationSeconds": 18,
+          "rubricCue": "0:40–0:58 · Live",
+          "presenterNotes": [
+            "We split the problem into four parts. The itinerary helps each visitor decide what to see. Invitations collect group interests and must-sees. Children’s activities, breaks and access preferences help the group arrive at a plan everyone can enjoy."
           ],
-          content: {
-            eyebrow: '02 · The Solution',
-            headline: 'Meet Horus, your falcon guide through GEM',
-            projectName: 'HORUS',
-            targetUser: 'GEM visitors with different interests, schedules and access needs',
-            outcome: 'choose and adjust a visit that fits',
-            coreApproach: 'using chosen experiences to infer a visit style, then tailoring the route, optional quests and return recommendations',
-            benefits: [
-              'Pick up to two experiences, then HORUS infers a visit style',
-              'Changes the next stop when visitors ask for a new pace'
+          "content": {
+            "eyebrow": "Planning the visit",
+            "headline": "Interests, activities and time shape one plan",
+            "projectName": "Horus",
+            "targetUser": "solo visitors, families and groups",
+            "outcome": "a visit that fits",
+            "coreApproach": "combining their interests, time and access preferences",
+            "benefits": [
+              "Invite guests to blend shared interests and individual must-sees",
+              "Reorder stops and save the itinerary"
             ],
-            heroMedia: {
-              src: '',
-              alt: 'Horus Falcon — personalized GEM visitor companion',
-              caption: 'HORUS · Connected Before, During, After & Next Visit Companion'
+            "heroMedia": {
+              "src": "media/horus-falcon-companion.png",
+              "alt": "Illustration of the Horus falcon",
+              "caption": "Horus, your GEM visit companion"
             }
+          },
+          "glow": {
+            "x": "76%",
+            "y": "34%",
+            "color": "rgba(86, 194, 188, 0.24)"
           }
         },
         {
-          id: 'how-it-works',
-          title: 'How It Works',
-          durationSeconds: 45,
-          glow: { x: '50%', y: '48%', color: 'rgba(228, 183, 119, 0.24)' },
-          rubricCue: 'User Experience & Journey (20%) · Technology & Integration (15%) — Walk through Before, During, and After/Next Visit.',
-          presenterNotes: [
-            'Before: enter an email, then answer five questions on time, a must-see, subjects, motivation and group type. The itinerary appears immediately after the fifth answer.',
-            'During: activate at the demo gate. Regular mode shows landmark directions. Solo and group modes add quests. The campus map shows landmarks, gates and marked exits from GEM Layout + Access, pages 5–7. The itinerary shows the modelled order.',
-            'After: visited stops and quests are saved. Favorites and high stop ratings shape future recommendations. The journal stores feedback and a running demo points balance.'
+          "id": "how-it-works",
+          "title": "The indoor navigation problem",
+          "durationSeconds": 17,
+          "rubricCue": "0:58–1:15 · Live",
+          "presenterNotes": [
+            "Indoor navigation was the hardest part. The map has to place visitors on the right floor, connect floors by the right lift or ramp, and respond when conditions change. Here’s what that looks like for the group."
           ],
-          content: {
-            eyebrow: '03 · Connected Journey',
-            headline: 'One plan from arrival to the next visit',
-            steps: [
+          "content": {
+            "eyebrow": "Finding the next stop",
+            "headline": "The route has to adapt while the group moves",
+            "steps": [
               {
-                number: '01',
-                role: 'Before the Visit',
-                title: 'Email Entry & Visit Plan',
-                description: 'Add your email, pick experiences you would enjoy, and set your time and access preferences. HORUS uses these to build your route.'
+                "number": "01",
+                "role": "Position and map",
+                "title": "Locate the group",
+                "description": "Use a checkpoint or an approximate start. The floor map shows where stops are."
               },
               {
-                number: '02',
-                role: 'During the Visit',
-                title: '3 Navigation Modes, Quests & Live Adaptation',
-                description: 'Follow campus and indoor checkpoints, try camera guidance, and bypass busy passages while keeping your gallery stop.'
+                "number": "02",
+                "role": "Floor connections",
+                "title": "Respect step-free access",
+                "description": "Use modeled elevators or ramps when stairs are excluded."
               },
               {
-                number: '03',
-                role: 'After & Next Visit',
-                title: 'Visit History, Loyalty Rewards & Smarter Return',
-                description: 'Find the nearest mapped way out, make a pharaoh-twin portrait and keep your visit journal for a return trip.'
+                "number": "03",
+                "role": "Crowd conditions",
+                "title": "Keep the next stop reachable",
+                "description": "Offer a quieter route that preserves access preferences."
               }
             ]
+          },
+          "glow": {
+            "x": "50%",
+            "y": "48%",
+            "color": "rgba(228, 183, 119, 0.24)"
           }
         },
         {
-          id: 'demo',
-          title: 'Demo',
-          durationSeconds: 55,
-          glow: { x: '50%', y: '50%', color: 'rgba(228, 183, 119, 0.14)' },
-          rubricCue: 'Prototype Demonstration (5%) · Technical Implementation (15%) · Accessibility & Inclusivity (5%) — Walk through one live connected flow across all 4 stages.',
-          presenterNotes: [
-            'Play the mobile recording to show exact minutes, the Journey Passport and adding a stop during the visit. The visitor can also choose No fixed time during planning.',
-            'Use Simulate busy passages on the Classic Map and then Take quieter path. The campus overlay shows the busy segment, the visitor marker and the route to the unchanged destination. In the live prototype, show the Solo Adventure and Social Competition modes.',
-            'Use Open Live Prototype to take a different route during questions.'
+          "id": "demo",
+          "title": "A group visit in two minutes",
+          "durationSeconds": 120,
+          "rubricCue": "1:15–3:15 · Embedded demo",
+          "presenterNotes": [
+            "Start the video at 1:15. Leave narration to the recording. At 3:15, move to the route decision slide and pick up with Elevator B."
           ],
-          content: {
-            eyebrow: '04 · Mobile MVP Walkthrough',
-            headline: 'A visit that adapts as you explore',
-            media: {
-              type: 'video',
-              videoSrc: 'media/demo.mp4?v=visitor-story',
-              fallbackImageSrc: 'media/demo-poster.jpg?v=visitor-story',
-              openHref: 'mvp/index.html?v=visitor-story',
-              alt: 'Captioned mobile walkthrough of exact-time planning, Journey Passport, adding a stop and rerouting around sample campus crowds',
-              placeholderTitle: 'HORUS mobile walkthrough',
-              placeholderHint: 'Open the live prototype to explore the same visitor journey.'
-            },
-            scenario: 'The visitor enters their available minutes and opens a personal route from the Journey Passport.',
-            action: 'They add a stop after seeing how much time it will take, then open the campus map.',
-            result: 'Sample crowd levels flag a busy approach. The quieter path keeps the same destination and itinerary.'
+          "content": {
+            "eyebrow": "Two-minute app demo",
+            "headline": "One group, one shared plan",
+            "media": {
+              "type": "video",
+              "videoSrc": "media/demo.mp4?v=group-visit",
+              "fallbackImageSrc": "media/demo-poster.jpg?v=group-visit",
+              "alt": "Narrated group visit, itinerary blend, step-free floor map and simulated indoor reroute",
+              "placeholderTitle": "Group visit demo",
+              "placeholderHint": "Open the local demo MP4 from the media folder."
+            }
+          },
+          "glow": {
+            "x": "50%",
+            "y": "50%",
+            "color": "rgba(228, 183, 119, 0.14)"
           }
         },
         {
-          id: 'why-different',
-          title: "Why It's Different",
-          durationSeconds: 35,
-          glow: { x: '68%', y: '52%', color: 'rgba(86, 194, 188, 0.22)' },
-          rubricCue: 'Innovation & Creativity (20%) · GEM Content & Experience Alignment (10%) — Contrast static maps with adaptive, social, and longitudinal personalization.',
-          presenterNotes: [
-            'Show how visitor-reported boredom or a request for quiet can update the next planned stop while respecting the remaining time.',
-            'Mention that step-free filters work against demo data. Validate real routes with accessibility and venue teams.',
-            'Friends codes and community group selection are functional local previews. Shared state is part of the roadmap.'
+          "id": "why-different",
+          "title": "The reroute decision",
+          "durationSeconds": 45,
+          "rubricCue": "3:15–4:00 · Live",
+          "presenterNotes": [
+            "The group is still heading to the Craft and Materials Trail. Their route starts at the Grand Hall, the landmark selected in the demo. Horus matches that landmark to a node on the ground floor. The route graph connects corridors to lifts and galleries. Step-free is a hard filter, so the engine drops stair links first. The shortest route initially uses Elevator A. When the sample signal marks the main concourse busy, the engine adds a cost to that corridor. The quieter path uses the side concourse and Elevator B. The destination and access preference stay the same."
           ],
-          content: {
-            eyebrow: '05 · Differentiation',
-            headline: 'Beyond a static museum map',
-            currentApproach: {
-              label: 'Current Approach',
-              title: 'Static floor maps, printed brochures & fixed audio tours',
-              points: [
-                'Shows where galleries are, not what matches your identity, time, or access needs',
-                'Cannot adapt when visitors feel bored, fatigued, or want to explore socially—and forgets them after exit'
+          "content": {
+            "eyebrow": "How the reroute worked",
+            "headline": "The busy concourse changed the route to the same stop",
+            "currentApproach": {
+              "label": "Before the sample update",
+              "title": "Main concourse → Elevator A",
+              "points": [
+                "Start at Grand Hall on the ground floor",
+                "Head to the Craft & Materials Trail"
               ]
             },
-            ourApproach: {
-              label: 'Our Approach · HORUS',
-              title: 'A route that adapts and remembers the visit',
-              points: [
-                'Infers visit style, guides between checkpoints and matches visitors with an illustrated pharaoh twin',
-                'Routes around busy passages while preserving your next stop. Favorites and ratings inform the next visit.'
+            "ourApproach": {
+              "label": "After the sample update",
+              "title": "Side concourse → Elevator B",
+              "points": [
+                "Apply a time penalty to the busy corridor",
+                "Keep stairs out of the step-free route"
               ]
             },
-            differentiators: [
+            "differentiators": [
               {
-                title: 'Visitor-controlled replanning',
-                detail: 'A boredom or quiet-break request can change the next stop while respecting the time budget and access preference.'
+                "title": "Position → connected floor map",
+                "detail": "The selected landmark identifies the start. The graph connects levels and galleries."
               },
               {
-                title: 'A journal that shapes the return visit',
-                detail: 'Visits and quests earn points. Favorites and high ratings help rank unvisited stops.'
+                "title": "Access preference + zone occupancy",
+                "detail": "Filter out stairs first. Then compare walking time and crowd cost."
               }
             ]
+          },
+          "glow": {
+            "x": "68%",
+            "y": "52%",
+            "color": "rgba(86, 194, 188, 0.22)"
           }
         },
         {
-          id: 'feasibility-impact',
-          title: 'Indoor Positioning & Pilot',
-          durationSeconds: 45,
-          glow: { x: '30%', y: '40%', color: 'rgba(86, 194, 188, 0.20)' },
-          rubricCue: 'Feasibility & Scalability (10%) · Explain checkpoint positioning, the accuracy-led UWB choice and the pilot gates.',
-          presenterNotes: [
-            'The WebApp resolves a checkpoint ID from a link or visitor selection to a map node with known floor and coordinates. Once confirmed, it plots the blue dot and recalculates the route from that node. Animated movement between nodes is a demo. QR signage can open the same link after GEM approves locations.',
-            'Choose Ultra-Wideband for the accuracy-led pilot. Survey anchor coordinates across the target floor. Compatible phones receive UWB timing or ranges from multiple anchors. Estimate floor and XY with platform-supported UWB ranging, smooth motion and constrain results to valid corridors. Show estimated uncertainty, keep the last confirmed point and ask for a QR check-in when the floor or position is uncertain.',
-            'Test iOS Nearby Interaction and Android Jetpack UWB with approved anchor hardware and actual supported phones. Browser Geolocation does not provide a reliable indoor floor fix. Android documents typical 1–2 m for Wi-Fi RTT with three or more compatible APs. Evaluate it as an Android-specific option if UWB coverage is insufficient, with QR + manual checkpoints as the browser fallback.',
-            'Measure the 95th-percentile horizontal error and the correct-floor rate against surveyed points in crowds, at stairs, near lifts and where people or walls obstruct signals. Track fix availability, time to first stop and route completion. The targets on the slide are pilot criteria. No GEM accuracy has been measured.',
-            'Map sources include the supplied GEM Digital Map, CamScanner and the Stage 1 findings report. Align position estimates to surveyed venue floor plans before deployment. Any future aggregate Wi-Fi occupancy feed remains independent from individual positioning.'
+          "id": "feasibility-impact",
+          "title": "What GEM would need to validate",
+          "durationSeconds": 40,
+          "rubricCue": "4:00–4:40 · Live",
+          "presenterNotes": [
+            "The invitation, itinerary blend and route engine ran in the app. The visitor selected the starting landmark, and the geometry, lift positions and occupancy event are sample data. At GEM, surveyed floor plans and approved checkpoint signs would give the browser reliable starting points. Native indoor ranging could estimate floor and zone between checkpoints. WiFi Radar could provide aggregate estimates from museum infrastructure, including people who never open Horus. We’d compare its estimates with independent counts across zones and busy periods to measure coverage, accuracy and update latency."
           ],
-          content: {
-            eyebrow: '06 · Indoor positioning',
-            headline: 'How HORUS places you on the map',
-            built: {
-              title: 'WebApp today',
-              body: 'Confirm a checkpoint link or choose a mapped landmark. HORUS places the blue dot on that level. Demo walking animates the dot along the route.'
+          "content": {
+            "eyebrow": "Prototype and venue pilot",
+            "headline": "WiFi Radar could bring museum-wide crowd estimates into routing",
+            "built": {
+              "title": "Implemented in the app",
+              "body": "Invitation and blend, checkpoint links, floor selection and accessible route search."
             },
-            tested: {
-              title: 'Proposed pilot · UWB',
-              body: 'Survey fixed Ultra-Wideband anchors. Compatible phones use timing to estimate floor and position. Snap reliable fixes to surveyed walkways.'
+            "tested": {
+              "title": "Simulated in the demo",
+              "body": "Floor geometry, lift locations and crowd levels. The visitor selected the starting landmark."
             },
-            nextValidation: {
-              title: 'Fallback and validation',
-              body: 'Use QR or manual checkpoints in the browser and when tracking is uncertain. Test across phones, crowds and floor transitions.'
+            "nextValidation": {
+              "title": "Requires GEM infrastructure",
+              "body": "Surveyed plans, approved checkpoints and a venue-side WiFi Radar feed of aggregate counts."
             },
-            verifiedMetric: 'Proposed pilot targets',
-            evidenceSource: '≤1 m error for 95% of fixes · ≥99% correct-floor fixes · Targets to validate at GEM'
+            "verifiedMetric": "Validate at GEM",
+            "evidenceSource": "Check coverage, occupancy counts and update latency against independent observations."
+          },
+          "glow": {
+            "x": "30%",
+            "y": "40%",
+            "color": "rgba(86, 194, 188, 0.20)"
           }
         },
         {
-          id: 'closing-ask',
-          title: 'Closing & Ask',
-          durationSeconds: 30,
-          glow: { x: '72%', y: '48%', color: 'rgba(251, 226, 184, 0.26)' },
-          rubricCue: 'Presentation & Prototype Demonstration (5%) · Business & Operational Case — Tie back to the opening hook and invite a concrete pilot partnership.',
-          presenterNotes: [
-            'Ask the jury for a gallery operations and accessibility partner, one candidate route and a session to define the pilot measures.',
-            'Return to Nour: the first route made GEM approachable, and the journal gives a concrete reason to return.'
+          "id": "closing-ask",
+          "title": "The group’s visit",
+          "durationSeconds": 20,
+          "rubricCue": "4:40–5:00 · Live",
+          "presenterNotes": [
+            "The group agreed on a plan with something for the children and something the friends wanted to see. They saved it before arrival. Inside GEM, Horus offered a quieter route that everyone could use. The group could stay together and spend their time exploring."
           ],
-          content: {
-            eyebrow: '07 · Closing',
-            projectName: 'HORUS',
-            takeaway: 'A more personal way to plan, explore and return to GEM.',
-            ask: 'Help us pilot one GEM gallery trail with verified route data, accessible wayfinding and a small visitor cohort.',
-            teamCredits: 'GEM Hackathon Team · HORUS Personalized Visitor Experience',
-            contactLink: 'mvp/index.html',
-            contactLabel: 'Open HORUS Web App ↗'
+          "content": {
+            "eyebrow": "The visitor outcome",
+            "projectName": "HORUS",
+            "takeaway": "The group agreed on a visit before arriving and adapted it inside GEM.",
+            "ask": "One shared plan. The same next stop by a quieter, step-free route.",
+            "teamCredits": "GEM Hackathon Team",
+            "contactLink": "mvp/index.html",
+            "contactLabel": "Open Horus ↗"
+          },
+          "glow": {
+            "x": "72%",
+            "y": "48%",
+            "color": "rgba(251, 226, 184, 0.26)"
           }
         }
       ]
@@ -2483,9 +2455,6 @@
         const s5 = cfgSlides[4].content;
         setText('s5.eyebrow', s5.eyebrow);
         setText('s5.headline', s5.headline);
-        setText('s5.scenario', s5.scenario);
-        setText('s5.action', s5.action);
-        setText('s5.result', s5.result);
 
         const s5Frame = document.getElementById('s5-media-frame');
         const media = s5.media || {};
@@ -2528,6 +2497,7 @@
           video.controls = true;
           video.playsInline = true;
           video.preload = 'metadata';
+          video.addEventListener('ended', () => { if (document.activeElement === video) video.blur(); });
           video.setAttribute('aria-label', media.alt || 'Prototype demo video');
           if (media.fallbackImageSrc && media.fallbackImageSrc.trim()) video.poster = media.fallbackImageSrc.trim();
           const srcEl = document.createElement('source');
