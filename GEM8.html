@@ -1707,6 +1707,12 @@
     .bmc-source { color:#ecdfc8;font-size:.8rem;margin-top:.85rem; }
     @media(max-width:700px) { .bmc-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     @media(max-width:390px) { .bmc-grid { grid-template-columns:1fr; } }
+
+    .experience-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:1.5rem; }
+    .experience-grid article { padding:1.15rem 1.3rem; }
+    .experience-grid h3 { margin:0 0 .5rem;color:var(--gold-bright);font-size:clamp(1.05rem,2vw,1.4rem); }
+    .experience-grid p { margin:0;line-height:1.45; }
+    @media(max-width:640px) { .experience-grid { grid-template-columns:1fr;gap:.65rem; } }
   </style>
 </head>
 <body>
@@ -1747,7 +1753,7 @@
 
   <!-- Whisper-quiet right chapter rail (no bulky buttons) -->
   <nav class="chapter-rail" aria-label="Presentation sections">
-    <span class="rail-counter" id="rail-counter">01 / 09</span>
+    <span class="rail-counter" id="rail-counter">01 / 10</span>
     <ol class="rail-dots" id="rail-dots"></ol>
   </nav>
 
@@ -1758,7 +1764,7 @@
   <main class="deck-main" id="deck-main">
 
     <!-- SLIDE 1: HOOK (20s) — Depth zoom & vertical clip unmask over GEM twilight facade -->
-    <section class="slide slide-hook" id="hook" data-slide-index="0" aria-label="Slide 1 of 9: A ticket is only the start">
+    <section class="slide slide-hook" id="hook" data-slide-index="0" aria-label="Slide 1 of 10: A ticket is only the start">
       <div class="hook-frame" aria-hidden="true"></div>
       <div class="slide-inner">
         <div class="hook-content">
@@ -1775,7 +1781,7 @@
     </section>
 
     <!-- SLIDE 2: PROBLEM (20s) — Enters from LEFT, Evidence from BOTTOM-RIGHT -->
-    <section class="slide" id="problem" data-slide-index="1" aria-label="Slide 2 of 9: The decisions after booking">
+    <section class="slide" id="problem" data-slide-index="1" aria-label="Slide 2 of 10: The decisions after booking">
       <div class="slide-inner">
         <p class="eyebrow" data-bind="s2.eyebrow" data-enter="left"></p>
         <h2 class="slide-headline" data-bind="s2.headline" data-enter="left" data-stagger="1"></h2>
@@ -1805,8 +1811,8 @@
       </div>
     </section>
 
-    <!-- SLIDE 3: SOLUTION (18s) — Copy descends from TOP, Mockup glides from RIGHT -->
-    <section class="slide" id="solution" data-slide-index="2" aria-label="Slide 3 of 9: Build a visit that fits">
+    <!-- SLIDE 3: SOLUTION (13s) — Copy descends from TOP, Mockup glides from RIGHT -->
+    <section class="slide" id="solution" data-slide-index="2" aria-label="Slide 3 of 10: Build a visit that fits">
       <div class="slide-inner solution-grid">
         <div>
           <p class="eyebrow" data-bind="s3.eyebrow" data-enter="top"></p>
@@ -1824,8 +1830,23 @@
       </div>
     </section>
 
-    <!-- SLIDE 4: HOW IT WORKS (17s) — Header TOP-LEFT, Steps from LEFT / BOTTOM / RIGHT -->
-    <section class="slide" id="how-it-works" data-slide-index="3" aria-label="Slide 4 of 9: The indoor navigation problem">
+
+    <!-- SLIDE 4: VISITOR EXPERIENCE ADD-ONS (12s) -->
+    <section class="slide" id="experience-add-ons" data-slide-index="3" aria-label="Slide 4 of 10: Visitor experience add-ons">
+      <div class="slide-inner">
+        <p class="eyebrow" data-enter="top">Visitor experience</p>
+        <h2 class="slide-headline" data-enter="left">What we added beyond the itinerary</h2>
+        <div class="experience-grid" data-enter="bottom">
+          <article class="glass-card"><h3>Horus companion</h3><p>Get guidance as you plan and explore.</p></article>
+          <article class="glass-card"><h3>Interactive maps</h3><p>Switch between a 2D map and a 3D view of the floors.</p></article>
+          <article class="glass-card"><h3>Solo and group games</h3><p>Follow gallery clues, earn points and badges, and compare scores in group games.</p></article>
+          <article class="glass-card"><h3>Feedback and next visit</h3><p>Rate your visit and save a return itinerary in Profile.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: HOW IT WORKS (10s) — Header TOP-LEFT, Steps from LEFT / BOTTOM / RIGHT -->
+    <section class="slide" id="how-it-works" data-slide-index="4" aria-label="Slide 5 of 10: The indoor navigation problem">
       <div class="slide-inner">
         <p class="eyebrow" data-bind="s4.eyebrow" data-enter="top-left"></p>
         <h2 class="slide-headline" data-bind="s4.headline" data-enter="top-left" data-stagger="1"></h2>
@@ -1837,8 +1858,8 @@
       </div>
     </section>
 
-    <!-- SLIDE 5: DEMO (120s) — Theater zooms from BOTTOM, notes glide from LEFT / BOTTOM / RIGHT -->
-    <section class="slide" id="demo" data-slide-index="4" aria-label="Slide 5 of 9: The whole visit in two minutes">
+    <!-- SLIDE 6: DEMO (120s) — Theater zooms from BOTTOM, notes glide from LEFT / BOTTOM / RIGHT -->
+    <section class="slide" id="demo" data-slide-index="5" aria-label="Slide 6 of 10: The whole visit in two minutes">
       <div class="slide-inner">
         <div class="demo-header">
           <p class="eyebrow" data-bind="s5.eyebrow" data-enter="top"></p>
@@ -1850,8 +1871,8 @@
       </div>
     </section>
 
-    <!-- SLIDE 6: WHY IT'S DIFFERENT (45s) — Opposing Split-Axis LEFT vs RIGHT -->
-    <section class="slide" id="why-different" data-slide-index="5" aria-label="Slide 6 of 9: The reroute decision">
+    <!-- SLIDE 7: WHY IT'S DIFFERENT (45s) — Opposing Split-Axis LEFT vs RIGHT -->
+    <section class="slide" id="why-different" data-slide-index="6" aria-label="Slide 7 of 10: The reroute decision">
       <div class="slide-inner">
         <p class="eyebrow" data-bind="s6.eyebrow" data-enter="top"></p>
         <h2 class="slide-headline" data-bind="s6.headline" data-enter="unmask" data-stagger="1"></h2>
@@ -1874,8 +1895,8 @@
       </div>
     </section>
 
-    <!-- SLIDE 7: FEASIBILITY & IMPACT (40s) — Header RIGHT, Pillars cascade from TOP, Metric from LEFT -->
-    <section class="slide" id="feasibility-impact" data-slide-index="6" aria-label="Slide 7 of 9: What GEM would need to validate">
+    <!-- SLIDE 8: FEASIBILITY & IMPACT (40s) — Header RIGHT, Pillars cascade from TOP, Metric from LEFT -->
+    <section class="slide" id="feasibility-impact" data-slide-index="7" aria-label="Slide 8 of 10: What GEM would need to validate">
       <div class="slide-inner">
         <p class="eyebrow" data-bind="s7.eyebrow" data-enter="right"></p>
         <h2 class="slide-headline" data-bind="s7.headline" data-enter="right" data-stagger="1"></h2>
@@ -1909,7 +1930,7 @@
       </div>
     </section>
 
-    <section class="slide" id="business-model" data-slide-index="7" aria-label="Slide 8 of 9: Business Model Canvas">
+    <section class="slide" id="business-model" data-slide-index="8" aria-label="Slide 9 of 10: Business Model Canvas">
       <div class="slide-inner">
         <p class="eyebrow" data-enter="top">Business Model Canvas</p>
         <h2 class="slide-headline" data-enter="left">Free for visitors, funded by institutions</h2>
@@ -1928,8 +1949,8 @@
       </div>
     </section>
 
-    <!-- SLIDE 9: CLOSING & ASK (20s) — Grand Converging Finale Over GEM Facade -->
-    <section class="slide" id="closing-ask" data-slide-index="8" aria-label="Slide 9 of 9: The group’s visit">
+    <!-- SLIDE 10: CLOSING & ASK (20s) — Grand Converging Finale Over GEM Facade -->
+    <section class="slide" id="closing-ask" data-slide-index="9" aria-label="Slide 10 of 10: The group’s visit">
       <div class="slide-inner closing-wrap">
         <p class="eyebrow" data-bind="s8.eyebrow" data-enter="top"></p>
         <h2 class="closing-project" data-bind="s8.projectName" data-enter="unmask" data-stagger="1"></h2>
@@ -1971,7 +1992,7 @@
       <div class="presenter-meta-grid">
         <div class="p-stat">
           <span class="p-stat-label">Slide</span>
-          <span class="p-stat-value" id="p-slide-pos">01 / 09</span>
+          <span class="p-stat-value" id="p-slide-pos">01 / 10</span>
         </div>
         <div class="p-stat">
           <span class="p-stat-label">Target Window</span>
@@ -2048,10 +2069,10 @@
         {
           "id": "solution",
           "title": "Build a visit that fits",
-          "durationSeconds": 18,
-          "rubricCue": "0:40–0:58 · Live",
+          "durationSeconds": 13,
+          "rubricCue": "0:40–0:53 · Live",
           "presenterNotes": [
-            "Horus starts by asking how you’re visiting. Solo visitors can set their own pace, families can add activities and breaks, and groups can blend everyone’s must-sees. Each visitor can reorder and save the plan."
+            "Horus builds an itinerary around your interests, time, and access needs. You can reorder and save the stops, or invite others to help plan."
           ],
           "content": {
             "eyebrow": "Planning the visit",
@@ -2077,12 +2098,27 @@
           }
         },
         {
+          "id": "experience-add-ons",
+          "title": "Visitor experience add-ons",
+          "durationSeconds": 12,
+          "rubricCue": "0:53–1:05 · Live",
+          "presenterNotes": [
+            "Horus guides you through 2D and 3D maps. Play solo or together to earn digital rewards, then leave feedback and save your next visit."
+          ],
+          "glow": {
+            "x": "30%",
+            "y": "48%",
+            "color": "rgba(86, 194, 188, 0.22)"
+          },
+          "content": {}
+        },
+        {
           "id": "how-it-works",
           "title": "The indoor navigation problem",
-          "durationSeconds": 17,
-          "rubricCue": "0:58–1:15 · Live",
+          "durationSeconds": 10,
+          "rubricCue": "1:05–1:15 · Live",
           "presenterNotes": [
-            "Indoor navigation was the hardest part. The map has to place visitors on the right floor, connect floors by the right lift or ramp, and respond when conditions change. Here’s what that looks like for the group."
+            "Watch how Horus finds a step-free route across floors and offers a quieter path when a passage gets busy."
           ],
           "content": {
             "eyebrow": "Finding the next stop",
@@ -2380,14 +2416,14 @@
         });
 
         // Slide 1
-        const s1 = cfgSlides[0].content;
+        const s1 = cfgSlides.find(slide => slide.id === 'hook').content;
         setText('s1.eventBadge', s1.eventBadge, true);
         setText('s1.openingScenario', s1.openingScenario, true);
         setText('s1.projectName', s1.projectName);
         setText('s1.oneLinePitch', s1.oneLinePitch);
 
         // Slide 2
-        const s2 = cfgSlides[1].content;
+        const s2 = cfgSlides.find(slide => slide.id === 'problem').content;
         setText('s2.eyebrow', s2.eyebrow);
         setText('s2.headline', s2.headline);
         setText('s2.targetUser', s2.targetUser);
@@ -2401,7 +2437,7 @@
         }
 
         // Slide 3
-        const s3 = cfgSlides[2].content;
+        const s3 = cfgSlides.find(slide => slide.id === 'solution').content;
         setText('s3.eyebrow', s3.eyebrow);
         setText('s3.headline', s3.headline);
         setText('s3.projectName', s3.projectName);
@@ -2468,7 +2504,7 @@
         }
 
         // Slide 4 — Multi-directional step entry (left, bottom, right)
-        const s4 = cfgSlides[3].content;
+        const s4 = cfgSlides.find(slide => slide.id === 'how-it-works').content;
         setText('s4.eyebrow', s4.eyebrow);
         setText('s4.headline', s4.headline);
         const s4Steps = document.getElementById('s4-steps');
@@ -2496,7 +2532,7 @@
         });
 
         // Slide 5 (Demo)
-        const s5 = cfgSlides[4].content;
+        const s5 = cfgSlides.find(slide => slide.id === 'demo').content;
         setText('s5.eyebrow', s5.eyebrow);
         setText('s5.headline', s5.headline);
 
@@ -2571,7 +2607,7 @@
         }
 
         // Slide 6
-        const s6 = cfgSlides[5].content;
+        const s6 = cfgSlides.find(slide => slide.id === 'why-different').content;
         setText('s6.eyebrow', s6.eyebrow);
         setText('s6.headline', s6.headline);
         setText('s6.currentLabel', s6.currentApproach.label);
@@ -2610,7 +2646,7 @@
         });
 
         // Slide 7
-        const s7 = cfgSlides[6].content;
+        const s7 = cfgSlides.find(slide => slide.id === 'feasibility-impact').content;
         setText('s7.eyebrow', s7.eyebrow);
         setText('s7.headline', s7.headline);
         setText('s7.builtTitle', s7.built.title);

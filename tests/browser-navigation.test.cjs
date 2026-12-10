@@ -58,7 +58,7 @@ async function openDeck(options = {}) {
 }
 
 async function expectActiveSlide(page, index) {
-  const expected = `${String(index + 1).padStart(2, '0')} / 09`;
+  const expected = `${String(index + 1).padStart(2, '0')} / 10`;
   await page.waitForFunction(
     (counter) => document.querySelector('#rail-counter')?.textContent === counter,
     expected
@@ -119,13 +119,13 @@ test('keyboard navigation reaches opening, middle, and closing slides during rap
     await page.keyboard.press('Home');
     await expectActiveSlide(page, 0);
 
-    for (let i = 0; i < 4; i += 1) await page.keyboard.press('ArrowRight');
-    await expectActiveSlide(page, 4);
+    for (let i = 0; i < 5; i += 1) await page.keyboard.press('ArrowRight');
+    await expectActiveSlide(page, 5);
 
     await page.keyboard.press('End');
-    await expectActiveSlide(page, 8);
+    await expectActiveSlide(page, 9);
     await page.keyboard.press('ArrowLeft');
-    await expectActiveSlide(page, 7);
+    await expectActiveSlide(page, 8);
   } finally {
     await context.close();
   }
@@ -134,7 +134,7 @@ test('keyboard navigation reaches opening, middle, and closing slides during rap
 test('chapter rail targets opening, middle, and closing slides', async () => {
   const { context, page } = await openDeck();
   try {
-    for (const index of [0, 3, 8]) {
+    for (const index of [0, 3, 9]) {
       await page.locator('.rail-dot').nth(index).click();
       await expectActiveSlide(page, index);
     }
@@ -152,17 +152,17 @@ test('manual wheel scrolling updates the opening, middle, and closing chapter', 
       await page.mouse.wheel(0, viewportHeight * 0.48);
       await page.waitForTimeout(100);
       const activeIndex = Number((await page.locator('#rail-counter').textContent()).split('/')[0]) - 1;
-      if (activeIndex >= 4) break;
+      if (activeIndex >= 5) break;
     }
-    await expectActiveSlide(page, 4);
+    await expectActiveSlide(page, 5);
 
     for (let i = 0; i < 30; i += 1) {
       await page.mouse.wheel(0, viewportHeight * 0.48);
       await page.waitForTimeout(100);
       const activeIndex = Number((await page.locator('#rail-counter').textContent()).split('/')[0]) - 1;
-      if (activeIndex >= 8) break;
+      if (activeIndex >= 9) break;
     }
-    await expectActiveSlide(page, 8);
+    await expectActiveSlide(page, 9);
   } finally {
     await context.close();
   }
