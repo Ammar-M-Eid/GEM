@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#122638">
+  <title>HORUS · Your GEM visit</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="journey.css">
+  <link rel="stylesheet" href="discovery-map.css">
+  <link rel="stylesheet" href="previsit.css">
+  <link rel="stylesheet" href="during-visit.css">
+  <link rel="stylesheet" href="visitor-story.css">
+  <script src="maps.js" defer></script>
+  <script src="atlas.js" defer></script>
+  <script src="navigation.js" defer></script>
+  <script src="portrait-assets.js" defer></script>
+  <script src="journey-ui.js" defer></script>
+  <script src="walk-motion.js" defer></script>
+  <script src="atlas-ui.js" defer></script>
+  <script src="guide.js" defer></script>
+  <script src="previsit-data.js" defer></script>
+  <script src="previsit.js" defer></script>
+  <script src="previsit-group.js" defer></script>
+  <script src="egyptian-twin.js" defer></script>
+  <script src="during-visit.js" defer></script>
+  <script src="visitor-story.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="discovery-data.js" defer></script>
+  <script src="discovery-map.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to visit</a>
+  <header class="mast">
+    <div class="wrap mast-inner">
+      <a class="brand" href="index.html" aria-label="Horus home"><img class="gem-logo" src="../media/guide-falcon.webp" alt=""><span><strong>HORUS</strong><small>GEM VISITOR COMPANION</small></span></a>
+      <img class="gem-partner" src="../media/gem-wordmark.webp" alt="Grand Egyptian Museum">
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1"></main>
+  <footer class="wrap footer"><span>HORUS · Grand Egyptian Museum experience concept</span><button type="button" class="text-btn" data-act="reset">Reset demo</button></footer>
+  <div id="announce" role="status" class="sr"></div>
+  <aside id="falcon-panel" aria-label="Horus companion" hidden></aside>
+  <button id="falcon-toggle" type="button" data-act="falcon-toggle" aria-controls="falcon-panel" aria-expanded="false"><img src="../media/guide-falcon.webp" alt="">Ask Horus</button>
+  <dialog id="dialog"></dialog>
+</body>
+</html>

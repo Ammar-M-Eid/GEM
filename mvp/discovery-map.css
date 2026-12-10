@@ -1,0 +1,143 @@
+#gem-discovery-launcher{
+  --gd-launch-size:74px;
+  position:fixed;z-index:10;right:15px;bottom:76px;
+  width:var(--gd-launch-size);height:var(--gd-launch-size);padding:0;
+  display:grid;place-items:center;overflow:hidden;isolation:isolate;
+  border:2px solid #a78152;border-radius:50%;
+  background:#eff0e3;color:#28443e;box-shadow:0 3px 10px #2d291f42;
+  transition:box-shadow .16s ease,border-color .16s ease;
+}
+#gem-discovery-launcher>svg{width:100%;height:100%}
+#gem-discovery-launcher:hover{border-color:#7b4a23;box-shadow:0 3px 13px #2d291f62}
+#gem-discovery-launcher .gd-thumb-icon{fill:none;stroke:#fffdf5;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke;filter:drop-shadow(0 0 1px #29413b) drop-shadow(0 0 1px #29413b)}
+#gem-discovery-dialog{
+  position:fixed;inset:0;margin:0;padding:0;width:100%;height:100dvh;max-width:none;max-height:none;
+  border:0;border-radius:0;background:var(--paper,#fffaf0);color:var(--ink,#29251d);
+  overflow:hidden;overscroll-behavior:contain;
+  grid-template-rows:auto auto minmax(0,1fr) auto;
+}
+#gem-discovery-dialog[open]{display:grid}
+#gem-discovery-dialog .gd-header{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:max(10px,env(safe-area-inset-top)) clamp(12px,3vw,28px) 8px;
+  border-bottom:1px solid var(--line,#e4d8c8);
+}
+#gem-discovery-dialog .gd-header h2{font-size:clamp(1.35rem,3vw,2rem);margin:0}
+#gem-discovery-dialog .gd-header p{margin:2px 0 0;font-size:.77rem;color:var(--muted,#635b52)}
+#gem-discovery-dialog button{color:var(--ink,#29251d)}
+#gem-discovery-dialog .gd-header button,#gem-discovery-dialog .gd-map-controls button,#gem-discovery-dialog .gd-info-title button{
+  display:grid;place-items:center;width:44px;height:44px;padding:0;flex:none;
+  border:1px solid #b9b8a8;border-radius:8px;background:#fffdf7;
+}
+#gem-discovery-dialog .gd-tabs{
+  display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;
+  padding:6px clamp(12px,3vw,28px);scrollbar-width:thin;
+  border-bottom:1px solid var(--line,#e4d8c8);
+}
+#gem-discovery-dialog .gd-tabs button,#gem-discovery-dialog .gd-open-area{
+  min-height:44px;padding:5px 12px;border:1px solid #c7bdac;border-radius:7px;
+  background:#fffdf7;font-weight:700;white-space:nowrap;
+}
+#gem-discovery-dialog .gd-tabs button[aria-pressed=true],#gem-discovery-dialog .gd-open-area{
+  background:#f2e4ce;border-color:#9e784b;color:#523418;
+}
+#gem-discovery-dialog .gd-viewport{
+  position:relative;overflow:hidden;isolation:isolate;touch-action:none;
+  background:#edf1e8;
+  background-image:linear-gradient(90deg,#eef3e9 1px,transparent 1px),linear-gradient(#eef3e9 1px,transparent 1px);
+  background-size:24px 24px;
+}
+#gem-discovery-dialog .gd-world{position:absolute;top:50%;left:50%;transform-origin:center}
+#gem-discovery-dialog .gd-ground{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.gem-discovery-outline{fill:#f8f5e8;stroke:#b5beae;stroke-width:2.5}
+#gem-discovery-launcher .gem-discovery-outline{stroke:#aeb7a2;stroke-width:13}
+#gem-discovery-dialog .gd-road-border,#gem-discovery-dialog .gd-road{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#gem-discovery-dialog .gd-road-border{stroke:#c5cfc2;stroke-width:22}
+#gem-discovery-dialog .gd-road{stroke:#fffdf5;stroke-width:16}
+#gem-discovery-dialog .gd-ground polygon{stroke:#fffdf5;stroke-width:2.2;vector-effect:non-scaling-stroke}
+#gem-discovery-launcher polygon{stroke:#fffdf5;stroke-width:9}
+#gem-discovery-dialog [data-gd-hidden]{display:none}
+#gem-discovery-dialog [hidden]{display:none!important}
+#gem-discovery-dialog .gd-map-controls{
+  position:absolute;z-index:5;right:clamp(8px,2vw,18px);bottom:10px;display:grid;gap:5px;
+}
+#gem-discovery-dialog .gd-map-controls button{box-shadow:0 2px 6px #30453728}
+#gem-discovery-dialog .gd-zoom-value{
+  position:absolute;z-index:4;left:10px;bottom:10px;padding:3px 8px;border:1px solid #cbd1c4;
+  border-radius:6px;background:#fffdf6;font-size:.76rem;font-variant-numeric:tabular-nums;
+}
+#gem-discovery-dialog .gd-pin{
+  position:absolute;z-index:1;width:44px;height:44px;display:grid;place-items:center;border:0;padding:0;
+  border-radius:50%;background:transparent;transform:translate(-50%,-50%) scale(var(--gd-inverse,1));
+  transform-origin:center;touch-action:none;
+}
+#gem-discovery-dialog .gd-pin-icon{
+  display:grid;place-items:center;width:30px;height:30px;border:1.5px solid #fffdf7;
+  color:#fffdf7;background:#315b50;border-radius:50%;font:800 11px/1 system-ui,sans-serif;
+  box-shadow:0 1px 4px #26392e55;
+}
+#gem-discovery-dialog .gd-kind-dining .gd-pin-icon,#gem-discovery-dialog .gd-kind-landmark .gd-pin-icon{background:#91522c}
+#gem-discovery-dialog .gd-kind-boat .gd-pin-icon,#gem-discovery-dialog .gd-kind-lift .gd-pin-icon,#gem-discovery-dialog .gd-kind-access .gd-pin-icon{background:#2e5870}
+#gem-discovery-dialog .gd-kind-info .gd-pin-icon,#gem-discovery-dialog .gd-kind-parking .gd-pin-icon,#gem-discovery-dialog .gd-kind-entrance .gd-pin-icon{background:#4e5b4b}
+#gem-discovery-dialog .gd-pin-label{
+  position:absolute;left:50%;top:37px;transform:translateX(-50%);pointer-events:none;
+  max-width:120px;width:max-content;padding:1px 5px;border-radius:4px;background:#fffef1eb;
+  color:#213732;font-size:.7rem;line-height:1.2;font-weight:750;text-align:center;
+}
+#gem-discovery-dialog .gd-pin:hover,#gem-discovery-dialog .gd-pin:focus-visible,#gem-discovery-dialog .gd-pin[aria-pressed=true]{z-index:4}
+#gem-discovery-dialog .gd-pin[aria-pressed=true] .gd-pin-icon{outline:3px solid #b0723c;outline-offset:2px}
+#gem-discovery-dialog .gd-gallery-pin .gd-pin-icon{width:25px;height:25px}
+#gem-discovery-dialog .gd-gallery-number,#gem-discovery-dialog .gd-gallery-theme{
+  text-anchor:middle;font-weight:750;fill:#314039;stroke:#fffaf0;stroke-width:2;paint-order:stroke;
+  display:none;
+}
+#gem-discovery-dialog .gd-gallery-theme{font-size:14px}
+#gem-discovery-dialog [data-detail="2"] .gd-gallery-theme{display:block}
+#gem-discovery-dialog .gd-info{
+  z-index:2;display:flex;align-items:center;flex-wrap:wrap;gap:6px 15px;
+  border-top:1px solid var(--line,#e4d8c8);padding:8px clamp(12px,3vw,28px) max(10px,env(safe-area-inset-bottom));
+  overflow:auto;max-height:35dvh;overscroll-behavior:contain;background:var(--paper,#fffaf0);
+}
+#gem-discovery-dialog .gd-place-copy{flex:1 1 440px;min-width:0}
+#gem-discovery-dialog .gd-info-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#gem-discovery-dialog .gd-info h3{font-size:1.08rem;margin:0}
+#gem-discovery-dialog .gd-info p{font-size:.9rem;margin:2px 0;line-height:1.38}
+#gem-discovery-dialog .gd-info small{color:var(--muted,#635b52);font-size:.75rem}
+#gem-discovery-dialog .gd-periods{display:flex;flex-wrap:wrap;margin:2px 0;padding:0;list-style:none;gap:3px 12px;font-size:.75rem}
+#gem-discovery-dialog .gd-periods li{display:flex;align-items:baseline;gap:4px}
+#gem-discovery-dialog .gd-periods i{width:10px;height:10px;border:1px solid #757a6d;border-radius:2px;flex:none}
+.gd-fill-building,.gd-fill-hall-zone{fill:#e4cea7}
+.gd-fill-garden{fill:#d1e3ca}
+.gd-fill-service,.gd-fill-retail{fill:#d9e0d7}
+.gd-fill-dining,.gd-fill-plaza,.gd-fill-stair-zone{fill:#ead8bc}
+.gd-fill-era0,.gd-fill-era1,.gd-fill-era2,.gd-fill-era3{fill:#e7e5d7}
+#gem-discovery-dialog [data-detail="2"] .gd-fill-era0{fill:#b9ddcf}
+#gem-discovery-dialog [data-detail="2"] .gd-fill-era1{fill:#bfd9eb}
+#gem-discovery-dialog [data-detail="2"] .gd-fill-era2{fill:#eed9aa}
+#gem-discovery-dialog [data-detail="2"] .gd-fill-era3{fill:#edc5c8}
+#gem-discovery-dialog .gd-era-0{background:#b9ddcf}
+#gem-discovery-dialog .gd-era-1{background:#bfd9eb}
+#gem-discovery-dialog .gd-era-2{background:#eed9aa}
+#gem-discovery-dialog .gd-era-3{background:#edc5c8}
+.gd-fill-tut-life{fill:#edc7ce}
+.gd-fill-tut-discovery,.gd-fill-tut-funeral{fill:#f0dfaf}
+.gd-fill-tut-reception,.gd-fill-tut-identity{fill:#ebd8c3}
+@media(max-width:620px){
+  #gem-discovery-dialog .gd-tabs button{padding-inline:9px;font-size:.78rem}
+  #gem-discovery-dialog .gd-pin-label{max-width:81px;font-size:.63rem}
+  #gem-discovery-dialog .gd-info-title button{height:44px;width:44px}
+}
+@media(prefers-reduced-motion:reduce){#gem-discovery-launcher{transition:none}}
+#gem-discovery-dialog .gd-directory{flex:1 0 100%;border-top:1px solid var(--line,#e4d8c8);padding-top:3px}#gem-discovery-dialog .gd-directory>div{display:flex;gap:5px;flex-wrap:wrap}#gem-discovery-dialog .gd-directory button{min-height:44px;background:#fffdf7;border:1px solid #c7bdac;border-radius:7px;padding:4px 9px}
+#gem-discovery-dialog .gd-you{position:absolute;z-index:5;transform:translate(-50%,-50%) scale(var(--gd-inverse,1));pointer-events:none;width:34px;height:34px;border:4px solid #fffdf5;border-radius:50%;background:#145da1;box-shadow:0 0 0 5px #3475b548,0 2px 5px #18394c55}
+#gem-discovery-dialog .gd-you span{position:absolute;left:50%;top:calc(100% + 5px);transform:translateX(-50%);font-size:.7rem;font-weight:800;color:#103a67;background:#fffdf7;border-radius:4px;line-height:1.2;padding:2px 5px}
+#gem-discovery-dialog .gd-active-route{fill:none;stroke:#1f64aa;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;paint-order:stroke}
+#gem-discovery-dialog .gd-visit-stop .gd-pin-icon{background:#82480f;outline:2px solid #e6b879}
+#gem-discovery-dialog .gd-location-label,#gem-discovery-dialog .gd-walk-controls button{background:#fffdf7;border:1px solid #adbcae;border-radius:7px;min-height:44px;padding:6px 9px;font-size:.8rem;font-weight:680}
+#gem-discovery-dialog .gd-location-label{position:absolute;top:9px;left:9px;z-index:6;max-width:calc(100% - 20px);text-align:left;color:#173750}
+#gem-discovery-dialog .gd-walk-controls{position:absolute;top:9px;right:9px;z-index:6;display:flex;gap:5px}
+#gem-discovery-dialog:has(.gd-walk-controls:not([hidden])) .gd-location-label{top:60px}
+#gem-discovery-launcher .gd-thumb-you{fill:#145da1;stroke:#fffdf7;stroke-width:9}
+#gem-discovery-launcher .gd-thumb-you[data-position-hidden]{display:none}
+#gem-discovery-dialog .gd-visit-stop .gd-pin-icon:has(b){min-width:30px;width:max-content;padding:0 4px}#gem-discovery-dialog .gd-place-copy small+small{display:block;color:#734018;font-weight:700}
+#gem-discovery-dialog .gd-plan-tether{fill:none;stroke:#8b5b2e;stroke-width:1.5;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}

@@ -1,0 +1,75 @@
+.dv {
+  --dv-lapis: #132d4d;
+  --dv-lapis-light: #284d70;
+  --dv-turquoise: #12685e;
+  --dv-gold: #e8c274;
+  --dv-pale: #f5ead2;
+}
+.dv .split-hero {
+  background: linear-gradient(115deg, #112949, #234c67);
+  border-inline-start-color: var(--dv-gold);
+}
+.dv .split-hero .eyebrow { color: #f9dca2; }
+.dv .split-hero p:not(.eyebrow) { color: #eff3f5; }
+.dv .button { background: var(--dv-lapis); border-color: var(--dv-lapis); }
+.dv .button:hover { background: var(--dv-lapis-light); }
+.dv-mode-grid { display: grid; gap: 12px; }
+.dv-mode-card {
+  display: grid;
+  gap: 6px;
+  padding: 16px 17px;
+  grid-template-columns: 46px minmax(0,1fr);
+  align-items: start;
+  column-gap: 12px;
+  border: 1px solid #cab58d;
+  border-radius: var(--radius);
+  color: var(--dv-lapis);
+  background: var(--paper);
+  text-align: left;
+  transition: box-shadow .18s, border-color .18s, transform .18s;
+}
+.dv-mode-card:hover { border-color: var(--dv-turquoise); box-shadow: 0 5px 15px #1a3a5014; }
+.dv-mode-card:active { transform: translateY(2px); }
+.dv-mode-card > strong { align-self: center; font: 1.45rem/1.05 Georgia, serif; }
+.dv-mode-card > :not(.dv-icon):not(strong) { grid-column: 2; }
+.dv-icon { display: grid; place-items: center; min-height: 44px; border-radius: 12px; background: var(--dv-pale); color: var(--dv-lapis); }
+.dv-mode-card:nth-child(2) .dv-icon { background: #deeee7; color: var(--dv-turquoise); }
+.dv-mode-card:nth-child(3) .dv-icon { background: #e2ebf5; }
+.dv-quote { font-weight: 650; line-height: 1.3; }
+.dv-mode-card small { font-size: .86rem; color: var(--muted); }
+.dv-mode-link { color: var(--dv-turquoise); font-size: .86rem; font-weight: 750; margin-top: 4px; }
+.dv-switch { padding-bottom: 5px; border-bottom: 1px solid var(--line); }
+.dv-switch .ghost[aria-pressed=true] { color: white; border-color: var(--dv-lapis); background: var(--dv-lapis); }
+.dv-content { margin-top: 0; }
+.dv-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 12px; }
+.dv-heading h3 { font: 1.25rem/1.18 Georgia, serif; color: var(--dv-lapis); }
+.dv-heading .eyebrow { letter-spacing: .09em; }
+.dv-challenge { border-inline-start: 3px solid #81afa1; }
+.dv-options { display: grid; gap: 7px; }
+.dv-options .ghost { text-align: left; justify-content: flex-start; }
+.dv progress { width: 100%; height: 12px; accent-color: var(--dv-turquoise); }
+.dv-success { color: #125c4b; font-weight: 700; }
+.dv-activity-list { list-style: none; display: grid; gap: 5px; padding: 0; margin: 0; }
+.dv-activity-list li { display: flex; align-items: center; gap: 8px; justify-content: space-between; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+.dv-activity-list small, .dv-badges small { display: block; color: var(--muted); font-size: .84rem; }
+.dv-activity-list li > span:last-child { color: var(--dv-turquoise); font-weight: 700; white-space: nowrap; }
+.dv-activity-list li > div { min-width: 0; overflow-wrap: anywhere; }
+.dv-rank { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--dv-pale); color: var(--dv-lapis); font-weight: 700; }
+.dv-leaderboard li { display: grid; grid-template-columns: auto 1fr auto; }
+.dv-leaderboard li[data-you] { background: #e2f0ec; border-radius: 7px; padding-inline: 7px; }
+.dv-badges { display: grid; gap: 7px; }
+.dv-badges > div { display: flex; gap: 9px; align-items: center; padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
+.dv-badges svg { flex: none; color: #776745; }
+.dv-badges > [data-earned=true] { background: #f8ecd2; }
+.dv-progress > h3 { margin: 0; }
+.dv-twin { display: grid; grid-template-columns: 62px 1fr; gap: 12px; align-items: center; }
+.dv-twin img { height: 62px; border-radius: 10px; }
+.dv-twin .eyebrow { margin: 0; }
+.dv-classic :is(#walk-title,#marker-info,.walk-settings) { scroll-margin-top: 12px; }
+@media (min-width: 680px) {
+  .dv-mode-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .dv-mode-card { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 21px; }
+  .dv-mode-card > strong { align-self: flex-start; }
+  .dv-icon { width: 46px; }
+  .dv-mode-link { margin-top: auto; }
+}
