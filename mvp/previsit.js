@@ -7,10 +7,10 @@ const requestControls={
     actions:()=>[['yes','Yes'],['no','No']]},
   minutes:{question:'How much time do you have at GEM?',hint:'I’ll fit the route to your time, including estimated walking and a way out.',icon:'clock',
     actions:()=>[['90','About 90 minutes'],['150','About 2–3 hours'],['240','Half a day'],['open','No fixed time']]},
-  subjects:{question:'What would you like to discover?',hint:'Choose the subjects or objects that make you curious.',icon:'spark',multiple:true,actions:()=>[...previsitSubjects,['','Surprise me','Give me a broad mix']]},
+  subjects:{question:'What would you like to discover?',hint:'Choose the subjects or objects that make you curious.',icon:'spark',multiple:true,actions:()=>[...previsitSubjects]},
   must:{question:'Which stops are must-sees?',hint:'I’ll fit in as many of your priorities as time and access allow.',icon:'pin',multiple:true,
-    actions:()=>[['','No must-see yet','Show me what fits'],...catalog.map(item=>[item.id,item.name,item.area,['boatFirst','tutLifestyle'].includes(item.id)?'':item.image])]},
-  access:{question:'Do you need a step-free route or a rest break?',hint:'Choose step-free access, a planned pause, both, or no extra needs.',icon:'group',multiple:true,exclusive:'standard',
+    actions:()=>catalog.map(item=>[item.id,item.name,item.area,['atrium','stair','plaza','hall'].includes(item.id)?item.image:''])},
+  access:{question:'What would make the route more comfortable?',hint:'Choose what will make walking and exploring more comfortable.',icon:'group',multiple:true,exclusive:'standard',
     actions:()=>[['standard','No extra access needs'],['stepFree','Step-free route'],['break','Include a rest break'],['short','Prefer less walking']]}
 };
 const visitDefaults={children:'no',minutes:'150',subjects:[],must:[],access:['standard']};
@@ -80,18 +80,16 @@ function previsitScreen() {
   const fields=visitFields(draft);
   return `<section class="visit-wizard" aria-labelledby="visit-question">
       <div class="visit-wizard-top"><div class="visit-progress" aria-label="Question ${step} of ${fields.length}"><span>Question ${step} of ${fields.length}</span><progress value="${step}" max="${fields.length}" aria-label="Planning progress"></progress></div>
-    <details class="visit-assistance"><summary>Access and voice help</summary><div class="row">${chip('Accessibility','pre-access')}${chip('Hear question','pre-listen')}${chip('Speak a choice','pre-speak')}</div></details></div>
+    <details class="visit-assistance"><summary>Accessibility</summary><div class="row">${chip('Adjust text or audio','pre-access')}${chip('Hear question','pre-listen')}${chip('Speak a choice','pre-speak')}</div><p id="visit-voice-status" class="subtle" role="status"></p></details></div>
     <div class="visit-question-body" data-question="${key}">
-      <div class="visit-heru">${heruMascotSvg('think')}<div><strong>Horus</strong><p>${question.hint}</p></div></div>
-      <h1 id="visit-question" tabindex="-1">${question.question}</h1>
-      ${question.multiple?'<p class="subtle">Select all that apply.</p>':'<p class="subtle">Choose one.</p>'}
+      <div class="wizard-hero">${heruMascotSvg(answered===undefined?'think':'happy')}<div><h1 id="visit-question" tabindex="-1">${question.question}</h1><p>${question.hint}</p></div></div>
+      ${question.multiple?'<p class="subtle choice-instruction">Select any that apply.</p>':''}
       ${key==='minutes'?`<div class="story-time"><label for="visit-minutes">Available time</label><div class="story-time-field"><input type="number" id="visit-minutes" name="visit-minutes" min="1" step="1" inputmode="numeric" autocomplete="off" placeholder="e.g. 95" value="${validVisitMinutes(answered)?Number(answered):''}" aria-describedby="visit-time-hint"><span>minutes</span></div><p class="subtle" id="visit-time-hint">Include time for visits, walking and getting to an exit.</p></div>`:''}
       <div class="visit-option-grid ${key==='must'?'visit-many-options':''}${key==='minutes'?' story-time-options':''}" role="group" aria-labelledby="visit-question">${question.actions().map(([value,label,detail,photo],idx)=>{
         const pressed=question.multiple ? (value?selections(answered).includes(value):Array.isArray(answered)&&!answered.length):String(answered)===value;
         const letter=idx<26?String.fromCharCode(65+idx):String(idx+1);
-        return `<button type="button" class="visit-choice" data-act="pre-select" data-value="${value}" data-key-letter="${letter}" aria-pressed="${Boolean(pressed)}">
-          <span class="visit-letter-badge" aria-hidden="true">${letter}</span>
-          ${photo?`<img src="${images+photo}" alt="" loading="lazy">`:`<span class="visit-card-icon">${visitIcon(question.icon)}</span>`}
+        return `<button type="button" class="visit-choice survey-choice" data-act="pre-select" data-value="${value}" data-key-letter="${letter}" aria-pressed="${Boolean(pressed)}">
+          <span class="survey-thumb" aria-hidden="true">${visitIcon(question.icon)}${photo?`<img src="${images+photo}" alt="" decoding="async">`:''}</span>
           <span class="visit-choice-copy"><strong>${label}</strong>${detail?`<small>${detail}</small>`:''}</span><span class="visit-check" aria-hidden="true"></span></button>`;
       }).join('')}</div>
       ${key==='party'&&['family','group'].includes(answered)?`<div class="row">${chip('Invite people to plan','pre-group')}</div>`:''}
@@ -99,7 +97,7 @@ function previsitScreen() {
     </div>
     <div class="visit-controls"><div class="row">${step>1?chip('Back','pre-back'):''}</div>
       <button type="button" class="button" data-act="pre-next" ${key==='party'&&answered===undefined?'disabled':''}>${arrow(step===fields.length?'Preview my visit plan':answered===undefined&&key!=='party'?'Skip for now':'Continue')}</button></div>
-    <p id="visit-voice-status" class="subtle" role="status">Tip: press A–F on a keyboard or tap Speak to answer.</p>
+
   </section>`;
 }
 function presentPrevisit(focus='#visit-question',top=true) {
@@ -238,38 +236,18 @@ function previsitReview() {
   const plan=draft.plans[draft.active];
   const missing=plan.missing.filter(id=>!state.plan.includes(id)).map(id=>stop(id)?.name).filter(Boolean);
   const persona=state.profile||'Explorer';
-  const personaNote=personaDescriptions[persona]??'curious about new discoveries';
-  const accessChoices=selections(draft.answers?.access);
-  const chosenSubjects=selections(draft.answers?.subjects)
-    .map(id=>previsitSubjects.find(([key])=>key===id)?.[1])
-    .filter(Boolean);
-  const protectedNames=selections(draft.answers?.must)
-    .map(id=>stop(id)?.name)
-    .filter(Boolean);
-  const personaTags=(profilesByPersona[persona]??[]).join(' & ');
   const familyNote=childrenFamilyNote(draft);
   const collaborative=draft.answers.party!=='solo';
   return `<div class="visit-review">
     ${collaborative?`<div class="group-preview"><div><strong>${draft.blendSize?'Group blend':'Group plan preview'}</strong><p>${draft.blendSize?`Host + ${draft.blendSize} guest${draft.blendSize===1?'':'s'}. You can review the plan while others decide.`:'Using your choices so far. Guests can contribute whenever they are ready.'}</p></div>${chip('Invite people to plan','pre-group')}</div>`:''}
     ${draft.blendPending?`<div class="notice">New guest preferences are ready. ${chip('Update the blend','pre-reblend')}</div>`:''}
     ${familyNote?`<p class="notice">${familyNote}</p>`:''}
-    <div class="profile-summary">
-      <span class="visit-card-icon">${visitIcon('eye')}</span>
-      <div>
-        <p class="eyebrow">Your visitor persona</p>
-        <h3>${html(persona)}</h3>
-         <p class="subtle">Inferred from your visit motivation (${html(personaNote)}).</p>
-      </div>
-    </div>
-    <div class="why-this-plan">
-      <p><strong>How your answers shaped this plan:</strong></p>
-      <p>Prioritized <strong>${html(personaTags || 'Discovery')}</strong> stops within ${state.minutes===null?'an open-ended visit':`${state.minutes} minutes`}${chosenSubjects.length?`, focused on ${html(chosenSubjects.join(', '))}`:''}${protectedNames.length?`, protecting ${html(protectedNames.join(', '))}`:''}${accessChoices.includes('stepFree')?', using step-free route data':''}${accessChoices.includes('break')?', with a protected pause':''}. All timings and map geometry are simulated.</p>
-    </div>
+    <p class="plan-intro"><strong>${html(persona)}</strong> · ${state.stepFree?'Step-free route':'Standard route'}${draft.reducedWalking?' · Less walking':''}</p>
     <div class="row">${chip('Recommended plan','pre-plan','best',draft.active==='best')}${draft.plans.backup?chip('Plan B','pre-plan','backup',draft.active==='backup'):''}</div>
     ${missing.length?`<p class="notice"><strong>Must-see trade-off.</strong> This route leaves out ${missing.join(', ')}. Change the visit time, preferences or priorities to try to include them.</p>`:''}
     ${!plan.ids.length?'<p class="notice">No stops fit these preferences and this time budget. Edit your answers to try a longer visit.</p>':''}
-    ${!draft.plans.backup?'<p class="subtle">There’s no distinct Plan B that fits this time budget.</p>':''}
-    <p class="subtle">Demonstration data for visit durations and access. Follow official venue signage for live guidance.</p>
+
+
     <p id="visit-plan-audio" class="subtle" role="status"></p>
       <div class="row">${chip('Edit visit choices','pre-edit')}${chip('Hear itinerary','pre-hear-plan')}</div>
       <details class="visit-review-more"><summary>Route details</summary><div class="row">${chip('Customize stops','pre-customize')}${chip('Accessibility','pre-access')}</div></details></div>`;
@@ -277,6 +255,8 @@ function previsitReview() {
 
 function previsitAction(act,value) {
   switch(act) {
+    case 'pre-start':
+      visitDraft().started=true;presentPrevisit();return;
     case 'pre-select': chooseVisitAnswer(value);return;
     case 'pre-age': {
       if (!childAges.some(([id])=>id===value)) return;

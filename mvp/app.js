@@ -109,14 +109,14 @@ function applyShellPreferences() {
   document.documentElement.dataset.theme=state.theme;
   document.documentElement.lang='en';
   document.documentElement.dir='ltr';
-  const navCopy={plan:'Plan',map:'Map',passport:'Passport'};
+  const navCopy={plan:state.stage===1?'Visit':'Plan',map:'Map',passport:'Profile'};
   for (const button of document.querySelectorAll('.quick-nav [data-act="quick-nav"]')) {
     const value=button.dataset.value;
     const label=navCopy[value]??value;
     const span=button.querySelector('span');
     if (span) span.textContent=label;
     button.setAttribute('aria-label',label);
-    if (value==='plan'&&view===0||value==='map'&&view===1||value==='passport'&&view===4) button.setAttribute('aria-current','page');
+    if (value==='plan'&&(view===0||view===1&&!state.navFree&&state.duringVisit?.mode!=='classic')||value==='map'&&view===1&&(state.navFree||state.duringVisit?.mode==='classic')||value==='passport'&&[2,3,4].includes(view)) button.setAttribute('aria-current','page');
     else button.removeAttribute('aria-current');
   }
   const themeButton=document.querySelector('[data-act="toggle-theme"]');
@@ -204,7 +204,11 @@ function nextPlan() {
   const liked = [...new Set(state.history.flatMap(visit => visit.liked))];
   const rated = state.history.flatMap(visit=>Object.entries(visit.ratings ?? {})).filter(([,rating])=>rating >= 4).sort((a,b)=>b[1]-a[1]);
   const preferences = [...new Set([...liked.reverse().flatMap(id => stop(id).interests),...rated.flatMap(([id])=>stop(id).interests),...pickInterests()])].filter(Boolean);
-  return recommend(catalog, state.minutes??Infinity, preferences, '', seen, 4);
+  const options=previsitCatalog().filter(item=>!seen.includes(item.id));
+  const plans=rankVisitPlans({attractions:options,minutes:state.minutes??120,origin:state.arrival,
+    visitors:[{subjects:preferences,persona:state.profile}],stepFree:state.stepFree,reducedWalking:Boolean(state.previsit?.reducedWalking),
+    groupType:[state.previsit?.answers?.party],route:gemWalk,exitRoute:gemExitWalk,pace:state.previsit?.pace});
+  return plans.best.ids.slice(0,4);
 }
 function elapsed() {
   return (state.walkedMinutes??state.visited.length*5)+state.visited.reduce((total,id)=>total+visitDuration(stop(id),state.previsit?.pace),0);
@@ -240,7 +244,7 @@ function companion(message, mood=heruMood, extra='') {
   return panel(`${heruMascotSvg(mood)}<div><strong>Horus</strong><p>${message}</p>${extra}</div>`,'falcon');
 }
 function intro() {
-  return `<section class="story-cover"><img class="story-cover-image" src="${images}gem-facade.jpg" alt="" fetchpriority="high"><div class="story-cover-copy"><p class="eyebrow">Grand Egyptian Museum · Giza</p><h1 tabindex="-1">Your ticket is confirmed</h1><p>Sample booking. Plan what to see and how to get there with Horus.</p><div class="row"><a class="button" href="#visit-question">${arrow('Plan my visit')}</a><button type="button" class="ghost" data-act="quick-nav" data-value="map">${arrow('Explore the map')}</button></div><p class="subtle">All map geometry, indoor locations, queues, and operational events in this demo are simulated.</p></div></section>`;
+  return `<section class="story-cover"><img class="story-cover-image" src="${images}gem-facade.jpg" alt="" fetchpriority="high"><div class="story-cover-copy"><p class="eyebrow">Grand Egyptian Museum · Giza</p><h1 tabindex="-1">Your ticket is confirmed</h1><p>Tell Horus what you’d like to see and build a visit that fits.</p><div class="row">${primary(arrow('Plan my visit'),'pre-start')}<button type="button" class="ghost" data-act="quick-nav" data-value="map">${arrow('Explore the map')}</button></div><p class="subtle">Sample ticket confirmation</p></div></section>`;
 }
 function emailEntry() {
   if (state.account?.email && !editingEmail) {
@@ -254,24 +258,16 @@ function emailEntry() {
     <p id="email-note" class="subtle">This demo saves your email and visit plan in this browser.</p>
   </form>`;
 }
-function passportHeruChoice() {
-  const mustName=state.must.length?stop(state.must[0])?.name:'';
-  if (mustName && state.restBreak) return `I’ve kept ${mustName} on the plan and saved time for a break before you head out.`;
-  if (mustName && state.stepFree) return `I’ve kept ${mustName} on a step-free route using lifts throughout the building.`;
-  if (mustName) return `I’ve protected ${mustName} on your timeline and arranged the surrounding stops to fit your time.`;
-  if (state.restBreak) return 'I’ve built your route around your interests and saved time for a break before you head out.';
-  return 'I’ve ordered these stops to match your interests and keep your walking time comfortable.';
-}
 function before() {
   const draft=visitDraft();
   const planning=draft.editing||(!draft.plans&&!state.plan.length);
-  if (planning) return `${intro()}<div class="previsit-story">${previsitScreen()}${companion('Take your time — I’ll keep this short and save your preferences on this device.','think')}</div>`;
+  if (planning) return draft.started||draft.editing||draft.step>0||draft.answers.party
+    ?`<div class="previsit-story">${previsitScreen()}</div>`:intro();
   if (draft.saved&&!draft.showPlan) return panel(`<div class="completion-welcome"><div class="completion-heru heru-victory-once">${heruMascotSvg('dance')}</div><div><h1 tabindex="-1">You’re ready to explore GEM</h1><p>Horus saved your itinerary and visitor profile on this device. See you at the museum!</p>${primary(arrow('View my visit plan'),'pre-view')}</div></div>`,'stack visit-saved');
   const route=panel(`<div class="section-head"><h2 id="visit-itinerary" tabindex="-1">Visit plan</h2><span class="tag">${visitTimeLabel()}</span></div>
     ${previsitReview()}
-     ${state.plan.length?`${planReview()}<div class="story-next"><div><strong>Ready to head inside?</strong><p class="subtle">Estimated timings and route geometry are simulated. Your profile stays on this device.</p></div>${draft.saved?primary(arrow('Begin my visit'),'activate'):primary(arrow('Save visit plan'),'pre-save')}</div>`:'<p class="notice">No complete route fits these choices yet. Edit your preferences to try again.</p>'}`,'stack');
-  return `${banner('Before the visit',draft.saved?'Your saved visit plan':'Review your visit plan','Check the stops and order before you go.')}
-     <div class="layout"><div class="stack">${route}</div><aside class="stack">${companion(passportHeruChoice(),'ready')}${walkPanel()}</aside></div>`;
+     ${state.plan.length?`${planReview()}<div class="story-next"><div><strong>Ready to head inside?</strong><p class="subtle">Your plan is saved in your profile on this device.</p></div>${draft.saved?primary(arrow('Begin my visit'),'activate'):primary(arrow('Save visit plan'),'pre-save')}</div>`:'<p class="notice">No complete route fits these choices yet. Edit your preferences to try again.</p>'}`,'stack');
+  return `<div class="visit-plan-page stack"><h1 tabindex="-1">${draft.saved?'Your saved visit plan':'Review your visit plan'}</h1>${route}</div>`;
 }
 function map() {
   const group=blueprintGroups[mapLayer]??blueprintGroups.campus;
@@ -392,62 +388,19 @@ function itineraryDuring() {
   </aside></div>`;
 }
 function journal() {
-  if (state.completedVisit) return completedJournal();
-  const visit = state.history.at(-1);
-  const earlier = state.history.slice(0,-1);
-  const earned = visit.visited.length * 10 + visit.quests.length * 15 + visitChallengePoints(visit.activities??[]) + 25;
-  return `${banner('After the visit','Take the visit with you.',`Visit ${state.history.length} · ${earned} points earned this visit`,`<span class="tag">${state.points} points available</span>`)}
-  <div class="layout"><div class="stack">
-  ${panel(`<h2>Your visit journal</h2><div class="summary-cards"><div class="stat"><b>${visit.visited.length}</b>Visited</div><div class="stat"><b>${visit.quests.length+(visit.activities?.length??0)}</b>Verified quests</div><div class="stat"><b>${visit.liked.length}</b>Favorites</div></div>
-  <div>${visit.visited.map(id=>`<div class="history-stop"><div><strong>${stop(id).name}</strong><div class="subtle">${stop(id).area}</div></div>${chip(visit.liked.includes(id)?'Liked':'Like','like',id,visit.liked.includes(id))}<label class="sr" for="rate-${id}">Rate ${stop(id).name}</label><select id="rate-${id}" class="stop-rating" data-rate="${id}"><option value="">Rate stop</option>${[5,4,3,2,1].map(rating=>`<option value="${rating}" ${visit.ratings?.[id]===rating?'selected':''}>${rating} / 5</option>`).join('')}</select></div>`).join('')}</div>`,'stack')}
-  ${visit.quests?.length?panel(`<h2>Verified quests</h2><ul class="dv-activity-list">${visit.quests.map(id=>`<li><div><strong>${html(visitChallenge(id)?.title??stop(id).name)}</strong><small>Demo checkpoint + correct map answer · ${html(stop(id).name)}</small></div><span class="tag">Verified</span></li>`).join('')}</ul>`,'stack'):''}
-  ${visit.activities?.length?visitProgressPanel(visit.activities):''}
-  ${panel(`<h2>How was the visit?</h2><form class="stack" id="feedback-form"><label>What would you like to rate?<select name="topic">${['Overall visit','Navigation','Exhibitions','Quests'].map(topic=>`<option ${visit.feedback?.topic===topic?'selected':''}>${topic}</option>`).join('')}</select></label><label>Rating<select name="rating" aria-label="Rating" required><option value="">Choose a rating</option>${[5,4,3,2,1].map(rating=>`<option value="${rating}" ${visit.feedback?.rating===rating?'selected':''}>${rating} / 5</option>`).join('')}</select></label><label>Comments (optional)<textarea name="comments" rows="2" maxlength="300">${html(visit.feedback?.comments)}</textarea></label><div class="row"><button class="ghost">Save feedback</button>${visit.feedback ? '<span class="tag">Feedback saved</span>' : ''}</div></form>`)}
-  ${earlier.length ? panel(`<h2>Previous visits</h2><ol class="route">${earlier.map((past,index)=>`<li><span class="stop-index">${index+1}</span><div><strong>Visit ${index+1}</strong><small>${[...past.visited.map(id=>stop(id).name),`${past.quests.length+(past.activities?.length??0)} challenges`].join(' · ')}</small></div></li>`).join('')}</ol>`) : ''}
-  </div><aside class="stack">
-  ${panel(`<p class="eyebrow">Horus rewards</p><h2>${state.points} points</h2><p class="subtle">Demo offers and sample voucher codes.</p><div>${rewards.map(item=>{
-    const voucher = state.vouchers.find(value=>value.id===item.id);
-    return `<div class="reward"><div><strong>${item.name}</strong><div class="subtle">${voucher ? html(voucher.code) : item.cost+' points'}</div></div>${voucher ? '<span class="tag">Claimed</span>' : `<button type="button" class="ghost" data-act="redeem" data-value="${item.id}" ${state.points < item.cost ? 'disabled' : ''}>Claim<span class="sr"> ${item.name}</span></button>`}</div>`;
-  }).join('')}</div>`)}
-  ${chip('Journey Passport','dv-passport')}
-  ${walkPanel()}
-  </aside></div>`;
+  const visit=state.history.at(-1);
+  if (!visit) { return nextVisitCard(); }
+  const visited=visit.visited.map(id=>stop(id)).filter(Boolean);
+  return `<div class="visit-finish stack">
+    ${panel(`<div class="completion-welcome"><div class="completion-heru">${heruMascotSvg('dance')}</div><div><h1 tabindex="-1">Thanks for exploring GEM!</h1><p>${visited.length===1?'You visited one stop.':visited.length?`You visited ${visited.length} stops.`:'Your visit has ended.'} Your visit is in Profile.</p></div></div>`,'stack completion-card')}
+    ${feedbackPanel(visit)}
+    ${nextVisitCard()}
+    ${visited.length?`<details class="panel"><summary>Places you visited</summary>${list(visited.map(item=>item.id))}</details>`:''}
+  </div>`;
 }
-function completedJournal() {
-  const completed=state.completedVisit;
-  const highlight=stop(completed.highlightId);
-  const visitStops=(completed.visited??[]).map(id=>stop(id)).filter(Boolean);
-  const twin=completed.twinRole?egyptianTwins[completed.twinRole]:null;
-  const farewell=completed.hadBreak
-    ? 'You made it! You met a pharaoh, outsmarted a queue, and still had time to put your feet up. Thanks for exploring with me. You made my day!'
-    : 'You made it! You saw your highlight, outsmarted a queue, and navigated the galleries like a pro. Thanks for exploring with me. You made my day!';
-  return `${banner('Visit complete','Thanks for exploring GEM with me.','Your simulated visit is complete. Here is your saved Journey Passport summary.',`<span class="tag">Visit complete</span>`)}
-    <div class="layout completion-layout">
-      <div class="stack">
-        ${panel(`<div class="completion-welcome"><div class="completion-heru">${heruMascotSvg('dance')}</div><div><p class="eyebrow">Horus’s farewell</p><h2>That was a wonderful visit.</h2><p>${farewell}</p></div></div>
-          <p class="notice" role="status">${completed.savedOnDevice?'Profile saved on this device':'This browser blocked local storage. Keep this tab open to retain your summary.'}</p>`,'stack completion-card')}
-        ${highlight?panel(`<p class="eyebrow">Your visit highlight</p><div class="completion-highlight">${picture(highlight)}<div><h2>${html(highlight.name)}</h2><p>${html(highlight.area)}</p><p class="subtle">${html(demoStopDescriptions[highlight.id]??'A highlight from your personal route.')}</p></div></div>`,'stack'):''}
-        ${panel(`<div class="section-head"><h2>Places visited</h2><span class="tag">${visitStops.length} stops</span></div>
-          <ol class="route completion-stops">${visitStops.map((item,index)=>`<li><span class="stop-index">${index+1}</span><div><strong>${html(item.name)}</strong><small>${html(item.area)} · Simulated stop</small></div>${item.id===completed.highlightId?'<span class="tag">Highlight</span>':''}</li>`).join('')}</ol>
-          <p class="subtle">Estimated visit: ${completed.minutes} minutes · ${state.stepFree?'Step-free route saved · ':''}Map, location, queues, and events were simulated.</p>
-          ${twin?`<div class="heru-twin-result completion-twin"><img src="${images}guide-${twin.id}.webp" alt="Illustration of ${html(twin.name)}"><div><span class="tag">Optional Egyptian Twin</span><strong>${html(twin.name)} · ${html(twin.role)}</strong><p>${html(twin.reason)}</p></div></div>`:''}`,'stack')}
-      </div>
-      <aside class="stack">${panel(`<h2>Saved on this device</h2><p>Your preferences, accessibility settings, completed itinerary, and visit summary stay saved here when you refresh.</p><p class="subtle">Simulated movement, event timers, and guidance audio have stopped.</p>`,'stack')}</aside>
-    </div>`;
-}
-function returning() {
-  const ids = nextPlan();
-  const favorites = [...new Set(state.history.flatMap(visit=>visit.liked))].map(id=>stop(id).name);
-  return `${banner('Return visit',`A new trail for ${state.account?.name ? html(state.account.name) : 'you'}.`,favorites.length ? `Inspired by your favorites, including ${html(favorites.at(-1))}.` : 'Inspired by your saved visit preferences.',`<span class="tag">Visit ${state.history.length+1} preview</span>`)}
-  <div class="layout"><div class="stack">
-  ${panel(`<h2>Still to discover</h2>${ids.length ? list(ids) : '<p class="muted">You’ve explored every matching stop in this demo. Your journal is still available.</p>'}<div class="row">${ids.length ? primary(arrow('Activate return route'),'return-start') : ''}${chip('Back to journal','journal')}</div>`,'stack')}
-  </div><aside class="stack">${ids.length ? panel(`${picture(stop(ids[0]))}<div class="inside"><p class="eyebrow">Recommended first stop</p><h2>${stop(ids[0]).name}</h2>${tag(stop(ids[0]))}</div>`,'photo-card') : ''}${companion('I skip places you have marked visited and prioritize themes from your favorites and profile.')}</aside></div>`;
-}
+function returning() { return returnVisitEditor(); }
 function render(focus) {
-  const journey = `<nav class="journey" aria-label="Visit stages">${stageNames.map((name,index)=>
-    `<button type="button" data-act="stage" data-value="${index}" ${view===index?'aria-current="step"':''} ${index!==state.stage && !(state.stage>=2 && index===2) ? 'disabled' : ''}><span aria-hidden="true">0${index+1}</span>${name}</button>`
-  ).join('')}</nav>`;
-  main.innerHTML = journey + (launchMessage ? `<p class="notice" style="margin-bottom:12px">${launchMessage}</p>` : '') +
+  main.innerHTML = (launchMessage ? `<p class="notice" style="margin-bottom:12px">${launchMessage}</p>` : '') +
     (!storageAvailable ? '<p class="notice">This browser is blocking storage. Keep this tab open to retain your visit.</p>' : '') + [before,renderDuringVisit,journal,returning,journeyPassport][view]();
   applyShellPreferences();
   if (state.completedVisit&&!state.completedVisit.endingPlayed) {
@@ -462,7 +415,7 @@ function render(focus) {
   if (!main.querySelector('[data-walk-map]')) announceDiscoveryPosition();
   applyVisitText();
   companionContent();
-  maybeShowHeruNudge();
+
   if (focus === 'top') {
     main.querySelector('h1')?.focus({preventScroll:true});
     window.scrollTo(0,0);
@@ -515,8 +468,13 @@ function adapt(reason) {
   mapPoint = null;
   state.notice = `${stop(replacement).name} replaces ${item.name}.${reason==='signals' ? ' Based on sample venue signals.' : ''}`;
 }
-function startReturn() {
-  return;
+function beginVisit() {
+  stopVisitSimulation();
+  const keepCheckpoint=state.positionSource==='checkpoint';
+  Object.assign(state,{visited:[],quests:[],questProofs:{},closedLifts:[],visitDemo:null,
+    position:keepCheckpoint?state.position:'',positionSource:keepCheckpoint?'checkpoint':'',previousPosition:'',walkedMinutes:0,
+    navTarget:'',navExit:false,navFree:false,navAuto:false,navAvoid:false,navSample:false,notice:'',duringVisit:{mode:'',game:'scarab'}});
+  changeStage(1);
 }
 function showDialog(title, detail, confirmAction, confirmLabel) {
   dialog.classList.remove('blueprint-dialog');
@@ -525,14 +483,14 @@ function showDialog(title, detail, confirmAction, confirmLabel) {
   dialog.showModal();
 }
 function finishVisit() {
-  if (state.stage !== 1 || state.completedVisit || !state.visited.length) return;
+  if (state.stage!==1||state.completedVisit) return;
   stopVisitSimulation();
-  const highlightId=state.must.find(id=>state.visited.includes(id))||state.visited.at(-1);
+  const highlightId=selections(state.must).find(id=>state.visited.includes(id))||state.visited.at(-1);
   const names=state.visited.map(id=>stop(id)?.name).filter(Boolean);
   state.visitDemo={...(state.visitDemo??{}),active:false,completed:true};
   state.navExit=false;
   state.navTarget='';
-  state.history.push({visited:[...state.visited],quests:[...state.quests],questProofs:{...state.questProofs},activities:visitCompletions(),liked:[],ratings:{},feedback:null});
+  state.history.push({visited:[...state.visited],quests:[...state.quests],questProofs:{...state.questProofs},activities:visitCompletions(),liked:[],ratings:{},feedback:null,endedAt:new Date().toISOString(),mode:state.duringVisit?.mode??'classic'});
   state.completedVisit={
     highlightId,visited:[...state.visited],stopNames:names,
     minutes:elapsed(),endedAt:new Date().toISOString(),twinRole:state.heruTwinOpen?state.twinRole:'',
@@ -575,18 +533,23 @@ function renderAction(button) {
   let nextFocus = `[data-act="${act}"][data-value="${value}"]`;
   switch (act) {
     case 'quick-nav':
-      if (state.completedVisit) return;
-      if (state.visitDemo?.active && value!=='map' && value!=='heru') return;
+
       if (value==='plan') {
-        view=0;
+        view=state.stage;
+        if (state.stage===1) {
+          state.navFree=false;
+          visitExperience().mode='';
+          save();
+        }
         editingEmail=false;
         render('top');
       } else if (value==='map') {
-        if (view===1&&main.querySelector('[data-walk-map]')) {
+        if (view===1&&(main.querySelector('[data-walk-map]')||main.querySelector('.floor-stack'))) {
           jumpToWalk();
-        } else {
-          enterFreeExploration();
-        }
+        } else if (state.stage===1) {
+          duringVisitAction('dv-location','');
+          jumpToWalk();
+        } else enterFreeExploration();
       } else if (value==='heru') {
         if (document.querySelector('#falcon-panel').hidden) openFalcon();
       } else if (value==='passport') {
@@ -639,32 +602,7 @@ function renderAction(button) {
     case 'reset': showDialog('Reset the demo?', 'This clears your local visit history, preferences and rewards.', 'reset-confirm','Reset my demo'); return;
     case 'reset-confirm': dialog.close(); stopVisitSimulation(); state = initialState(); changeStage(0); return;
     case 'activate':
-      if (visitDraft().saved && state.plan.length && !state.completedVisit) {
-        stopVisitSimulation();
-        Object.assign(state,{visited:[],quests:[],questProofs:{},closedLifts:[],visitDemo:null,
-          position:state.positionSource==='checkpoint'?state.position:'',previousPosition:'',walkedMinutes:0,navTarget:'',navExit:false,
-          navFree:false,navAuto:false,navAvoid:false,navSample:false,notice:'',duringVisit:{mode:'classic',game:'look-and-find'}});
-        changeStage(1);
-        jumpToWalk();
-        return;
-      }
-      if (!state.completedVisit && state.plan.length) {
-        stopVisitSimulation();
-        Object.assign(state,{
-          stage:0,visited:[],quests:[],questProofs:{},
-          closedLifts:[],queueDelay:0,visitDemo:{active:true,startedAt:Date.now(),events:{liftClosure:false,queueDelay:false},droppedStops:[]},
-          completedVisit:null,position:state.arrival,previousPosition:'',walkedMinutes:0,
-          duringVisit:{mode:'itinerary',game:'look-and-find'},navTarget:'',navExit:false,
-          navFree:false,navAuto:false,navAvoid:false,notice:''
-        });
-        state.previousPosition='';
-        state.navExit=false;
-        state.navFree=false;
-        state.walkedMinutes=0;
-        state.navTarget='';
-        changeStage(1);
-        toggleDemoWalk();
-      }
+      if (state.plan.length&&!state.completedVisit) beginVisit();
       return;
     case 'mode': state.mode=value; break;
     case 'group-create':
@@ -677,16 +615,18 @@ function renderAction(button) {
       break;
     case 'leave': state.group=null; nextFocus='[data-act="group-create"]'; break;
     case 'visit':
+      if (state.stage!==1||state.navFree||!stop(value)) return;
       if (currentStop()?.id !== value) return;
       const walked=planWalk(state.position||state.arrival,value);
       state.walkedMinutes=(state.walkedMinutes??state.visited.length*5)+(Number.isFinite(walked)?walked:0);
       state.visited.push(value);
       state.position=value;
+      state.positionSource='manual';
       state.previousPosition='';
       state.navTarget='';
       navResetView();
       state.points += 10;
-      status.textContent = `Demo checkpoint confirmed at ${stop(value).name}. 10 points earned.`;
+      status.textContent = `Marked ${stop(value).name} visited. +10 points.`;
       nextFocus = state.mode !== 'regular' ? '[data-act="quest"], [data-act="finish"]' : '[data-act="visit"], [data-act="finish"]';
       break;
     case 'quest':
@@ -708,7 +648,7 @@ function renderAction(button) {
       break;
     case 'signal': state[value]=!state[value]; break;
     case 'adapt': adapt(value); status.textContent=state.notice; break;
-    case 'finish': showDialog('Finish this visit?', 'Your visited stops, quests and points will appear in the visit journal.', 'finish-confirm','Save visit'); return;
+    case 'finish': showDialog('Finish this visit?', 'Your progress will be saved in Profile.', 'finish-confirm','Finish visit'); return;
     case 'finish-confirm': dialog.close(); finishVisit(); return;
     case 'like': {
       const visit = state.history.at(-1);
@@ -716,9 +656,9 @@ function renderAction(button) {
       break;
     }
     case 'redeem': redeem(value); nextFocus = '[data-act="next"]'; break;
-    case 'next': changeStage(3); return;
+    case 'next': view=3;render('top');return;
     case 'journal': view=2; render('top'); return;
-    case 'return-start': startReturn(); return;
+    case 'return-start': startSavedNextVisit(); return;
     default: return;
   }
   save();
@@ -745,8 +685,12 @@ document.addEventListener('click', event => {
     destination?.scrollIntoView({block:'start'});
   }
 });
+main.addEventListener('error',event=>{
+  if (event.target.matches('.survey-thumb img')) event.target.remove();
+},true);
 main.addEventListener('input',event=>{
   if (event.target.id==='visit-minutes') setVisitMinutes(event.target);
+  if (event.target.form?.id==='next-visit-form') updateNextVisitEstimate(event.target.form);
 });
 main.addEventListener('change', event => {
   const input = event.target;
@@ -798,7 +742,7 @@ main.addEventListener('submit', event => {
   const form = event.target;
   if (form.hasAttribute('data-dv-evidence-form')) { submitQuestEvidence(form); return; }
   const data = new FormData(form);
-  if (form.id==='dv-join') { joinVisitSession(data.get('code'));return; }
+  if (form.id==='dv-join') { joinVisitSession(data,event.submitter?.value??'join');return; }
   if (form.id==='email-form') {
     if (form.reportValidity()) continueWithEmail(data.get('email').trim());
     return;
@@ -808,11 +752,14 @@ main.addEventListener('submit', event => {
     save();
     render('[data-act="leave"]');
   }
+  if (form.id==='next-visit-form') { saveNextVisit(form);return; }
   if (form.id==='feedback-form') {
     const visit = state.history.at(-1);
-    visit.feedback = {topic:data.get('topic'),rating:Number(data.get('rating')),comments:data.get('comments').trim()};
-    status.textContent = 'Feedback saved.';
-    save();
+    if (!visit||!form.reportValidity()) return;
+    const previous=visit.feedback;
+    visit.feedback={topic:'Overall visit',rating:Number(data.get('rating')),comments:String(data.get('comments')).trim()};
+    if (!save()) { visit.feedback=previous;status.textContent='Feedback could not be saved.';return; }
+    status.textContent='Feedback saved to your profile.';
     render('#feedback-form button');
   }
 });
@@ -839,6 +786,7 @@ if (state.stage===0 && state.previsit?.plans?.best?.exit===undefined && state.pr
 if (pendingVisitCheckpoint) view=4;
 render();
 openInvitedGroup();
+setupPlaySessions();
 setupSharedGroup();
 if (mapDemo && view===1) jumpToWalk();
 if (state.visitDemo?.active&&view===1) window.setTimeout(resumeVisitSimulation,220);

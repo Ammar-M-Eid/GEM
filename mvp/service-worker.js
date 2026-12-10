@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'horus-gem-shell-v12';
+const CACHE_NAME = 'horus-gem-shell-v13';
 const APP_FILES = [
   './',
   './index.html',
@@ -13,6 +13,9 @@ const APP_FILES = [
   './during-visit.css',
   './visitor-story.css',
   './shell.css',
+  './visit-mvp.css',
+  './visit-profile.js',
+  './play-sessions.js',
   './maps.js',
   './atlas.js',
   './navigation.js',

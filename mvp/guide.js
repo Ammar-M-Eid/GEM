@@ -39,17 +39,18 @@ function heruMascotSvg(mood='smile') {
 }
 
 function guideMessage() {
-  if (state.completedVisit) return 'That was a wonderful visit. Your summary is saved here on this device.';
-  if (view===4) return 'Your Journey Passport keeps your plan and discoveries together.';
-  if (view===0) return state.plan.length ? 'Your route is ready. I can open the map or show an optional Egyptian Twin match.' : 'Tell me what would make today great. I’ll shape a short route around your choices.';
-  if (view===1) {
-    if (state.visitDemo?.active) return 'I’m guiding the simulated visit automatically. This map does not track your real indoor location.';
+  if (view===3) return 'What shall we find together next time? Pick a stop and I’ll save it for you.';
+  if (state.completedVisit) return 'Thanks for exploring with me! Tell me how it went or pick a new trail for next time.';
+  if (view===4) return 'I keep your itinerary, challenges, and next visit here in Profile.';
+  if (view===0) return state.plan.length?'Ready when you are! Open your plan to start exploring.':'I’m Horus. Tell me who’s coming and we’ll plan your visit together.';
+  if (view===1&&state.duringVisit?.mode==='solo') return 'Every clue is a chance to notice something new. Look closely and have fun!';
+  if (view===1&&state.duringVisit?.mode==='social') return 'Share your game link so friends can join the trail with you.';
+  if (view===1&&state.duringVisit?.mode==='classic'&&!state.navFree) {
     const data=walkRoutes();
-    if (data.alert) return `I found a busy passage ahead. ${data.routeChanged?'The quieter route keeps your itinerary.':'I’ll keep your current route visible.'}`;
-    return currentStop() ? `Your next planned stop is ${currentStop().name}. Movement in this preview is simulated.` : 'Your planned stops are complete.';
+    if (data.alert&&data.routeChanged) return 'There’s a busy passage ahead. I found a quieter way to your next stop.';
+    if (currentStop()) return `Next up is ${currentStop().name}. Choose a starting point if the map needs a hint.`;
   }
-  if (view===2) return 'Your visit is complete. I’ve saved your highlights and stopped the simulated route.';
-  return 'Your saved interests can shape a different trail.';
+  return 'Choose a tour or pick a place on the map. I’ll be here if you need me.';
 }
 function companionContent() {
   const panel=document.querySelector('#falcon-panel');

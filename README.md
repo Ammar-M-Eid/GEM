@@ -1,6 +1,6 @@
 # HORUS · GEM visitor companion
 
-Horus helps a solo visitor, family, or group decide what to see, save a visit plan, and find the next stop across floors.
+Horus helps solo visitors, families, and groups make a visit plan, explore GEM, and save a plan for next time.
 
 ## Run the app and pitch
 
@@ -12,7 +12,7 @@ npm start
 
 - [Visitor app](http://127.0.0.1:8000/mvp/)
 - [Five-minute pitch](http://127.0.0.1:8000/GEM8.html)
-- [Two-minute MP4](media/demo.mp4)
+- [Two-minute portrait MP4](media/demo.mp4)
 
 On the pitch, press **P** for notes and the rehearsal timer, **F** for fullscreen, and the arrow keys to advance. Start the embedded video at **1:15**, then move to the route decision slide at **3:15**. The pitch ends at **5:00**. Keep the HTML and media folder together when presenting offline.
 
@@ -24,10 +24,19 @@ On static hosting, open the invitation in any browser and send the generated res
 
 1. From the sample ticket confirmation, choose **With friends or a group** and share an invitation. In a separate browser session, join as a guest, select **Objects & materials**, and choose **Tutankhamun Galleries** as a must-see.
 2. In the host’s planner, add children ages **6–12**, allow about **150 minutes**, and choose the **Craft & Materials Trail** and a **step-free route**. Preview the blend, move the craft stop to the top, then save and select **View my visit plan**.
-3. Select **Begin my visit** and choose **Grand Hall** as the starting point. Open **3D floors** and switch between Floor 2 and Floor 3. The initial step-free route uses Elevator A.
+3. Select **Begin my visit**, choose **Standard tour**, and select **Grand Hall** as the starting point. Open **3D floors** and switch between Floor 2 and Floor 3. The initial step-free route uses Elevator A.
 4. Open **Crowd information** and select **Simulate busy passages**. Take the quieter path. The demo avoids the main concourse via Elevator B and keeps the Craft & Materials Trail as the next stop.
 
-## What the prototype uses
+## Tours and Profile
+
+- **Standard tour** follows the saved itinerary or lets visitors find places and inspect routes across floors.
+- **Solo game** offers museum clues with checkpoint confirmation. Visitors can submit a short observation or photo as evidence.
+- **Group & community game** shares a session link and leaderboard across connected browsers. Hosts choose whether to list a session in Community. The server stores nicknames and completion counts. Challenge answers and evidence are checked by the app. Photos and notes stay on the player’s device.
+- **Finish visit** opens the feedback form and the next-visit planner. Feedback, history, and a saved next visit are available in **Profile** on the same browser. Choose **Start this visit** to activate the saved itinerary.
+
+Use the Node server for shared games. Community lists sessions with activity within the past four hours. Private session links work for participants with the code.
+
+## Museum data and positioning
 
 | Input | Prototype | Venue integration |
 | --- | --- | --- |

@@ -4,6 +4,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { randomBytes } = require('node:crypto');
+const {handleGame}=require('./game-service.cjs');
 
 const dataDir = process.env.GEM_GROUP_DATA || path.join(__dirname, '.group-data');
 const mime = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.jpg':'image/jpeg','.png':'image/png',
@@ -96,7 +97,8 @@ http.createServer(async (req,res)=>{
       // JSON browser requests are same-origin. Reject cross-origin writes.
       if (req.headers.origin&&new URL(req.headers.origin).host!==req.headers.host) return json(res,403,{error:'Origin mismatch'});
       if (['POST','PUT'].includes(req.method)&&req.headers['content-type']!=='application/json') return json(res,415,{error:'Expected JSON'});
-      await handleGroup(req,res,pathname);
+      if (pathname==='/api/games'||pathname.startsWith('/api/games/')) await handleGame(req,res,pathname,dataDir,stops,json);
+      else await handleGroup(req,res,pathname);
     } else serveFile(req,res,pathname);
   } catch (error) {
     console.error(error.message);

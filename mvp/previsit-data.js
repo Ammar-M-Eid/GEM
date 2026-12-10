@@ -4,9 +4,9 @@ const previsitSubjects = [
   ['History','Dynasties & history','Timelines and the people behind them','gem-galleries.jpg'],
   ['Icons','Royal monuments','Landmark statues and royal imagery','gem-staircase-statues.jpg'],
   ['Craft','Objects & materials','How objects were made and decorated','gem-exhibition-hall.jpg'],
-  ['Discovery','Everyday life','Ordinary objects and the stories they tell','gem-galleries.jpg'],
-  ['Beliefs','Beliefs & rituals','Symbols, stories and ceremonial objects','gem-atrium.jpg'],
-  ['Boats','Boats & engineering','Ancient boats and construction','gem-obelisk-plaza.jpg']
+  ['Discovery','Everyday life','Ordinary objects and the stories they tell',''],
+  ['Beliefs','Beliefs & rituals','Symbols, stories and ceremonial objects',''],
+  ['Boats','Boats & engineering','Ancient boats and construction','']
 ];
 const previsitMotivations = [
   ['explorer','Discover something new','Follow details and connections','gem-exhibition-hall.jpg'],

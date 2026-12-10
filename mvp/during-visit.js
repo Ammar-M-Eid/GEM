@@ -1,9 +1,9 @@
 'use strict';
 
-const visitModes = {
-  classic:{title:'Active Route Map',quote:'I want to navigate and explore at my own pace.',detail:'Search galleries, follow active routes, or open the GEM reference blueprints.',icon:'pin'},
-  solo:{title:'Solo Games',quote:'I want to choose a game and explore on my own.',detail:'Pick from three museum games, complete quests at checkpoints, and submit evidence.',icon:'spark'},
-  social:{title:'Group Competition',quote:'I want to play and compete with others.',detail:'Choose a game, join a shared session, and submit quest evidence to climb the board.',icon:'group'}
+const visitModes={
+  classic:{title:'Standard tour',detail:'Follow your saved route or find a place on the map.',icon:'pin'},
+  solo:{title:'Solo game',detail:'Follow clues at your own pace and collect points as you explore.',icon:'spark'},
+  social:{title:'Group & community game',detail:'Invite friends or join a community session and compare progress.',icon:'group'}
 };
 const visitGames = {
   scarab:{
@@ -67,7 +67,8 @@ function visitChallengePoints(activities=visitCompletions()) {
   return activities.filter(isVerifiedActivity).reduce((sum,item)=>sum+item.points,0);
 }
 function ageTailoredTask(task) {
-  const age=state.previsit?.answers?.ageGroup;
+  const ages=selections(state.previsit?.ages);
+  const age=ages.length>1?'mixed':ages[0]==='13to17'?'teen':ages.length?'under12':state.previsit?.answers?.ageGroup;
   if (!task) return '';
   if (age==='under12') return `Junior explorer task: ${task}`;
   if (age==='teen') return `Investigate & compare: ${task}`;
@@ -85,7 +86,7 @@ function visitChallenge(catalogueId) {
   if (answer<0) return null;
   return {
     item,points:15,title:`Look closer · ${item.name}`,task:ageTailoredTask(item.quest),
-    prompt:`Use the prototype map label for ${item.name}. Which map level is it on?`,
+    prompt:`Use the map label for ${item.name}. Which map level is it on?`,
     options:levels.map(([,layer])=>layer.label),answer
   };
 }
@@ -100,7 +101,7 @@ function visitChallengeIds(team=false, gameId=visitExperience().game) {
   const twin=new Set(egyptianTwins[state.twinRole]?.recommendations??[]);
   const gameStops=new Set(game.stops);
   const rank=item=>Number(gameStops.has(item.id))*35+Number(priorities.has(item.id))*18+Number(state.plan.includes(item.id))*12+Number(twin.has(item.id))*5+score(item,interests)+score(item,teamInterests);
-  return catalog.filter(item=>item.quest && Boolean(visitChallenge(item.id)) && (!state.stepFree||item.access))
+  return catalog.filter(item=>item.quest && Boolean(visitChallenge(item.id)) && (!(state.stepFree||team)||item.access))
     .sort((a,b)=>rank(b)-rank(a)||(state.previsit?.access?.short?a.time-b.time:0))
     .slice(0,team?3:4).map(item=>item.id);
 }
@@ -110,7 +111,7 @@ function gamePickerPanel(mode, sessionCode='') {
   const activeGame=visit.game;
   const completed=visitCompletions().filter(item=>item.mode===mode && item.session===sessionCode);
   return panel(`<div class="dv-heading"><div><p class="eyebrow">Choose your game</p><h2>Three GEM adventures</h2></div><span class="tag">${html(visitGames[activeGame].title)}</span></div>
-    <p class="subtle">Pick a game to switch your active quests. Every quest requires checkpoint confirmation, a map answer, and your own evidence (a note or photo).</p>
+    <p class="subtle">Pick a game to switch your active quests. Find each stop, answer a clue, and add a short observation or photo.</p>
     <div class="game-picker" role="group" aria-label="Choose a museum game">${Object.values(visitGames).map(game=>{
       const ids=visitChallengeIds(mode==='social',game.id);
       const count=completed.filter(item=>item.game===game.id).length;
@@ -146,8 +147,8 @@ function journeyPassport() {
   const beforeVisit=state.stage===0;
   const canEnter=beforeVisit?Boolean(state.plan.length):!finished&&!state.navFree;
   const backLabel=finished?'Open visit journal':beforeVisit?'Back to planning':state.navFree?'Return to navigation':'';
-  return `<div class="dv">${banner('Your GEM visit','Journey Passport',state.account?.name?`Welcome, ${html(state.account.name)}. Find your plan, persona, and verified quests here.`:'Find your plan, persona, and verified quests here.')}
-  <div class="layout"><div class="stack">
+  return `<div class="dv stack">${banner('Your GEM visit','Profile',state.account?.name?`Welcome, ${html(state.account.name)}. Your saved visits and plans.`:'Your saved visits and plans.')}
+  <div class="profile-grid"><div class="stack">
     ${where?panel(`<h2>Confirm your location</h2><p>The checkpoint link points to <strong>${html(where.name)}</strong>. Confirm when you’re at the sign or landmark.</p>${primary('Confirm this checkpoint','dv-checkpoint')}`,'stack'):''}
     ${state.profile?`<div class="profile-summary"><span class="visit-card-icon">${visitIcon('eye')}</span><div><p class="eyebrow">Visitor persona</p><h3>${html(state.profile)}</h3><p class="subtle">${html(personaDescriptions[state.profile]??'Personalized museum trail')}</p></div></div>`:''}
     ${panel(`<div class="dv-heading"><h2>${finished?'Visit summary':'Your itinerary'}</h2>${state.plan.length?`<span class="tag">${visitTimeLabel()}</span>`:''}</div>
@@ -156,31 +157,29 @@ function journeyPassport() {
     ${group.length?`<p class="subtle">Group members · ${html(group.map(member=>member.name).join(', '))}</p>`:''}
     ${state.position&&!finished?`<p class="subtle">Current checkpoint · ${html(gemNodes[state.position]?.name)}</p>`:''}
     <div class="row">${canEnter?primary(arrow(beforeVisit?'Begin my visit':'Continue my visit'),beforeVisit?'activate':'dv-continue'):''}${state.stage===1&&!state.visitDemo?.active?chip('Add a stop','story-add'):''}${backLabel?chip(backLabel,'dv-back'):''}</div>`,'stack')}
-    ${visitProgressPanel(activities)}
-  </div><aside class="stack">${companion('I keep track of your itinerary and guide the simulated visit.')}</aside></div></div>`;
-}
-
-function visitTwinPanel(finished=false) {
-  return '';
+    ${activities.length?visitProgressPanel(activities):''}
+  </div><aside class="stack">${nextVisitCard()}${state.history.length?panel(`<h2>Visit history</h2><ul class="route">${state.history.map((visit,index)=>`<li><div><strong>Visit ${index+1}</strong><small>${visit.visited.length} stops visited${visit.feedback?` · Rated ${visit.feedback.rating}/5`:''}</small></div></li>`).join('')}</ul>${chip('View latest summary','journal')}`,'stack'):''}</aside></div></div>`;
 }
 
 function visitModeCards(selected) {
-  return `<nav class="dv-mode-grid" aria-label="During Visit experiences">${Object.entries(visitModes).map(([id,mode])=>`<button type="button" class="dv-mode-card" data-act="dv-mode" data-value="${id}" aria-pressed="${id===selected}"><span class="dv-icon">${visitIcon(mode.icon)}</span><strong>${mode.title}</strong><span class="dv-quote">${mode.quote}</span><small>${mode.detail}</small><span class="dv-mode-link">${id===selected?'Selected':arrow('Choose '+mode.title)}</span></button>`).join('')}</nav>`;
-}
-
-function visitModeNav(mode) {
-  return `<div class="dv-switch row"><span class="tag">${html(visitModes[mode]?.title??'During Visit')}</span><details class="dv-mode-menu"><summary>Change experience</summary><div class="row" role="group" aria-label="Choose a During Visit experience">${Object.entries(visitModes).filter(([id])=>id!==mode).map(([id,value])=>chip(value.title,'dv-mode',id)).join('')}</div></details>${chip('Blueprints','walk-blueprints')}${chip('Journey Passport','dv-passport')}</div>`;
+  return `<nav class="dv-mode-grid" aria-label="Tour types">${Object.entries(visitModes).map(([id,mode])=>
+    `<button type="button" class="dv-mode-card" data-act="dv-mode" data-value="${id}" aria-pressed="${id===selected}">
+      <span class="dv-icon">${visitIcon(mode.icon)}</span><span><strong>${mode.title}</strong><small>${mode.detail}</small></span><span aria-hidden="true">›</span>
+    </button>`).join('')}</nav>`;
 }
 
 function renderDuringVisit() {
   const mode=state.duringVisit?.mode??'';
-  if (state.navFree || mapDemo || mode==='itinerary') return itineraryDuring();
-  if (!mode) return `<div class="dv stack">${banner('During Visit','How would you like to explore?','Choose navigation or one of the game modes. You can switch anytime.')}${visitModeCards(mode)}<div class="row">${chip('Journey Passport','dv-passport')}${chip('Open blueprints','walk-blueprints')}${state.plan.length?chip('Follow my itinerary','dv-mode','itinerary'):''}</div>${companion('Your itinerary, persona, accessibility preferences, and verified quest evidence stay with you.')}</div>`;
-  const current=visitModes[mode];
-  const ready=state.visited.length||visitCompletions().length;
-  const tools=`<div class="row">${state.plan.length?chip('Follow my itinerary','dv-mode','itinerary'):''}${ready?chip('Finish visit','finish'):''}</div>`;
-  const body=mode==='classic'?`<div class="dv-classic stack">${walkPanel()}${panel(`<h2>Visitor facilities</h2><p class="subtle">Select a facility to highlight its location on the active route map.</p><div class="row">${[['demoKiosk','Museum kiosk (demo)'],['hallInfo','Information desk'],['hallRestroom','Restrooms'],['hallLift','Lift near Grand Stairs']].map(([id,label])=>chip(label,'dv-location',id)).join('')}</div>`,'stack')}</div>`:mode==='solo'?soloVisit():socialVisit();
-  return `<div class="dv stack">${banner('During Visit',current.title,current.detail)}${visitModeNav(mode)}${visitStopTools()}<div class="layout dv-content"><div class="stack">${body}${tools}</div><aside class="stack">${visitProgressPanel()}${companion(mode==='classic'?'Use the active route map for path interactions, or open Blueprints for the supplied GEM reference plans.':'Choose one of the three games, reach a stop checkpoint, and submit your evidence to verify each quest.')}</aside></div></div>`;
+  if (state.visitDemo?.active||mapDemo) return itineraryDuring();
+  if (state.navFree) return `<div class="visit-route stack">${walkPanel()}<div class="row">${chip('Back to my visit','walk-resume')}</div></div>`;
+  if (!mode) return `<div class="visit-mode-picker stack">${panel(`<div class="completion-welcome">${heruMascotSvg('ready')}<div><h1 tabindex="-1">Choose your tour</h1><p>I’ll keep your plan if you switch tours.</p></div></div>`,'stack')}
+    ${visitModeCards(mode)}</div>`;
+  const resolved=mode==='itinerary'?'classic':mode;
+  const title=visitModes[resolved]?.title??visitModes.classic.title;
+  return `<div class="visit-route stack"><header class="visit-route-head"><h1 tabindex="-1">${title}</h1>${state.duringVisit?.returnMode?chip('Back to game','walk-resume'):chip('Switch tour','dv-mode')}</header>
+    ${resolved==='classic'?walkPanel():resolved==='solo'?soloVisit():socialVisit()}
+    <div class="visit-end-actions row">${resolved==='classic'?visitStopTools():''}${chip('Finish visit','finish')}</div>
+  </div>`;
 }
 
 function evidenceKey(mode, id, game, session='') {
@@ -204,7 +203,7 @@ function visitChallengeCard(id,mode,session='',gameId=visitExperience().game) {
     ${activity.proof?.photoDataUrl?`<p><img src="${activity.proof.photoDataUrl}" alt="Submitted quest evidence photo" style="max-width:140px;border-radius:8px;margin-top:6px"></p>`:activity.proof?.photoName?`<p class="subtle"><strong>Photo attached:</strong> ${html(activity.proof.photoName)}</p>`:''}
   </div>`:'';
   return panel(`<div class="dv-heading"><div><p class="eyebrow">${html(game.title)} · ${html(item.name)} · ${done?'Verified':'Checkpoint + evidence'}</p><h3 id="dv-challenge-${id}" tabindex="-1">${html(title)}</h3></div><span class="tag">${done?'Verified':`+${points} pts`}</span></div>
-    ${done?verifiedDetails:!reached?`<p class="subtle">Reach this stop and confirm its checkpoint first. Once arrived, answer the map check and submit your evidence.</p><div class="row">${primary('Navigate to this stop','dv-location',id)}${chip('Confirm demo checkpoint here','dv-arrive',id)}</div>`:`
+    ${done?verifiedDetails:!reached?`<p class="subtle">Reach this stop and confirm its checkpoint first. Once arrived, answer the map check and submit your evidence.</p><div class="row">${primary('Navigate to this stop','dv-location',id)}${chip('I’m at this stop','dv-arrive',id)}</div>`:`
       <p>${html(challenge.task??'')}</p>
       <form class="evidence-form" data-dv-evidence-form data-id="${html(id)}" data-mode="${html(mode)}" data-session="${html(session)}" data-game="${html(gameId)}">
         <fieldset class="stack">
@@ -216,11 +215,11 @@ function visitChallengeCard(id,mode,session='',gameId=visitExperience().game) {
           <textarea class="evidence-input" name="note" rows="3" maxlength="320" placeholder="Describe what you observed at ${html(item.name)} (at least 10 characters), or attach a photo below."></textarea>
         </label>
         <label class="stack">
-          <span class="subtle">Optional photo evidence (stored only on this device for this demo)</span>
+          <span class="subtle">Optional photo (kept on this device)</span>
           <input type="file" name="photo" accept="image/*" capture="environment" data-evidence-key="${html(key)}">
           ${pendingPhoto?`<small class="subtle">Photo ready: ${html(pendingPhoto.name)}</small>`:''}
         </label>
-        <button type="submit" class="button">Verify quest &amp; submit evidence</button>
+        <button type="submit" class="button">Complete challenge</button>
       </form>`}
     ${feedback&&!done?`<p class="error">${html(feedback)}</p>`:''}
     ${canSpeak&&!done?`<details class="dv-audio-help"><summary>Audio help</summary>${chip('Read challenge aloud','dv-read',id)}</details>`:''}`,'stack dv-challenge');
@@ -242,46 +241,6 @@ function soloVisit() {
 }
 
 function activeVisitSession() { const visit=visitExperience();return visit.sessions[visit.session]; }
-
-function socialVisit() {
-  const visit=visitExperience();
-  const gameId=visit.game;
-  const session=activeVisitSession();
-  const intro=panel(`<h2>Play with others</h2><p class="subtle">Demo on this device. Nearby players, shared codes and competition scores are simulated.</p>
-    ${session?'':`<div class="row">${primary('Create a game session','dv-create')}${chip('Try nearby demo players','dv-nearby')}</div>`}
-    <details${session?'':' open'}><summary>${session?'Switch or create session':'Join with a session code'}</summary>${session?primary('Create a game session','dv-create'):''}<form id="dv-join" class="stack"><label>Session code<input name="code" maxlength="8" required pattern="[A-Za-z0-9]{4,8}" placeholder="GEM2026" value="${session?'':'GEM2026'}"></label><button class="ghost" type="submit">Join session</button></form></details>`,'stack');
-  if (!session) return `${gamePickerPanel('social')}${intro}`;
-  const sessionIds=visitChallengeIds(true,gameId);
-  session.ids=sessionIds;
-  const done=visitCompletions().filter(item=>item.mode==='social'&&item.session===session.code&&(item.game===gameId||!item.game));
-  const members=[{name:state.account?.name??'You',count:done.length,you:true},...session.members.map((name,index)=>({name,count:Math.min(sessionIds.length,index===0?1+Math.floor(done.length/2):Math.ceil(done.length/2))}))];
-  members.sort((a,b)=>b.count-a.count);
-  const completed=members.reduce((sum,member)=>sum+member.count,0);
-  const total=sessionIds.length*members.length;
-  const shared=panel(`<div class="dv-heading"><h2>Session ${html(session.code)} · ${html(visitGames[gameId].title)}</h2><span class="tag">${members.length} participants</span></div>
-    <progress aria-label="Shared session progress" value="${completed}" max="${Math.max(1,total)}"></progress><p class="subtle">${completed} of ${total} participant quests complete · ${done.length} of ${sessionIds.length} verified by you</p>
-    <h3>Leaderboard</h3><ol class="dv-activity-list dv-leaderboard">${members.map((member)=>`<li${member.you?' data-you="true"':''}><span class="dv-rank" aria-label="Rank ${members.findIndex(other=>other.count===member.count)+1}">${members.findIndex(other=>other.count===member.count)+1}</span><div><strong>${html(member.name)}${member.you&&member.name!=='You'?' · You':''}</strong><small>${member.you?'This device':'Simulated participant'} · ${member.count} verified</small></div><span>${member.count*15} pts</span></li>`).join('')}</ol>
-    ${done.length===sessionIds.length&&sessionIds.length?'<p class="dv-success">You verified every quest in this game session.</p>':''}`,'stack');
-  const next=sessionIds.find(id=>!done.some(activity=>activity.id===id));
-  const rest=sessionIds.filter(id=>id!==next&&!done.some(activity=>activity.id===id));
-  return `${gamePickerPanel('social',session.code)}${shared}${next?visitChallengeCard(next,'social',session.code,gameId):''}${rest.length?`<details class="dv-other-challenges"><summary>Other session quests · ${rest.length}</summary>${rest.map(id=>visitChallengeCard(id,'social',session.code,gameId)).join('')}</details>`:''}${intro}`;
-}
-
-function joinVisitSession(code) {
-  if (view!==1 || state.duringVisit?.mode!=='social') return;
-  code=String(code??'').trim().toUpperCase();
-  if (!/^[A-Z0-9]{4,8}$/.test(code)) return;
-  const visit=visitExperience();
-  if (!visit.sessions[code]) {
-    const names=[...groupPreferences().map(member=>member.name),'Mariam','Omar','Leila'];
-    const members=[...new Set(names)].filter(name=>name!==state.account?.name).slice(0,3);
-    visit.sessions[code]={code,ids:visitChallengeIds(true,visit.game),members};
-  }
-  visit.session=code;
-  visitFeedback=null;
-  status.textContent=`Session ${code} is open on this device.`;
-  save();render('top');
-}
 
 function readEvidencePhoto(file, key) {
   if (!file || !file.type.startsWith('image/')) {
@@ -328,7 +287,7 @@ function submitQuestEvidence(form) {
     return;
   }
   if (choice===null || Number(choice)!==challenge.answer) {
-    visitFeedback={id,mode,message:'That map answer does not match. Check the Active Route Map and try again.'};
+    visitFeedback={id,mode,message:'That map answer does not match. Check the map and try again.'};
     status.textContent=visitFeedback.message;
     render(`#dv-challenge-${id}`);
     return;
@@ -364,6 +323,7 @@ function submitQuestEvidence(form) {
   visitFeedback={id,mode,message:`Quest verified with evidence at ${stop(id).name}. +${challenge.points} points.`};
   status.textContent=visitFeedback.message;
   save();
+  if (mode==='social') syncPlaySession();
   render(mode==='itinerary'?'[data-act="visit"], [data-act="finish"]':`#dv-challenge-${id}`);
 }
 
@@ -423,11 +383,10 @@ function duringVisitAction(action,value) {
     visitFeedback=null;
     navResetView();
     view=1;save();render('top');
-    if (action==='dv-location') { selectAtlasPlace(value);main.querySelector('#marker-info')?.scrollIntoView({block:'nearest'}); }
+    if (action==='dv-location'&&value) { selectAtlasPlace(value);main.querySelector('#marker-info')?.scrollIntoView({block:'nearest'}); }
     return;
   }
-  if (action==='dv-create') { joinVisitSession(`G${newGroupCode().slice(0,6)}`);return; }
-  if (action==='dv-nearby') { joinVisitSession('NEARBY');return; }
+  if (action.startsWith('dv-game-')||action.startsWith('dv-community')) { playAction(action,value);return; }
   if (action==='dv-read' && 'speechSynthesis' in window) {
     const challenge=visitChallenge(value);
     if (challenge) { speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance([challenge.prompt,...(challenge.options??[])].join(' '))); }

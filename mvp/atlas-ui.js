@@ -23,7 +23,7 @@ function placeDetails(id) {
 function mapText(text,x,y,options='') {
   return `<text x="${x}" y="${y}" class="${options}" text-anchor="middle">${html(text)}</text>`;
 }
-function atlasDrawing(layer) {
+function atlasDrawing(layer,compact=false) {
   const plan=gemAtlas[layer];
   const {width,height}=gemLayers[layer];
   return `<svg class="floor-art atlas-sheet" viewBox="0 0 ${width} ${height}" aria-label="${gemLayers[layer].label} schematic map">
@@ -36,7 +36,7 @@ function atlasDrawing(layer) {
       const showAtZoom=['service','dining','retail','era0','era1','era2','era3'].includes(style) && !code;
       return `<g class="atlas-area ${style}">
         <polygon class="${target}" points="${polygon}" data-act="walk-pin" data-value="${id}"/>
-        ${mapText(label,x,code?y-18:y,showAtZoom?'atlas-area-label atlas-zoom-label':'atlas-area-label')}
+        ${compact&&(showAtZoom||code)?'':mapText(label,x,code?y-18:y,showAtZoom?'atlas-area-label atlas-zoom-label':'atlas-area-label')}
       </g>`;
     }).join('')}
     ${layer==='campus'?mapText('Campus access road',686,750,'atlas-road-label'):''}
@@ -65,7 +65,7 @@ function atlasResultList(value,category='') {
 }
 function atlasSearch() {
   return `<div class="atlas-search"><label class="sr" for="atlas-search">Find a place on the map</label>
-    <input type="search" id="atlas-search" autocomplete="off" placeholder="Search galleries, landmarks or services" aria-describedby="atlas-search-help">
+    <input type="search" id="atlas-search" autocomplete="off" placeholder="Find a gallery, lift, or service" aria-describedby="atlas-search-help">
     <span class="sr" id="atlas-search-help">Search by name or choose a category. Results can be opened on the map.</span>
     <details class="atlas-categories"><summary>Browse by category</summary><fieldset><legend class="sr">Browse places by category</legend><div class="row">
       ${[['all','All places'],['collections','Collections'],['food','Food & shops'],['services','Services'],['outdoors','Open air']].map(([id,label])=>chip(label,'walk-category',id,false,'chip')).join('')}

@@ -252,6 +252,7 @@ test('group invitations blend an independent guest and preserve a step-free dest
     await host.goto(serverUrl + '/mvp/');
     const choose = value => action(host, 'pre-select', value).click();
     const next = () => action(host, 'pre-next').click();
+    await action(host,'pre-start').click();
     await choose('group');
     await action(host, 'pre-group').click();
     const invitation = await host.locator('[data-pre-invite]').inputValue();
@@ -294,6 +295,8 @@ test('group invitations blend an independent guest and preserve a step-free dest
     await host.reload();
     await action(host, 'pre-view').click();
     await action(host, 'activate').click();
+    await host.getByRole('heading',{name:'Choose your tour'}).waitFor();
+    await action(host,'dv-mode','classic').click();
     await host.getByText('Approximate start', { exact: true }).waitFor();
     await host.getByLabel('Choose a starting point').first().selectOption('atrium');
     assert.match(await host.locator('.route-access').innerText(), /Step-free route · Elevator A/);
@@ -315,4 +318,103 @@ test('group invitations blend an independent guest and preserve a step-free dest
     await hostContext.close();
     await guestContext.close();
   }
+});
+
+
+async function openSoloPlan(page) {
+  await page.goto(serverUrl+'/mvp/');
+  await action(page,'pre-start').click();
+  await action(page,'pre-select','solo').click();
+  for (let i=0;i<5;i++) await action(page,'pre-next').click();
+  await action(page,'pre-save').click();
+  await action(page,'pre-view').click();
+  await action(page,'activate').click();
+}
+
+test('mobile tour can finish, save feedback, and resume a next-visit plan from Profile',async()=>{
+  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  try {
+    const page=await context.newPage();
+    await openSoloPlan(page);
+    await page.getByRole('heading',{name:'Choose your tour'}).waitFor();
+    await action(page,'dv-mode','solo').click();
+    await page.getByRole('heading',{name:'Solo game',exact:true}).waitFor();
+    await page.getByRole('button',{name:'Switch tour'}).click();
+    await action(page,'dv-mode','classic').click();
+    await action(page,'visit').click();
+    await page.getByRole('button',{name:'Finish visit',exact:true}).click();
+    await page.getByRole('dialog').getByRole('button',{name:'Finish visit',exact:true}).click();
+    await page.getByRole('radio',{name:'4 Good'}).check();
+    await page.getByLabel('Anything we could improve?').fill('Clearer lift signs would help.');
+    await page.getByRole('button',{name:'Save feedback',exact:true}).click();
+    await page.getByText('Feedback saved',{exact:true}).waitFor();
+    await action(page,'next').click();
+    await page.getByLabel('Visit date').fill('2027-02-08');
+    await page.getByLabel('Available time (minutes)').fill('100');
+    await page.getByRole('button',{name:'Save to my profile'}).click();
+    await page.getByText('Saved in Profile',{exact:true}).waitFor();
+    await page.reload();
+    await page.getByRole('button',{name:'Profile',exact:true}).click();
+    await page.getByText('Saved in Profile',{exact:true}).waitFor();
+    assert.match(await page.locator('main aside').innerText(),/100 minutes/);
+    await page.getByRole('button',{name:'Start this visit'}).click();
+    await page.getByRole('heading',{name:'Choose your tour'}).waitFor();
+    await action(page,'dv-mode','classic').click();
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  } finally { await context.close(); }
+});
+
+test('a shared game link joins real players and syncs completed challenges across sessions',async()=>{
+  const hostContext=await browser.newContext();
+  const guestContext=await browser.newContext();
+  try {
+    const host=await hostContext.newPage();
+    const guest=await guestContext.newPage();
+    await openSoloPlan(host);
+    await action(host,'dv-mode','social').click();
+    await host.getByLabel('Player name').fill('Amina');
+    await host.getByLabel('List my new game in Community').check();
+    await host.getByRole('button',{name:'Create game',exact:true}).click();
+    const link=await host.getByLabel('Invite players').inputValue();
+    assert.match(link,/game=[A-F0-9]{8}/);
+    await guest.goto(link);
+    await guest.getByRole('button',{name:'Browse community games'}).click();
+    await guest.getByRole('button',{name:'Use code '+new URL(link).searchParams.get('game')}).waitFor();
+    await guest.getByLabel('Player name').fill('Youssef');
+    await guest.getByRole('button',{name:'Join game',exact:true}).click();
+    await host.locator('[data-session-board]').getByText('Youssef',{exact:true}).waitFor();
+    const arrive=action(guest,'dv-arrive');
+    const id=await arrive.getAttribute('data-value');
+    await arrive.click();
+    const correct=await guest.evaluate(stopId=>visitChallenge(stopId).answer,id);
+    const challenge=guest.locator('[data-dv-evidence-form]');
+    await challenge.locator('input[value="'+correct+'"]').check();
+    await challenge.locator('textarea[name=note]').fill('I spotted a carved figure with an unusual crown.');
+    await challenge.getByRole('button',{name:'Complete challenge'}).click();
+    await host.locator('[data-session-board] li').filter({hasText:'Youssef'}).getByText('15 pts').waitFor();
+  } finally { await hostContext.close();await guestContext.close(); }
+});
+
+test('survey choices and their images fit a small portrait screen',async()=>{
+  const context=await browser.newContext({viewport:{width:360,height:760},isMobile:true,hasTouch:true});
+  try {
+    const page=await context.newPage();
+    await page.goto(serverUrl+'/mvp/');
+    await action(page,'pre-start').click();
+    for (const value of ['family','yes','150','Craft','atrium','stepFree']) {
+      const layout=await page.locator('.survey-choice').evaluateAll(async cards=>{
+        const pictures=cards.flatMap(card=>Array.from(card.querySelectorAll('img')));
+        const loaded=await Promise.allSettled(pictures.map(picture=>picture.decode()));
+        return {broken:loaded.filter(result=>result.status==='rejected').length,
+          clipped:cards.filter(card=>{
+            const copy=card.querySelector('.visit-choice-copy');
+            return copy.scrollWidth>copy.clientWidth+1||card.getBoundingClientRect().right>innerWidth;
+          }).length};
+      });
+      assert.deepEqual(layout,{broken:0,clipped:0});
+      await action(page,'pre-select',value).click();
+      await action(page,'pre-next').click();
+    }
+    await page.getByRole('heading',{name:'Review your visit plan'}).waitFor();
+  } finally { await context.close(); }
 });
