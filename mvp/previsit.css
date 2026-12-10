@@ -89,3 +89,40 @@
  .visit-choice{min-height:68px}
  .visit-controls>.button{width:100%;min-height:50px}
 }
+.age-choices { display:flex; flex-wrap:wrap; gap:.5rem; padding:.6rem 0; }
+.group-preview, .position-fallback, .floor-contents {
+  padding:.85rem 1rem;
+  border:1px solid color-mix(in srgb,currentColor 18%,transparent);
+  border-radius:.8rem;
+}
+.group-preview { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.6rem; }
+.group-preview p, .floor-contents { margin:0; }
+.group-must-options { max-height:10.5rem; overflow:auto; padding:.25rem; }
+.plan-order { margin-top:.4rem; }
+.plan-order .ghost { min-height:2rem; padding:.35rem .6rem; }
+.visit-saved { margin-block:1rem; }
+.visit-saved .completion-welcome { min-height:16rem; align-items:center; }
+.visit-saved h1 { margin:0 0 .6rem; }
+.visit-saved .completion-heru { flex:none; }
+.visit-saved .heru-svg { width:5.4rem; height:5.4rem; }
+.position-fallback { display:grid; gap:.4rem; }
+.floor-contents strong, .floor-contents small { display:block; }
+.route-access { margin:.35rem 0 0; }
+.floor-stack { margin:0; overflow:hidden; border-radius:.85rem; color:#f9efd9; background:#13383e; }
+.floor-stack svg { display:block; width:100%; max-height:24rem; }
+.floor-stack figcaption { padding:.6rem .9rem .9rem; font-size:.82rem; }
+.stack-depth { fill:#213c45; }
+.stack-face { fill:#28565d; stroke:#76938f; stroke-width:1.5; }
+.stack-slab.is-selected .stack-face { fill:#467d79; stroke:#ffe3a1; stroke-width:3; }
+.stack-slab.is-selected { animation:select-floor .42s ease-out both; }
+.stack-slab text { font-size:17px; fill:#fff5dd; font-weight:700; }
+.stack-route, .stack-busy { fill:none; stroke:#ffe3a1; stroke-width:5; stroke-linecap:round; }
+.stack-transfer { stroke-dasharray:7 7; }
+.stack-busy { stroke:#ff9c80; stroke-width:8; stroke-dasharray:2 8; }
+.stack-position { fill:#79caff; stroke:#142932; stroke-width:2; }
+.stack-pin circle { fill:#123036; stroke:#ffe3a1; stroke-width:1.5; }
+.stack-pin.is-selected circle { fill:#fff1c7; }
+.stack-pin text { fill:#fff1c7; text-anchor:middle; font-size:12px; font-weight:800; }
+.stack-pin.is-selected text { fill:#15383e; }
+@keyframes select-floor { from { transform:translateY(9px); opacity:.65; } to { transform:translateY(0); opacity:1; } }
+@media(prefers-reduced-motion:reduce) { .stack-slab.is-selected { animation:none; } }

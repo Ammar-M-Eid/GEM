@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const { spawn, spawnSync } = require('node:child_process');
 const fs = require('node:fs/promises');
-const http = require('node:http');
+const os = require('node:os');
 const net = require('node:net');
 const path = require('node:path');
 const { after, before, test } = require('node:test');
@@ -11,6 +11,7 @@ const projectRoot = path.resolve(__dirname, '..');
 let browser;
 let server;
 let serverUrl;
+let groupData;
 
 async function findAvailablePort() {
   return new Promise((resolve, reject) => {
@@ -23,11 +24,13 @@ async function findAvailablePort() {
   });
 }
 
-async function startStaticServer() {
+async function startServer() {
   const port = await findAvailablePort();
   serverUrl = `http://127.0.0.1:${port}`;
-  server = spawn('python3', ['-m', 'http.server', String(port), '--bind', '127.0.0.1'], {
+  groupData = await fs.mkdtemp(path.join(os.tmpdir(), 'horus-test-'));
+  server = spawn(process.execPath, ['server.cjs'], {
     cwd: projectRoot,
+    env: { ...process.env, PORT: String(port), GEM_GROUP_DATA: groupData },
     stdio: 'ignore'
   });
 
@@ -87,9 +90,9 @@ async function assertAllEntranceContentVisible(page) {
 }
 
 before(async () => {
-  await startStaticServer();
+  await startServer();
   const executablePath = process.env.CHROMIUM_PATH
-    || spawnSync('which', ['chromium'], { encoding: 'utf8' }).stdout.trim();
+    || spawnSync('which', ['chromium'], { encoding: 'utf8' }).stdout?.trim();
   browser = await chromium.launch({
     headless: true,
     ...(executablePath ? { executablePath } : {}),
@@ -99,7 +102,15 @@ before(async () => {
 
 after(async () => {
   if (browser) await browser.close();
-  if (server && server.exitCode === null) server.kill('SIGTERM');
+  if (server && server.exitCode === null) {
+    const closed = new Promise(resolve => server.once('exit', resolve));
+    server.kill('SIGTERM');
+    await closed;
+  }
+  if (groupData) {
+    for (const name of await fs.readdir(groupData)) await fs.unlink(path.join(groupData, name));
+    await fs.rmdir(groupData);
+  }
 });
 
 test('keyboard navigation reaches opening, middle, and closing slides during rapid input', async () => {
@@ -137,16 +148,16 @@ test('manual wheel scrolling updates the opening, middle, and closing chapter', 
   try {
     await expectActiveSlide(page, 0);
     const viewportHeight = page.viewportSize().height;
-    for (let i = 0; i < 15; i += 1) {
-      await page.mouse.wheel(0, viewportHeight * 0.8);
+    for (let i = 0; i < 30; i += 1) {
+      await page.mouse.wheel(0, viewportHeight * 0.48);
       await page.waitForTimeout(100);
       const activeIndex = Number((await page.locator('#rail-counter').textContent()).split('/')[0]) - 1;
       if (activeIndex >= 4) break;
     }
     await expectActiveSlide(page, 4);
 
-    for (let i = 0; i < 15; i += 1) {
-      await page.mouse.wheel(0, viewportHeight * 0.8);
+    for (let i = 0; i < 30; i += 1) {
+      await page.mouse.wheel(0, viewportHeight * 0.48);
       await page.waitForTimeout(100);
       const activeIndex = Number((await page.locator('#rail-counter').textContent()).split('/')[0]) - 1;
       if (activeIndex >= 7) break;
@@ -225,5 +236,83 @@ test('mobile slides keep text and visible controls inside the viewport', async (
     assert.deepEqual(panelControls, [], 'presenter controls should fit the mobile viewport');
   } finally {
     await context.close();
+  }
+});
+
+function action(page, name, value) {
+  return page.locator(`[data-act="${name}"]${value ? `[data-value="${value}"]` : ''}`).first();
+}
+
+test('group invitations blend an independent guest and preserve a step-free destination when rerouting', async () => {
+  const hostContext = await browser.newContext();
+  const guestContext = await browser.newContext();
+  try {
+    const host = await hostContext.newPage();
+    const guest = await guestContext.newPage();
+    await host.goto(serverUrl + '/mvp/');
+    const choose = value => action(host, 'pre-select', value).click();
+    const next = () => action(host, 'pre-next').click();
+    await choose('group');
+    await action(host, 'pre-group').click();
+    const invitation = await host.locator('[data-pre-invite]').inputValue();
+    assert.match(invitation, /shared=1/);
+    await host.keyboard.press('Escape');
+    await next();
+    await choose('yes');
+    await action(host, 'pre-age', '6to12').click();
+    await next();
+    await choose('150');
+    await next();
+    await choose('Craft');
+    await action(host, 'pre-back').click();
+    assert.equal(await action(host, 'pre-select', '150').getAttribute('aria-pressed'), 'true');
+    await next();
+    assert.equal(await action(host, 'pre-select', 'Craft').getAttribute('aria-pressed'), 'true');
+    await next();
+    await choose('craft');
+    await next();
+    await choose('stepFree');
+    await next();
+    await host.getByText('Group plan preview').waitFor();
+
+    await guest.goto(invitation);
+    const form = guest.getByRole('dialog');
+    await form.getByLabel('Your first name or nickname').fill('Leila');
+    await form.getByLabel('Objects & materials').check();
+    await form.getByLabel('Tutankhamun Galleries').check();
+    await form.getByRole('button', { name: 'Send preferences' }).click();
+    await guest.getByRole('heading', { name: 'Preferences sent' }).waitFor();
+    await host.getByText('Host + 1 guest.', { exact: false }).waitFor();
+    const plan = host.locator('.plan-review-list');
+    assert.match(await plan.innerText(), /Children’s Museum/);
+    assert.match(await plan.innerText(), /Shared interests · Objects & materials/);
+    assert.match(await plan.innerText(), /Must-see for Leila/);
+
+    const moveUp = action(host, 'pre-move', 'craft:-1');
+    while (await moveUp.count()) await moveUp.click();
+    await action(host, 'pre-save').click();
+    await host.reload();
+    await action(host, 'pre-view').click();
+    await action(host, 'activate').click();
+    await host.getByText('Approximate start', { exact: true }).waitFor();
+    await host.getByLabel('Choose a starting point').first().selectOption('atrium');
+    assert.match(await host.locator('.route-access').innerText(), /Step-free route · Elevator A/);
+    await action(host, 'walk-map-view', '3d').click();
+    await action(host, 'walk-layer', 'second').click();
+    await host.locator('.floor-stack').waitFor();
+    assert.match(await host.locator('.floor-contents').innerText(), /Children’s Museum/);
+    await action(host, 'walk-layer', 'gallery').click();
+    await action(host, 'walk-map-view', '2d').click();
+    await host.locator('[data-walk-map][data-level="gallery"]').waitFor();
+
+    await host.getByText('Crowd information', { exact: true }).click();
+    await action(host, 'walk-sample').click();
+    await host.locator('.crowd-alert').getByText('Simulated crowd sample').waitFor();
+    await action(host, 'walk-avoid').click();
+    assert.match(await host.locator('.route-access').innerText(), /Step-free route · Elevator B/);
+    assert.match(await host.locator('.walk-summary').innerText(), /To Craft & Materials Trail/);
+  } finally {
+    await hostContext.close();
+    await guestContext.close();
   }
 });

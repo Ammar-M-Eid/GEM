@@ -18,6 +18,16 @@ const gemAtlas = {
       ['eventArea','Events Area','plaza','485,644 559,601 616,551 642,586 583,649 531,693','',567,613]
     ]
   },
+  first:{
+    source:'GEM Digital Map p. 2 · schematic room placements',boundary:'M 55,55 H 550 V 282 H 55 Z',roads:['M 92 224 H 510'],
+    areas:[['tempExhibit','Temporary Exhibition','building','250,76 530,76 530,199 250,199','',390,130],
+      ['restFirst','Rest area (sample)','service','215,230 330,230 330,266 215,266','',270,249]]
+  },
+  second:{
+    source:'GEM Digital Map p. 2 · schematic room placements',boundary:'M 55,55 H 550 V 282 H 55 Z',roads:['M 92 224 H 510'],
+    areas:[['childrenRoom','Children’s Museum','building','250,76 530,76 530,199 250,199','',388,132],
+      ['restSecond','Family rest area (sample)','service','215,230 330,230 330,266 215,266','',270,249]]
+  },
   hall:{
     source:'GEM Digital Map p. 2',
     boundary:'M 20,55 L 978,55 938,153 950,204 902,245 870,325 620,401 576,441 526,420 20,563 Z',

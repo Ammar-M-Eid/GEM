@@ -1,15 +1,21 @@
 'use strict';
 
 const requestControls={
+  party:{question:'Who are you visiting with?',hint:'I’ll help you make a plan that fits everyone.',icon:'group',
+    actions:()=>[['solo','On my own','A visit at your own pace'],['family','With family','Mix shared exhibits, activities and breaks'],['group','With friends or a group','Invite others to help choose stops']]},
+  children:{question:'Are children joining?',hint:'I can make room for activities the whole group can enjoy.',icon:'group',
+    actions:()=>[['yes','Yes'],['no','No']]},
   minutes:{question:'How much time do you have at GEM?',hint:'I’ll fit the route to your time, including estimated walking and a way out.',icon:'clock',
     actions:()=>[['90','About 90 minutes'],['150','About 2–3 hours'],['240','Half a day'],['open','No fixed time']]},
   subjects:{question:'What would you like to discover?',hint:'Choose the subjects or objects that make you curious.',icon:'spark',multiple:true,actions:()=>[...previsitSubjects,['','Surprise me','Give me a broad mix']]},
-  must:{question:'What is your one must-see stop?',hint:'I’ll protect this stop when I shape your route.',icon:'pin',
+  must:{question:'Which stops are must-sees?',hint:'I’ll fit in as many of your priorities as time and access allow.',icon:'pin',multiple:true,
     actions:()=>[['','No must-see yet','Show me what fits'],...catalog.map(item=>[item.id,item.name,item.area,['boatFirst','tutLifestyle'].includes(item.id)?'':item.image])]},
   access:{question:'Do you need a step-free route or a rest break?',hint:'Choose step-free access, a planned pause, both, or no extra needs.',icon:'group',multiple:true,exclusive:'standard',
-    actions:()=>[['standard','No extra access needs'],['stepFree','Step-free route'],['break','Include a rest break']]}
+    actions:()=>[['standard','No extra access needs'],['stepFree','Step-free route'],['break','Include a rest break'],['short','Prefer less walking']]}
 };
-const previsitFields=Object.keys(requestControls);
+const visitDefaults={children:'no',minutes:'150',subjects:[],must:[],access:['standard']};
+const childAges=[['under6','Under 6'],['6to12','6–12'],['13to17','13–17']];
+const visitFields=draft=>Object.keys(requestControls).filter(key=>key!=='children'||draft.answers.party!=='solo');
 const accessOptions=[['wheel','Wheelchair access'],['short','Reduced walking'],['audio','Audio assistance'],['large','Larger text']];
 const visitIcons={
  clock:'<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>',
@@ -24,7 +30,8 @@ function visitDraft() {
   state.previsit ??= {version:4,step:0,answers:{},access:{wheel:state.stepFree},editing:false,plans:null,active:'best'};
   const draft=state.previsit;
   draft.answers??={};
-  if (draft.version!==4) {
+  draft.access??={};
+  if (draft.version!==4&&draft.version!==5) {
     delete draft.answers.motivation;
     delete draft.answers.ageGroup;
     if (draft.answers.access===undefined) {
@@ -37,6 +44,11 @@ function visitDraft() {
     draft.active='best';
     draft.step=0;
   }
+  if (draft.version===4) {
+    if (!draft.answers.party && draft.plans) draft.answers.party=selections(draft.answers.groupType).includes('family')?'family':state.preGroupCode?'group':'solo';
+    if (!draft.answers.party) draft.step=0;
+    draft.version=5;
+  }
   return draft;
 }
 function applyVisitText() {
@@ -44,7 +56,8 @@ function applyVisitText() {
 }
 function currentVisitQuestion() {
   const draft=visitDraft();
-  return [draft,previsitFields[draft.step],requestControls[previsitFields[draft.step]]];
+  const key=visitFields(draft)[draft.step]??'party';
+  return [draft,key,requestControls[key]];
 }
 function validVisitMinutes(value) { return /^\d+$/.test(value??'')&&Number.isSafeInteger(Number(value))&&Number(value)>0; }
 function setVisitMinutes(input) {
@@ -56,7 +69,7 @@ function setVisitMinutes(input) {
   const invalid=input.validity.badInput||Boolean(input.value&&!ready);
   hint.textContent=invalid?'Enter a whole number greater than zero.':'Include time for visits, walking and getting to an exit.';
   input.setAttribute('aria-invalid',String(invalid));
-  main.querySelector('[data-act="pre-next"]').disabled=!ready;
+  main.querySelector('[data-act="pre-next"]').disabled=invalid;
   for (const button of main.querySelectorAll('[data-act="pre-select"]')) button.setAttribute('aria-pressed',String(button.dataset.value===draft.answers.minutes));
   save();
 }
@@ -64,11 +77,12 @@ function previsitScreen() {
   const [draft,key,question]=currentVisitQuestion();
   const answered=draft.answers[key];
   const step=draft.step+1;
+  const fields=visitFields(draft);
   return `<section class="visit-wizard" aria-labelledby="visit-question">
-      <div class="visit-wizard-top"><div class="visit-progress" aria-label="Question ${step} of ${previsitFields.length}"><span>Question ${step} of ${previsitFields.length}</span><progress value="${step}" max="${previsitFields.length}" aria-label="Planning progress"></progress></div>
+      <div class="visit-wizard-top"><div class="visit-progress" aria-label="Question ${step} of ${fields.length}"><span>Question ${step} of ${fields.length}</span><progress value="${step}" max="${fields.length}" aria-label="Planning progress"></progress></div>
     <details class="visit-assistance"><summary>Access and voice help</summary><div class="row">${chip('Accessibility','pre-access')}${chip('Hear question','pre-listen')}${chip('Speak a choice','pre-speak')}</div></details></div>
     <div class="visit-question-body" data-question="${key}">
-      <div class="visit-heru">${heruMascotSvg('think')}<div><strong>Heru</strong><p>${question.hint}</p></div></div>
+      <div class="visit-heru">${heruMascotSvg('think')}<div><strong>Horus</strong><p>${question.hint}</p></div></div>
       <h1 id="visit-question" tabindex="-1">${question.question}</h1>
       ${question.multiple?'<p class="subtle">Select all that apply.</p>':'<p class="subtle">Choose one.</p>'}
       ${key==='minutes'?`<div class="story-time"><label for="visit-minutes">Available time</label><div class="story-time-field"><input type="number" id="visit-minutes" name="visit-minutes" min="1" step="1" inputmode="numeric" autocomplete="off" placeholder="e.g. 95" value="${validVisitMinutes(answered)?Number(answered):''}" aria-describedby="visit-time-hint"><span>minutes</span></div><p class="subtle" id="visit-time-hint">Include time for visits, walking and getting to an exit.</p></div>`:''}
@@ -80,9 +94,11 @@ function previsitScreen() {
           ${photo?`<img src="${images+photo}" alt="" loading="lazy">`:`<span class="visit-card-icon">${visitIcon(question.icon)}</span>`}
           <span class="visit-choice-copy"><strong>${label}</strong>${detail?`<small>${detail}</small>`:''}</span><span class="visit-check" aria-hidden="true"></span></button>`;
       }).join('')}</div>
+      ${key==='party'&&['family','group'].includes(answered)?`<div class="row">${chip('Invite people to plan','pre-group')}</div>`:''}
+      ${key==='children'&&answered==='yes'?`<fieldset class="age-choices"><legend>Age ranges (optional)</legend>${childAges.map(([id,label])=>chip(label,'pre-age',id,selections(draft.ages).includes(id))).join('')}</fieldset>`:''}
     </div>
     <div class="visit-controls"><div class="row">${step>1?chip('Back','pre-back'):''}</div>
-      <button type="button" class="button" data-act="pre-next" ${answered===undefined?'disabled':''}>${arrow(step===previsitFields.length?'Build my Journey Passport':'Continue')}</button></div>
+      <button type="button" class="button" data-act="pre-next" ${key==='party'&&answered===undefined?'disabled':''}>${arrow(step===fields.length?'Preview my visit plan':answered===undefined&&key!=='party'?'Skip for now':'Continue')}</button></div>
     <p id="visit-voice-status" class="subtle" role="status">Tip: press A–F on a keyboard or tap Speak to answer.</p>
   </section>`;
 }
@@ -144,14 +160,14 @@ function speakVisitAnswer() {
     if (option) {
       chooseVisitAnswer(option[0]);
       const updatedLine=document.querySelector('#visit-voice-status');
-      if (updatedLine) updatedLine.textContent=`Heru heard “${raw}” → selected ${option[1]}.`;
-    } else line.textContent=`Heru heard “${raw}” but didn’t match a card. Try a letter (A–D) or tap your choice.`;
+      if (updatedLine) updatedLine.textContent=`Horus heard “${raw}” → selected ${option[1]}.`;
+    } else line.textContent=`Horus heard “${raw}” but didn’t match a card. Try a letter (A–D) or tap your choice.`;
   };
   spoken.onerror=()=>{if(line.isConnected)line.textContent='Voice input could not start. Tap any card to continue.';};
   try { spoken.start(); } catch { line.textContent='Voice input could not start. Tap any card to continue.'; }
 }
 document.addEventListener('keydown',event=>{
-  if (event.metaKey||event.ctrlKey||event.altKey) return;
+  if (event.metaKey||event.ctrlKey||event.altKey||dialog.open||event.target.closest?.('button,a,summary')) return;
   if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName??'')) return;
   if (!main.querySelector('.visit-wizard')) return;
   if (event.key==='Enter') {
@@ -178,25 +194,36 @@ function inferVisitMotivation(subjects,mustSee,restBreak) {
 function generatePrevisit() {
   const draft=visitDraft();
   const {answers,access}=draft;
-  if (previsitFields.some(key=>answers[key]===undefined)) return;
+  if (!answers.party && draft.plans) answers.party='solo';
+  if (!answers.party) return;
+  for (const key of visitFields(draft).slice(1)) answers[key]??=visitDefaults[key];
   const mustSee=selections(answers.must);
   const subjects=selections(answers.subjects);
   const accessChoices=selections(answers.access);
-  state.stepFree=accessChoices.includes('stepFree')||Boolean(access.wheel);
-  state.restBreak=accessChoices.includes('break');
-  access.wheel=state.stepFree;
-  const motivation=inferVisitMotivation(subjects,mustSee,state.restBreak);
+  const collaborative=answers.party!=='solo';
+  const guests=collaborative?groupPreferences():[];
+  const withChildren=collaborative&&answers.children==='yes';
+  const ages=selections(draft.ages);
+  const childrenMuseum=withChildren&&(!ages.length||ages.includes('6to12'));
+  const familyActivity=childrenMuseum?'children':'daily';
+  state.stepFree=accessChoices.includes('stepFree')||Boolean(access.wheel)||guests.some(person=>person.stepFree);
+  state.restBreak=accessChoices.includes('break')||withChildren||guests.some(person=>person.break);
+  draft.reducedWalking=accessChoices.includes('short')||Boolean(access.short)||guests.some(person=>person.short);
+  const motivation=withChildren?'facilitator':inferVisitMotivation(subjects,mustSee,state.restBreak);
   const persona=personaByMotivation[motivation]??'Explorer';
-  const required=[...new Set([...mustSee,...(state.restBreak?['plaza']:[])])];
+  const required=[...new Set([...mustSee,...(state.restBreak?['plaza']:[]),...(withChildren?[familyActivity]:[])])];
   const visitor={must:required,subjects,motivation:[motivation],persona,ageGroup:'adult'};
   state.minutes=answers.minutes==='open'?null:Number(answers.minutes);
   state.must=mustSee;
   state.interest=subjects[0]??'';
   state.profile=persona;
-  const request={attractions:previsitCatalog(),minutes:state.minutes??Infinity,origin:state.arrival,stepFree:state.stepFree,reducedWalking:Boolean(access.short),groupType:[],route:gemWalk,exitRoute:gemExitWalk,pace:draft.pace,excluded:draft.excluded};
-  const solo=rankVisitPlans({...request,visitors:[visitor]});
-  draft.soloIds=solo.best.ids;
-  draft.plans=solo;
+  const request={attractions:previsitCatalog().filter(item=>item.id!=='children'||childrenMuseum||[visitor,...guests].some(person=>selections(person.must).includes('children'))),minutes:state.minutes??Infinity,origin:state.arrival,stepFree:state.stepFree,reducedWalking:draft.reducedWalking,groupType:[withChildren?'family':answers.party],route:gemWalk,exitRoute:gemExitWalk,pace:draft.pace,excluded:draft.excluded};
+  draft.plans=rankVisitPlans({...request,visitors:[visitor,...guests]});
+  draft.blendSize=guests.length;
+  draft.blendPending=false;
+  draft.orderEdited=false;
+  draft.saved=false;
+  draft.showPlan=false;
   draft.editing=false;
   draft.active='best';
   state.plan=draft.plans.best.ids;
@@ -209,7 +236,7 @@ function previsitReview() {
   const draft=visitDraft();
   if (!draft.plans) return '';
   const plan=draft.plans[draft.active];
-  const missing=plan.missing.map(id=>stop(id).name);
+  const missing=plan.missing.filter(id=>!state.plan.includes(id)).map(id=>stop(id)?.name).filter(Boolean);
   const persona=state.profile||'Explorer';
   const personaNote=personaDescriptions[persona]??'curious about new discoveries';
   const accessChoices=selections(draft.answers?.access);
@@ -220,7 +247,12 @@ function previsitReview() {
     .map(id=>stop(id)?.name)
     .filter(Boolean);
   const personaTags=(profilesByPersona[persona]??[]).join(' & ');
+  const familyNote=childrenFamilyNote(draft);
+  const collaborative=draft.answers.party!=='solo';
   return `<div class="visit-review">
+    ${collaborative?`<div class="group-preview"><div><strong>${draft.blendSize?'Group blend':'Group plan preview'}</strong><p>${draft.blendSize?`Host + ${draft.blendSize} guest${draft.blendSize===1?'':'s'}. You can review the plan while others decide.`:'Using your choices so far. Guests can contribute whenever they are ready.'}</p></div>${chip('Invite people to plan','pre-group')}</div>`:''}
+    ${draft.blendPending?`<div class="notice">New guest preferences are ready. ${chip('Update the blend','pre-reblend')}</div>`:''}
+    ${familyNote?`<p class="notice">${familyNote}</p>`:''}
     <div class="profile-summary">
       <span class="visit-card-icon">${visitIcon('eye')}</span>
       <div>
@@ -231,7 +263,7 @@ function previsitReview() {
     </div>
     <div class="why-this-plan">
       <p><strong>How your answers shaped this plan:</strong></p>
-      <p>Prioritized <strong>${html(personaTags || 'Discovery')}</strong> stops for a ${html(persona)} within ${state.minutes===null?'an open-ended visit':`${state.minutes} minutes`}${chosenSubjects.length?`, focused on ${html(chosenSubjects.join(', '))}`:''}${protectedNames.length?`, protecting ${html(protectedNames.join(', '))}`:''}${accessChoices.includes('stepFree')?', using step-free route data':''}${accessChoices.includes('break')?', with a protected pause':''}. All timings and map geometry are simulated.</p>
+      <p>Prioritized <strong>${html(personaTags || 'Discovery')}</strong> stops within ${state.minutes===null?'an open-ended visit':`${state.minutes} minutes`}${chosenSubjects.length?`, focused on ${html(chosenSubjects.join(', '))}`:''}${protectedNames.length?`, protecting ${html(protectedNames.join(', '))}`:''}${accessChoices.includes('stepFree')?', using step-free route data':''}${accessChoices.includes('break')?', with a protected pause':''}. All timings and map geometry are simulated.</p>
     </div>
     <div class="row">${chip('Recommended plan','pre-plan','best',draft.active==='best')}${draft.plans.backup?chip('Plan B','pre-plan','backup',draft.active==='backup'):''}</div>
     ${missing.length?`<p class="notice"><strong>Must-see trade-off.</strong> This route leaves out ${missing.join(', ')}. Change the visit time, preferences or priorities to try to include them.</p>`:''}
@@ -246,14 +278,55 @@ function previsitReview() {
 function previsitAction(act,value) {
   switch(act) {
     case 'pre-select': chooseVisitAnswer(value);return;
+    case 'pre-age': {
+      if (!childAges.some(([id])=>id===value)) return;
+      const draft=visitDraft();
+      const ages=selections(draft.ages);
+      draft.ages=ages.includes(value)?ages.filter(age=>age!==value):[...ages,value];
+      presentPrevisit(`[data-act="pre-age"][data-value="${value}"]`,false);
+      return;
+    }
+    case 'pre-move': {
+      const [id,delta]=value.split(':');
+      const index=state.plan.indexOf(id);
+      const target=index+Number(delta);
+      if (index<0||target<0||target>=state.plan.length) return;
+      const reordered=[...state.plan];
+      [reordered[index],reordered[target]]=[reordered[target],reordered[index]];
+      state.plan=reordered;
+      const draft=visitDraft();
+      draft.plans[draft.active].ids=reordered;
+      draft.orderEdited=true;
+      draft.saved=false;
+      save();render(`[data-act="pre-move"][data-value="${value}"]`);
+      return;
+    }
+    case 'pre-reblend':
+      generatePrevisit();save();render('#visit-itinerary');return;
+    case 'pre-save': {
+      if (!state.plan.length) return;
+      const draft=visitDraft();
+      draft.saved=true;
+      draft.showPlan=false;
+      if (!save()) {
+        draft.saved=false;
+        status.textContent='Your browser is blocking storage. Keep this tab open to retain the draft.';
+        render('[data-act="pre-save"]');
+        return;
+      }
+      heruMood='dance';render('top');return;
+    }
+    case 'pre-view':
+      visitDraft().showPlan=true;save();render('#visit-itinerary');return;
     case 'pre-back':
       if (visitDraft().step>0) { visitDraft().step--;presentPrevisit(); }
       else { main.querySelector('.story-cover h1')?.focus(); }
       return;
     case 'pre-next': {
       const [draft,key]=currentVisitQuestion();
-      if (draft.answers[key]===undefined) return;
-      if (draft.step<previsitFields.length-1) { draft.step++;presentPrevisit(); }
+      if (key==='party'&&!draft.answers.party) return;
+      draft.answers[key]??=visitDefaults[key];
+      if (draft.step<visitFields(draft).length-1) { draft.step++;presentPrevisit(); }
       else {
         generatePrevisit();save();render('#visit-itinerary');
         main.querySelector('#visit-itinerary')?.scrollIntoView({block:'start'});
@@ -281,6 +354,7 @@ function previsitAction(act,value) {
       const draft=visitDraft();
       if (!draft.plans?.[value]) return;
       draft.active=value;
+      draft.saved=false;
       state.plan=draft.plans[value].ids;
       state.navTarget='';
       navResetView();save();render(`[data-act="pre-plan"][data-value="${value}"]`);
@@ -290,7 +364,7 @@ function previsitAction(act,value) {
 
 function preCustomizeDialog() {
   const draft=visitDraft();
-  const protectedIds=[...new Set([...selections(draft.answers.must),...groupPreferences().flatMap(member=>selections(member.must))])];
+  const protectedIds=[...new Set([...selections(draft.answers.must),...(draft.answers.party==='solo'?[]:groupPreferences().flatMap(member=>selections(member.must))),...(state.restBreak?['plaza']:[]),...(state.plan.includes('children')?['children']:[])])];
   const optional=state.plan.filter(id=>!protectedIds.includes(id));
   const omitted=draft.excluded??[];
   toolDialog('Customize your plan',`<p>Walking to the stops and onward to an exit counts toward your time. Must-sees stay prioritized.</p>
@@ -312,4 +386,12 @@ function saveCustomization(form) {
   draft.excluded=fields.getAll('excluded');
   state.arrival=fields.get('arrival');
   generatePrevisit();save();dialog.close();render('#visit-itinerary');
+}
+
+function childrenFamilyNote(draft) {
+  if (draft.answers.party==='solo'||draft.answers.children!=='yes') return '';
+  const ages=selections(draft.ages);
+  if (!ages.length||ages.includes('6to12')) return 'Try hands-on discovery at the Children’s Museum. Check the museum’s current age guidance and session availability before you go.';
+  if (ages.includes('under6')) return 'Try a short object-spotting activity together in the Main Galleries and leave time for a break.';
+  return 'Give teens a gallery challenge: find an everyday object and compare it with one they use today.';
 }

@@ -127,10 +127,10 @@ function applyShellPreferences() {
     if (label) label.textContent='Theme';
   }
   const heruToggle=document.querySelector('#falcon-toggle');
-  heruToggle?.setAttribute('aria-label','Ask Heru');
+  heruToggle?.setAttribute('aria-label','Ask Horus');
   if (heruToggle) {
     const mood=state.completedVisit?'happy':state.visitDemo?.events?.liftClosure&&!state.visitDemo?.events?.queueDelay?'concern':view===0&&state.plan.length?'ready':heruMood;
-    heruToggle.innerHTML=`${heruMascotSvg(mood)}<span data-heru-label>Ask Heru</span>`;
+    heruToggle.innerHTML=`${heruMascotSvg(mood)}<span data-heru-label>Ask Horus</span>`;
   }
   const navigation=document.querySelector('.quick-nav');
   if (navigation) navigation.setAttribute('aria-label','Visit navigation');
@@ -176,7 +176,13 @@ function planReview() {
     const item=stop(id);
     const walk=planWalk(previous,id);
     const matched=interests.find(interest=>item.interests.includes(interest));
-    const memberPriority=groupPreferences().filter(member=>selections(member.must).includes(id));
+    const guests=state.previsit?.answers.party==='solo'?[]:groupPreferences();
+    const memberPriority=guests.filter(member=>selections(member.must).includes(id));
+    const shared=guests.length?previsitSubjects.filter(([tag])=>
+      [selections(state.previsit?.answers.subjects),...guests.map(guest=>guest.subjects)]
+        .filter(subjects=>subjects.includes(tag)).length>=2&&item.interests.includes(tag)):[];
+    const collaboration=`${shared.length?`<small>Shared interests · ${shared.map(([,label])=>html(label)).join(', ')}</small>`:''}${memberPriority.length?`<small>Must-see for ${memberPriority.map(member=>html(member.name)).join(', ')}</small>`:''}`;
+    const order=state.stage===0?`<div class="row plan-order">${index>0?chip(`Move <span class="sr">${html(item.name)} </span>up`,'pre-move',id+':-1'):''}${index<state.plan.length-1?chip(`Move <span class="sr">${html(item.name)} </span>down`,'pre-move',id+':1'):''}</div>`:'';
     const isMust=selections(state.must).includes(id);
     const isBreak=Boolean(state.restBreak&&id==='plaza');
     const badge=isMust?'<span class="timeline-badge is-must">Must-see</span>':isBreak?'<span class="timeline-badge is-break">Rest break</span>':'<span class="timeline-badge">Optional</span>';
@@ -185,13 +191,13 @@ function planReview() {
     const duration=visitDuration(item,state.previsit?.pace);
     visiting+=duration;
     previous=id;
-    return `<li><span class="stop-index" aria-hidden="true">${index+1}</span><div><strong>${item.name}</strong><div class="timeline-badges">${badge}</div><small>${walk} min walk · ${duration} min visit</small>${reason?`<small>${reason}</small>`:''}<small>${demoStopDescriptions[id]}</small></div></li>`;
+    return `<li><span class="stop-index" aria-hidden="true">${index+1}</span><div><strong>${item.name}</strong><div class="timeline-badges">${badge}</div><small>${walk} min walk · ${duration} min visit</small>${reason?`<small>${reason}</small>`:''}<small>${demoStopDescriptions[id]}</small>${collaboration}${order}</div></li>`;
   }).join('');
   const exit=state.previsit?.plans ? gemExitWalk(previous,{stepFree:state.stepFree,closedLifts:state.closedLifts??[]}).minutes : 0;
   const total=walking+visiting+exit;
   return `<div class="plan-review-summary"><span><strong>${total} min total</strong><br><small>${walking} min between stops · ${visiting} min visiting${exit?` · ${exit} min to exit`:''}</small></span><span class="tag">${state.plan.length} stops</span></div>
     <p class="subtle">Starts at ${gemNodes[state.arrival].name} · ${state.stepFree?'Step-free preference on':'Standard routing'}</p>
-    <ol class="route plan-review-list">${items}</ol>`;
+    ${state.minutes!==null&&total>state.minutes?`<p class="notice">This order is ${total-state.minutes} min over your time budget.</p>`:''}<ol class="route plan-review-list">${items}</ol>`;
 }
 function nextPlan() {
   const seen = state.history.flatMap(visit => visit.visited);
@@ -231,10 +237,10 @@ function list(ids) {
   }).join('')}</ol>`;
 }
 function companion(message, mood=heruMood, extra='') {
-  return panel(`${heruMascotSvg(mood)}<div><strong>Heru</strong><p>${message}</p>${extra}</div>`,'falcon');
+  return panel(`${heruMascotSvg(mood)}<div><strong>Horus</strong><p>${message}</p>${extra}</div>`,'falcon');
 }
 function intro() {
-  return `<section class="story-cover"><img class="story-cover-image" src="${images}gem-facade.jpg" alt="" fetchpriority="high"><div class="story-cover-copy"><p class="eyebrow">Grand Egyptian Museum · Giza</p><h1 tabindex="-1">What would make today<br><em>a great museum visit?</em></h1><p>Heru will shape a personal route around your time, interests, one must-see stop, and access needs.</p><div class="row"><a class="button" href="#visit-question">${arrow('Plan with Heru')}</a><button type="button" class="ghost" data-act="quick-nav" data-value="map">${arrow('Explore the map')}</button></div><p class="subtle">All map geometry, indoor locations, queues, and operational events in this demo are simulated.</p></div></section>`;
+  return `<section class="story-cover"><img class="story-cover-image" src="${images}gem-facade.jpg" alt="" fetchpriority="high"><div class="story-cover-copy"><p class="eyebrow">Grand Egyptian Museum · Giza</p><h1 tabindex="-1">Your ticket is confirmed</h1><p>Sample booking. Plan what to see and how to get there with Horus.</p><div class="row"><a class="button" href="#visit-question">${arrow('Plan my visit')}</a><button type="button" class="ghost" data-act="quick-nav" data-value="map">${arrow('Explore the map')}</button></div><p class="subtle">All map geometry, indoor locations, queues, and operational events in this demo are simulated.</p></div></section>`;
 }
 function emailEntry() {
   if (state.account?.email && !editingEmail) {
@@ -260,11 +266,12 @@ function before() {
   const draft=visitDraft();
   const planning=draft.editing||(!draft.plans&&!state.plan.length);
   if (planning) return `${intro()}<div class="previsit-story">${previsitScreen()}${companion('Take your time — I’ll keep this short and save your preferences on this device.','think')}</div>`;
-  const route=panel(`<div class="section-head"><h2 id="visit-itinerary" tabindex="-1">Journey Passport</h2><span class="tag">${visitTimeLabel()}</span></div>
+  if (draft.saved&&!draft.showPlan) return panel(`<div class="completion-welcome"><div class="completion-heru heru-victory-once">${heruMascotSvg('dance')}</div><div><h1 tabindex="-1">You’re ready to explore GEM</h1><p>Horus saved your itinerary and visitor profile on this device. See you at the museum!</p>${primary(arrow('View my visit plan'),'pre-view')}</div></div>`,'stack visit-saved');
+  const route=panel(`<div class="section-head"><h2 id="visit-itinerary" tabindex="-1">Visit plan</h2><span class="tag">${visitTimeLabel()}</span></div>
     ${previsitReview()}
-     ${state.plan.length?`${planReview()}<div class="story-next"><div><strong>Ready to head inside?</strong><p class="subtle">Estimated timings and route geometry are simulated. Your profile stays on this device.</p></div>${primary(arrow('Begin my visit'),'activate')}</div>`:'<p class="notice">No complete route fits these choices yet. Edit your preferences to try again.</p>'}`,'stack');
-  return `${banner('Before the visit','Your Journey Passport','Heru built this timeline from your answers. Map, timings, and events are simulated.')}
-     <div class="layout"><div class="stack">${route}</div><aside class="stack">${companion(passportHeruChoice(),'ready',heruTwinBubble())}${walkPanel()}</aside></div>`;
+     ${state.plan.length?`${planReview()}<div class="story-next"><div><strong>Ready to head inside?</strong><p class="subtle">Estimated timings and route geometry are simulated. Your profile stays on this device.</p></div>${draft.saved?primary(arrow('Begin my visit'),'activate'):primary(arrow('Save visit plan'),'pre-save')}</div>`:'<p class="notice">No complete route fits these choices yet. Edit your preferences to try again.</p>'}`,'stack');
+  return `${banner('Before the visit',draft.saved?'Your saved visit plan':'Review your visit plan','Check the stops and order before you go.')}
+     <div class="layout"><div class="stack">${route}</div><aside class="stack">${companion(passportHeruChoice(),'ready')}${walkPanel()}</aside></div>`;
 }
 function map() {
   const group=blueprintGroups[mapLayer]??blueprintGroups.campus;
@@ -306,8 +313,8 @@ function groupPanel() {
 function currentPanel() {
   const item = currentStop();
   if (state.visitDemo?.active) {
-    if (!item) return panel('<h2>Visit complete</h2><p>Heru is preparing your visit summary.</p>');
-    return panel(`${picture(item)}<div>${tag(item)}<h2>${item.name}</h2><p class="subtle">Heru is guiding the simulated route automatically. No checkpoint tap is needed. Location and map data are simulated.</p></div>`,'current');
+    if (!item) return panel('<h2>Visit complete</h2><p>Horus is preparing your visit summary.</p>');
+    return panel(`${picture(item)}<div>${tag(item)}<h2>${item.name}</h2><p class="subtle">Horus is guiding the simulated route automatically. No checkpoint tap is needed. Location and map data are simulated.</p></div>`,'current');
   }
   if (!item) return panel('<h2>Route complete</h2><p>Your visited stops and quest progress are ready for the journal.</p>');
   const anchor = campusAnchor[item.id]??'Illustrative museum stop';
@@ -353,7 +360,7 @@ function itineraryDuring() {
   if (state.navFree) return `${banner('During the visit','Explore GEM freely.','Pick any mapped destination on the Active Route Map, or open Blueprints for reference.')}
     <div class="layout live-layout"><div class="stack visit-tools">${panel(`<h2>Explore at your pace</h2><p>Choose a destination on the Active Route Map, or open the supplied GEM reference blueprints.</p><div class="row">${chip('Open blueprints','walk-blueprints')}${chip(state.plan.length?'Back to my itinerary':'Back to planning','walk-resume')}${state.freeReturn===1?chip('Journey Passport','dv-passport'):''}</div>`,'stack')}${visitStopTools()}${companion('I can guide you to any mapped stop you select.')}</div><aside class="stack">${walkPanel()}</aside></div>`;
   if (state.visitDemo?.needsStaff) return `${banner('Route needs help','Ask museum staff for an accessible route.','The sample graph found no feasible route for these preferences. Do not rely on this preview for live directions.')}
-    <div class="layout live-layout"><div class="stack">${panel(`<h2>Heru paused the simulation</h2><p>${html(state.notice)}</p><p class="subtle">No further movement or event timers are running.</p>`,'stack')}</div><aside class="stack">${walkPanel()}</aside></div>`;
+    <div class="layout live-layout"><div class="stack">${panel(`<h2>Horus paused the simulation</h2><p>${html(state.notice)}</p><p class="subtle">No further movement or event timers are running.</p>`,'stack')}</div><aside class="stack">${walkPanel()}</aside></div>`;
   if (state.visitDemo?.active) {
     const next=currentStop();
     const completed=state.visited.length;
@@ -417,7 +424,7 @@ function completedJournal() {
   return `${banner('Visit complete','Thanks for exploring GEM with me.','Your simulated visit is complete. Here is your saved Journey Passport summary.',`<span class="tag">Visit complete</span>`)}
     <div class="layout completion-layout">
       <div class="stack">
-        ${panel(`<div class="completion-welcome"><div class="completion-heru">${heruMascotSvg('dance')}</div><div><p class="eyebrow">Heru’s farewell</p><h2>That was a wonderful visit.</h2><p>${farewell}</p></div></div>
+        ${panel(`<div class="completion-welcome"><div class="completion-heru">${heruMascotSvg('dance')}</div><div><p class="eyebrow">Horus’s farewell</p><h2>That was a wonderful visit.</h2><p>${farewell}</p></div></div>
           <p class="notice" role="status">${completed.savedOnDevice?'Profile saved on this device':'This browser blocked local storage. Keep this tab open to retain your summary.'}</p>`,'stack completion-card')}
         ${highlight?panel(`<p class="eyebrow">Your visit highlight</p><div class="completion-highlight">${picture(highlight)}<div><h2>${html(highlight.name)}</h2><p>${html(highlight.area)}</p><p class="subtle">${html(demoStopDescriptions[highlight.id]??'A highlight from your personal route.')}</p></div></div>`,'stack'):''}
         ${panel(`<div class="section-head"><h2>Places visited</h2><span class="tag">${visitStops.length} stops</span></div>
@@ -632,6 +639,15 @@ function renderAction(button) {
     case 'reset': showDialog('Reset the demo?', 'This clears your local visit history, preferences and rewards.', 'reset-confirm','Reset my demo'); return;
     case 'reset-confirm': dialog.close(); stopVisitSimulation(); state = initialState(); changeStage(0); return;
     case 'activate':
+      if (visitDraft().saved && state.plan.length && !state.completedVisit) {
+        stopVisitSimulation();
+        Object.assign(state,{visited:[],quests:[],questProofs:{},closedLifts:[],visitDemo:null,
+          position:state.positionSource==='checkpoint'?state.position:'',previousPosition:'',walkedMinutes:0,navTarget:'',navExit:false,
+          navFree:false,navAuto:false,navAvoid:false,navSample:false,notice:'',duringVisit:{mode:'classic',game:'look-and-find'}});
+        changeStage(1);
+        jumpToWalk();
+        return;
+      }
       if (!state.completedVisit && state.plan.length) {
         stopVisitSimulation();
         Object.assign(state,{
@@ -744,7 +760,7 @@ main.addEventListener('change', event => {
   if (input.dataset.walkSetting) {
     const key=input.dataset.walkSetting;
     state[key]=input.value;
-    if (key==='position') state.previousPosition='';
+    if (key==='position') { state.previousPosition='';state.positionSource='manual'; }
     if (key==='navTarget') { state.navExit=false; if (state.navFree && !input.value) state.navTarget=''; }
     navResetView();
     save();
@@ -823,5 +839,6 @@ if (state.stage===0 && state.previsit?.plans?.best?.exit===undefined && state.pr
 if (pendingVisitCheckpoint) view=4;
 render();
 openInvitedGroup();
+setupSharedGroup();
 if (mapDemo && view===1) jumpToWalk();
 if (state.visitDemo?.active&&view===1) window.setTimeout(resumeVisitSimulation,220);

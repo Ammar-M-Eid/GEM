@@ -56,7 +56,7 @@ function companionContent() {
   if (!panel || panel.hidden) return;
   const mood=state.completedVisit?'happy':heruMood;
   const showTwin=Boolean(state.plan.length && state.stage<2);
-  panel.innerHTML=`<div class="falcon-title">${heruMascotSvg(mood)}<div><strong>Heru</strong><small>Your GEM companion</small></div><button class="text-btn" data-act="falcon-toggle" aria-label="Close Heru">Close</button></div>
+  panel.innerHTML=`<div class="falcon-title">${heruMascotSvg(mood)}<div><strong>Horus</strong><small>Your GEM companion</small></div><button class="text-btn" data-act="falcon-toggle" aria-label="Close Horus">Close</button></div>
   <p>${guideMessage()}</p><div class="heru-progress"><span>Journey progress</span><strong>${state.visited.length}/${state.plan.length||'—'} stops</strong></div>
   ${showTwin?heruTwinBubble():''}
   <div class="row">${state.completedVisit?'':chip('Open map','quick-nav','map')}${!state.completedVisit&&!state.visitDemo?.active?chip('Surprise me','heru-surprise'):''}
@@ -77,7 +77,7 @@ function openFalcon() {
 }
 function heruNudgeText() {
   if (view===0) return state.plan.length?'Your Journey Passport is ready. Tap Begin my visit when you are ready.':'Tell me what would make today great and I’ll plan your route.';
-  if (view===1) return state.plan.length?'Heru guides this sample route automatically. Location is simulated, not live.':'Choose a place on the map to preview a sample route.';
+  if (view===1) return state.plan.length?'Horus guides this sample route automatically. Location is simulated, not live.':'Choose a place on the map to preview a sample route.';
   if (view===4) return 'Your plan and discoveries stay together here.';
   if (view===2) return 'Your completed visit summary is saved on this device.';
   return 'Your saved interests can shape a different trail.';
@@ -88,8 +88,8 @@ function showHeruNudge(message=heruNudgeText(),force=false) {
   if (!force && lastHeruNudgeView===view) return;
   if (!force) lastHeruNudgeView=view;
   const mapAction=view===0?'heru-nudge-map':'heru-nudge-open';
-  const mapLabel=view===0?'Open map':'Ask Heru';
-  nudge.innerHTML=`<div><strong>Heru’s tip</strong><p>${message}</p></div><div class="heru-nudge-actions"><button type="button" data-act="${mapAction}">${mapLabel}</button><button type="button" data-act="heru-nudge-dismiss" aria-label="Dismiss tip">×</button></div>`;
+  const mapLabel=view===0?'Open map':'Ask Horus';
+  nudge.innerHTML=`<div><strong>Horus’s tip</strong><p>${message}</p></div><div class="heru-nudge-actions"><button type="button" data-act="${mapAction}">${mapLabel}</button><button type="button" data-act="heru-nudge-dismiss" aria-label="Dismiss tip">×</button></div>`;
   nudge.hidden=false;
   window.clearTimeout(heruNudgeTimer);
   heruNudgeTimer=window.setTimeout(()=>{nudge.hidden=true;},6500);
@@ -297,7 +297,7 @@ function guideAction(act,value) {
       }
       if (!document.querySelector('#falcon-panel').hidden) openFalcon();
       enterFreeExploration(choice);
-      showHeruNudge(`Heru picked ${stop(choice)?.name??gemNodes[choice].name} for you! +5 demo curiosity points.`,true);
+      showHeruNudge(`Horus picked ${stop(choice)?.name??gemNodes[choice].name} for you! +5 demo curiosity points.`,true);
       return;
     }
     case 'falcon-map': openFalcon(); jumpToWalk(); return;

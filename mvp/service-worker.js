@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'horus-gem-shell-v10';
+const CACHE_NAME = 'horus-gem-shell-v12';
 const APP_FILES = [
   './',
   './index.html',
@@ -18,6 +18,7 @@ const APP_FILES = [
   './navigation.js',
   './portrait-assets.js',
   './journey-ui.js',
+  './floor-stack.js',
   './walk-motion.js',
   './atlas-ui.js',
   './guide.js',
@@ -78,7 +79,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.endsWith('.json')) return;
+  if (request.method !== 'GET' || url.origin !== self.location.origin || (url.pathname.endsWith('.json') || /\/api\//.test(url.pathname))) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(

@@ -31,6 +31,14 @@ const gemNodes = {
   liftBase:{name:'Gallery lift A · hall level',layer:'hall',x:421,y:156},
   liftTop:{name:'Gallery lift A · upper level',layer:'gallery',x:782,y:590},
   altLiftBase:{name:'Lift B (alternate lift · simulated)',layer:'hall',x:705,y:302},
+  liftFirst:{name:'Lift A · Floor 1',layer:'first',x:100,y:224},
+  liftSecond:{name:'Lift A · Floor 2',layer:'second',x:100,y:224},
+  firstGallery:{name:'Temporary Exhibition',layer:'first',x:385,y:142},
+  firstRest:{name:'Rest area · Floor 1 (sample)',layer:'first',x:270,y:248},
+  children:{name:'Children’s Museum',layer:'second',x:384,y:138},
+  secondRest:{name:'Family rest area · Floor 2 (sample)',layer:'second',x:270,y:248},
+  rampSecond:{name:'Ramp landing · Floor 2 (sample)',layer:'second',x:500,y:232},
+  rampUpper:{name:'Ramp landing · Floor 3 (sample)',layer:'gallery',x:842,y:540},
   altLiftTop:{name:'Lift B · upper level (simulated)',layer:'gallery',x:613,y:477},
   stairTop:{name:'Grand Staircase landing',layer:'gallery',x:688,y:572},
   westGallery:{name:'West gallery passage',layer:'gallery',x:656,y:517},
@@ -90,7 +98,11 @@ const gemEdges = [
   ['atrium','concourse',1,'concourse'],['atrium','side',2],['side','connector',2],
   ['concourse','connector',1,'concourse'],['connector','liftBase',1],
   ['connector','stair',1,'',true],['hall','stair',2,'',true],['stair','stairTop',2,'',true],
-  ['liftBase','liftTop',2,'lift'],['side','altLiftBase',2],['altLiftBase','altLiftTop',3,'liftAlt'],
+  ['liftBase','liftTop',2,'lift'],
+  ['liftBase','liftFirst',1,'lift'],['liftFirst','liftSecond',1,'lift'],['liftSecond','liftTop',1,'lift'],
+  ['liftFirst','firstRest',1],['firstRest','firstGallery',2],
+  ['liftSecond','secondRest',1],['secondRest','children',2],['secondRest','rampSecond',2],
+  ['rampSecond','rampUpper',4,'ramp'],['rampUpper','eastGallery',2],['side','altLiftBase',1],['altLiftBase','altLiftTop',3,'liftAlt'],
   ['altLiftTop','westGallery',1,'galleries'],['altLiftTop','upperLink',1,'galleries'],['altLiftTop','tutLink',2],
   ['stairTop','westGallery',1,'',true],
   ['liftTop','westGallery',1,'galleries'],['liftTop','eastGallery',2],
@@ -148,7 +160,9 @@ const gemEdges = [
 
 const gemLayers = {
   campus:{label:'Campus', width:879, height:906},
-  hall:{label:'Main Building', width:1000, height:580},
+  hall:{label:'Ground Floor', width:1000, height:580},
+  first:{label:'Floor 1', width:600, height:340},
+  second:{label:'Floor 2', width:600, height:340},
   gallery:{label:'Main Galleries', width:970, height:700},
   tut:{label:'Tutankhamun', width:970, height:650},
   boats:{label:'Khufu’s Boats', width:600, height:420}
@@ -215,6 +229,8 @@ function gemTurn(previous,leg) {
 }
 function gemInstruction(leg,turn='') {
   const from=gemNodes[leg.from], to=gemNodes[leg.to];
+  if (leg.zone==='ramp') return 'Take the sample ramp to '+gemLayers[to.layer].label;
+  if (leg.zone==='lift'&&[from.layer,to.layer].some(layer=>layer==='first'||layer==='second')) return 'Take Lift A to '+gemLayers[to.layer].label;
   if (leg.zone==='liftAlt') return to.layer==='gallery' ? 'Take Lift B (alternate lift) to the upper gallery level' : 'Take Lift B (alternate lift) to the hall level';
   if (leg.zone==='lift' && to.layer==='gallery') return 'Take Gallery lift A to the upper level';
   if (leg.zone==='lift' && from.layer==='gallery') return 'Take Gallery lift A to the hall level';

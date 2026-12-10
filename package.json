@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test tests/browser-navigation.test.cjs"
+    "test": "node --test tests/browser-navigation.test.cjs",
+    "start": "node server.cjs"
   },
   "keywords": [],
   "author": "",

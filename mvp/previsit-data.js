@@ -28,6 +28,7 @@ const previsitGroups = [
 ];
 
 const extraVisitStops=[
+  {id:'children',name:'Children’s Museum',area:'Floor 2 · Family activity',group:'galleries',mark:'●',time:22,access:true,image:'gem-exhibition-hall.jpg',interests:['Family','Discovery','Craft'],quest:'Choose a favorite activity and share what you discovered together.'},
   {id:'boatFirst',name:'Khufu’s Boats Museum',area:'GEM Complex · Boats Museum',group:'galleries',mark:'●',time:22,access:true,image:'gem-obelisk-plaza.jpg',interests:['Boats','Craft','History','Family'],quest:'Look at the form of the vessel and talk about how its parts fit together.'},
   {id:'tutLifestyle',name:'Tutankhamun Galleries',area:'Main Building · Upper floor',group:'royal',mark:'◆',time:18,access:true,image:'gem-galleries.jpg',interests:['Icons','History','Beliefs','Discovery'],quest:'Choose an object that helps you imagine everyday life in the royal household.'},
   {id:'merenptah',name:'Victory Column of Merenptah',area:'Main Building · Grand Hall',group:'royal',mark:'◆',time:10,access:true,image:'gem-atrium.jpg',interests:['Icons','History','Craft'],quest:'Look for a detail that tells you this object was designed to be seen from a distance.'}
@@ -38,6 +39,7 @@ const demoStopDescriptions={
   daily:'Look at everyday objects in the Main Galleries.',craft:'Compare materials and techniques in a gallery stop.',
   royal:'Look for royal symbols and objects in the galleries.',plaza:'Allow time for an outdoor campus stop.',
   hall:'Pause to look at the museum’s architecture.',stories:'Make time to explore symbols and stories in the galleries.',
+  children:'Try hands-on discovery together. Check age guidance and sessions with GEM.',
   boatFirst:'Spend time at the boat exhibits shown on the visitor plan.',tutLifestyle:'Explore a section of the Tutankhamun Galleries.',
   merenptah:'Take a short stop at the column marked on the Grand Hall map.'
 };

@@ -33,7 +33,7 @@ function stopInsertion(item) {
 function openVisitStops() {
   const items=catalog.filter(eligibleVisitStop);
   const search=items.length?`<label for="story-stop-search">Search by attraction or area</label><input type="search" id="story-stop-search" autocomplete="off" placeholder="e.g. Grand Hall" aria-controls="story-stop-results"><div id="story-stop-results" class="story-stop-results" aria-live="polite">${visitStopResults(items)}</div>`:'<p>All eligible attractions are already visited or on your itinerary.</p>';
-  toolDialog('Add a stop',`<p>Choose an attraction. Heru will check how much time it adds and keep your existing stops in order.</p>${search}`);
+  toolDialog('Add a stop',`<p>Choose an attraction. Horus will check how much time it adds and keep your existing stops in order.</p>${search}`);
   dialog.querySelector('#story-stop-search')?.focus({preventScroll:true});
 }
 

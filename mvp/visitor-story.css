@@ -752,3 +752,14 @@ dialog::backdrop{background:#1c2a30a8}
 @media(prefers-reduced-motion:reduce){
   .walk-map[data-view="3d"] *, .ar-guide-dialog *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+/* A choice has a keyboard badge, an icon or image, its copy, and a selection mark. */
+.visit-option-grid:not(.story-time-options) .visit-choice {
+  grid-template-columns: 28px clamp(40px, 7vw, 80px) minmax(0, 1fr) 17px;
+}
+.visit-choice-copy { min-width: 0; overflow-wrap: break-word; }
+@media (max-width: 640px) {
+  .visit-option-grid:not(.story-time-options) .visit-choice {
+    grid-template-columns: 28px 38px minmax(0, 1fr) 14px;
+  }
+}

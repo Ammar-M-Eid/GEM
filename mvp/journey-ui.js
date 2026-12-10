@@ -22,7 +22,9 @@ const activeOptions = avoid => ({
 
 function zoneSnapshot() {
   if (navUi.feed && Date.now() - navUi.feed.updated < 90000) return navUi.feed.zones;
-  return state.navSample ? {campus:'busy',concourse:'busy',galleries:'busy'} : {};
+  if (!state.navSample) return {};
+  const layer=gemNodes[state.position||state.arrival]?.layer;
+  return layer==='campus'?{campus:'busy',concourse:'busy'}:{concourse:'busy'};
 }
 function crowdSource() {
   if (navUi.feed && Date.now() - navUi.feed.updated < 90000) return 'Unverified crowd data';
@@ -162,12 +164,15 @@ function walkSummary(data) {
   const arrival=gemNodes[active.ids.at(-1)];
   const browsing=state.navFree&&!state.navExit&&!destination;
   const blocked=Boolean(destination&&active.legs.length===0&&origin!==destination);
+  const transfers=[...new Set(active.legs.filter(leg=>leg.stairs||gemNodes[leg.from].layer!==gemNodes[leg.to].layer)
+    .map(leg=>leg.stairs?'Stairs':leg.zone==='lift'?'Elevator A':leg.zone==='liftAlt'?'Elevator B':leg.zone==='ramp'?'Ramp':''))].filter(Boolean);
   return `<div class="walk-summary">
     <div class="walk-direction"><span class="turn-icon" aria-hidden="true">${turn==='left'?'↰':turn==='right'?'↱':turn==='reverse'?'↶':'↑'}</span><div><div class="subtle">${browsing?'Free exploration':destination?'Navigation':'Way out'} · ${browsing?'Choose a destination':arrival?`${active.minutes} min walking`:'Route unavailable'}</div>
     <h3>${blocked?'No feasible simulated route':leg?gemInstruction(leg,turn):arrival?`At ${arrival.name}`:'Select another checkpoint'}</h3><p class="subtle">${blocked?'Ask museum staff for an accessible route. Do not rely on this preview for live directions.':arrival&&!browsing?`To ${arrival.name}${door?` via ${gemNodes[door].name}`:''}`:''}</p></div></div>
+   ${active.ids.length&&destination?`<p class="route-access"><strong>${state.stepFree?'Step-free route':'Standard route'}</strong>${transfers.length?` · ${transfers.join(' · ')}`:''}</p>`:''}
    ${state.visitDemo?.events?.liftClosure&&destination?`<div class="crowd-alert"><strong>Lift closed · simulated event</strong><small>Sample map event · not a live venue update</small><p>${state.stepFree?'The route uses the alternate lift shown on this demo map.':'The route was recalculated around the closed lift.'}</p></div>`:''}
    ${state.visitDemo?.needsStaff?`<div class="notice" role="alert"><strong>No feasible simulated route.</strong> Ask museum staff for an accessible route. Do not rely on this preview for live directions.</div>`:''}
-   ${alert ? `<div class="crowd-alert"><strong>${useAlternate?'Rerouted around':'Busy ahead ·'} ${crowdZones[alert.zone]}</strong><small>${crowdSource()}</small><p>${routeChanged?`The quieter route keeps ${destination?gemNodes[destination].name:'your exit'} and ${state.stepFree?'your step-free preference':'your planned stops'}. ${data.alternate.minutes} min walking.`:'The current route is the best available path for your preferences.'}</p>${routeChanged?chip(useAlternate?'Use original path':'Take quieter path','walk-avoid'):''}</div>`:''}
+   ${alert ? `<div class="crowd-alert"><strong>${useAlternate?'Rerouted around':'Busy ahead ·'} ${crowdZones[alert.zone]}</strong><small>${crowdSource()}</small><p>${routeChanged?`The quieter route keeps ${destination?gemNodes[destination].name:'your exit'} and ${state.stepFree?'your step-free preference':'your planned stops'}. ${data.alternate.minutes} min walking.`:'No suitable quieter route is available. Try this stop later or choose another next stop.'}</p>${routeChanged?chip(useAlternate?'Use original path':'Take quieter path','walk-avoid'):''}</div>`:''}
   </div>`;
 }
 function crowdPanel() {
@@ -184,7 +189,7 @@ function navigationTechnology() {
       <li><strong>Map foundation</strong><span>Authorized BIM/CAD plans become visitor vector maps and a multi-floor navigation graph, stored with spatial data in PostGIS and rendered with MapLibre.</span></li>
       <li><strong>Indoor position</strong><span>BLE signal fingerprints with WKNN estimate position; phone IMU PDR tracks movement between readings. A Particle Filter and map matching combine these with walkable paths. BLE, barometer and map constraints help confirm floor changes.</span></li>
       <li><strong>Adaptive routes</strong><span>A* scores time, crowding, queues, access needs and closures on a weighted graph. A closed lift or corridor is removed from usable edges and the route is recalculated. OR-Tools can optimize multi-stop itineraries.</span></li>
-      <li><strong>Crowd intelligence</strong><span>Combine anonymous overhead people counts (local processing, no face recognition or stored identifiable images), mmWave or infrared counters, staff-reported queues and closures, ticket demand, and optional aggregated app signals. No single sensor is treated as the whole picture.</span></li>
+      <li><strong>Crowd intelligence</strong><span>A museum-side WiFi Radar service could estimate aggregate occupancy by zone, including visitors who never open Horus. Compare it with independent headcounts to validate coverage, accuracy and update latency in crowded and quiet periods.</span></li>
       <li><strong>Service stack</strong><span>Flutter with native phone sensors, MapLibre, FastAPI, PostGIS and WebSockets connect maps, positioning, operations updates and the visitor app.</span></li>
     </ol>
     <p class="subtle">These are deployment design choices, not active integrations in this preview. The supplied accuracy figures are targets, not GEM field-test results; official plans, sensor permission and a radio survey are still required.</p>
@@ -196,15 +201,18 @@ function refreshWalkReadout() {
   const data=walkRoutes();
   const source=main.querySelector('[data-occupancy-status]');
   const map=main.querySelector('.walk-map');
+  const stack=main.querySelector('.floor-stack');
   const layer=navUi.layer||gemNodes[data.origin]?.layer||'campus';
   if (source) source.textContent=crowdSource();
   const crowd=main.querySelector('.story-crowd');
   if (crowd&&!crowd.contains(document.activeElement)) crowd.outerHTML=crowdPanel();
   if (!current.contains(document.activeElement)) current.outerHTML=walkSummary(data);
   if (map && !walkMotion.frame && !map.contains(document.activeElement)) {
-    map.querySelector('.walk-world').outerHTML=walkDrawing(layer,data);
+    const world=map.querySelector('.walk-world');
+    if (world) world.outerHTML=walkDrawing(layer,data);
     refreshLocationMarker(data);
   }
+  if (stack) stack.outerHTML=floorStackDrawing(layer,data);
   const notice=data.alert?`${data.useAlternate?'Rerouted around':'Busy ahead at'} ${crowdZones[data.alert.zone]}.`:'';
   if (notice!==navUi.crowdNotice && notice) status.textContent=notice;
   navUi.crowdNotice=notice;
@@ -213,13 +221,13 @@ function walkPanel() {
   const data=walkRoutes(), {active,destination}=data;
   const layer=navUi.layer || gemNodes[data.origin]?.layer || 'campus';
   const focused=walkNode(navUi.inspected);
-  const fromLabel=view===0 ? 'Start at' : 'Set my checkpoint';
-  const sourceChoices=view===0 ? gemArrivals : [...gemArrivals,...gemDoors,...collectionTargets()];
-  const markerStatus=view===0 ? 'Route preview' : walkMotion.running ? 'Simulated walk' : 'Simulated checkpoint';
+  const fromLabel=view===0 ? 'Start at' : 'Choose a starting point';
+  const sourceChoices=view===0 ? gemArrivals : [...gemArrivals,...gemDoors,...collectionTargets(),'firstGallery','liftSecond','galleryEntry'];
+  const markerStatus=view===0?'Route preview':walkMotion.running?'Simulated walk':!state.position?'Approximate start':state.positionSource==='checkpoint'?'Confirmed checkpoint':'Selected or simulated position';
   const canAdvance=active.legs.length && view!==0;
   const exits=state.navExit || view===2 || (!state.navFree&&!destination&&!state.navTarget);
   const targetOptions=[...new Set([...collectionTargets(),...atlasRoutable])].filter(id=>!state.stepFree || stop(id)?.access!==false);
-  const shortLayerLabels={campus:'Campus',hall:'Main Building',gallery:'Main Galleries',tut:'Tutankhamun',boats:'Boats'};
+  const shortLayerLabels={campus:'Campus',hall:'Ground',first:'Floor 1',second:'Floor 2',gallery:'Floor 3',tut:'Tutankhamun',boats:'Boats'};
   const routeChips=view===1&&!state.navFree&&state.plan.length
     ? `<div class="walk-route-strip" aria-label="Planned route progress">${state.plan.map((id,idx)=>{
         const done=state.visited.includes(id);
@@ -228,16 +236,21 @@ function walkPanel() {
       }).join('')}</div>`
     : '';
   const autoDemo=Boolean(state.visitDemo?.active && view===1);
+  const inside=['hall','first','second','gallery'].includes(layer);
+  const viewToggle=(inside||layer==='campus')?`<div class="map-view-toggle" role="group" aria-label="Map view">${[['2d','2D'],['3d',inside?'3D floors':'3D']].map(([id,label])=>`<button type="button" data-act="walk-map-view" data-value="${id}" aria-pressed="${navUi.mapView===id}">${label}</button>`).join('')}</div>`:'';
+  const drawing=inside&&navUi.mapView==='3d'?floorStackDrawing(layer,data):walkDrawing(layer,data);
   return panel(`<div class="section-head walk-head"><h2 id="walk-title" tabindex="-1">Active route map</h2><div class="row"><span class="tag">${markerStatus}</span>${autoDemo?`<span class="tag">${html(gemLayers[layer].label)}</span>`:chip('Blueprints','walk-blueprints')}</div></div>
     ${navUi.arrived?`<p class="walk-arrival"><strong>Arrived at ${navUi.arrived}</strong></p>`: ''}
+    ${!autoDemo&&view===1&&!state.position?`<div class="position-fallback"><label>${fromLabel}<select data-walk-setting="position"><option value="">Approximate · ${gemNodes[data.origin].name}</option>${sourceChoices.map(id=>`<option value="${id}">${gemNodes[id].name}</option>`).join('')}</select></label><small>Pick a nearby landmark or open a checkpoint link to improve the estimate.</small></div>`:''}
     ${autoDemo?'':`<div class="map-toolbar map-toolbar-compact">
       <div class="map-floor-pills" role="group" aria-label="Map level">${Object.entries(gemLayers).map(([id,item])=>`<button type="button" class="chip" data-act="walk-layer" data-value="${id}" aria-pressed="${layer===id}">${html(shortLayerLabels[id]??item.label)}</button>`).join('')}</div>
-      ${layer==='campus'?`<div class="map-view-toggle" role="group" aria-label="Campus map view">${[['2d','2D'],['3d','3D']].map(([id,label])=>`<button type="button" data-act="walk-map-view" data-value="${id}" aria-pressed="${navUi.mapView===id}">${label}</button>`).join('')}</div>`:''}
+      ${viewToggle}
     </div>`}
-    <div class="walk-map ${layer}" data-walk-map data-level="${layer}" data-view="${layer==='campus'?navUi.mapView:'2d'}" aria-label="${navUi.mapView==='3d'&&layer==='campus'?'Illustrative 3D campus overview with ten numbered access markers':`Illustrative ${gemLayers[layer].label} route map`}">${walkDrawing(layer,data)}
-      <div class="map-controls">${chip('<span aria-hidden="true">+</span><span class="sr">Zoom in</span>','walk-zoom','in')}${chip('<span aria-hidden="true">−</span><span class="sr">Zoom out</span>','walk-zoom','out')}${chip('<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="6"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg><span class="sr">Recenter</span>','walk-center')}</div>
+    ${inside&&navUi.mapView==='3d'?drawing:`<div class="walk-map ${layer}" data-walk-map data-level="${layer}" data-view="${layer==='campus'?navUi.mapView:'2d'}" aria-label="Illustrative ${gemLayers[layer].label} route map">${drawing}
+      <div class="map-controls">${chip('<span aria-hidden="true">+</span><span class="sr">Zoom in</span>','walk-zoom','in')}${chip('<span aria-hidden="true">−</span><span class="sr">Zoom out</span>','walk-zoom','out')}${chip('Recenter','walk-center')}</div>
       <div class="map-caption"><span>${gemLayers[layer].label} · Simulated</span> <span class="atlas-zoom">100%</span></div>
-    </div>
+    </div>`}
+    ${inside?floorContents(layer):''}
     ${atlasSheet(focused,navUi.inspected)}
     ${walkSummary(data)}
     ${routeChips}
@@ -350,11 +363,12 @@ function walkAction(act,value) {
     case 'walk-free': enterFreeExploration();return;
     case 'walk-play': return toggleDemoWalk();
     case 'walk-layer':
-      Object.assign(navUi,{layer:value,mapView:'2d',zoom:1,x:0,y:0,inspected:'',follow:false});
+      if (!Object.hasOwn(gemLayers,value)) return;
+      Object.assign(navUi,{layer:value,zoom:1,x:0,y:0,inspected:'',follow:false});
       redraw(`[data-act="walk-layer"][data-value="${value}"]`); return;
     case 'walk-map-view':
       if (!['2d','3d'].includes(value)) return;
-      Object.assign(navUi,{layer:'campus',mapView:value,zoom:1,x:0,y:0,inspected:'',follow:false});
+      Object.assign(navUi,{mapView:value,zoom:1,x:0,y:0,inspected:'',follow:false});
       redraw(`[data-act="walk-map-view"][data-value="${value}"]`);
       return;
     case 'walk-search-pick': return selectAtlasPlace(value);
@@ -422,7 +436,7 @@ function walkAction(act,value) {
       const avoid=!walkRoutes().useAlternate;
       if (!avoid) state.navAuto=false;
       state.navAvoid=avoid;
-      navResetView();redraw();return;
+      cancelWalkMotion();redraw('.crowd-alert [data-act="walk-avoid"]');return;
     }
     case 'walk-ar':
       if (walkMotion.running) { pauseDemoWalk(); redraw(); }

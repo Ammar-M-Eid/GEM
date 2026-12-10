@@ -381,7 +381,7 @@ function duringVisitAction(action,value) {
   if (action==='dv-checkpoint' && pendingVisitCheckpoint && view===4) {
     navResetView();
     const name=gemNodes[pendingVisitCheckpoint].name;
-    state.position=pendingVisitCheckpoint;state.previousPosition='';pendingVisitCheckpoint='';
+    state.position=pendingVisitCheckpoint;state.positionSource='checkpoint';state.previousPosition='';pendingVisitCheckpoint='';
     const url=new URL(location.href);url.searchParams.delete('checkpoint');
     try { history.replaceState(null,'',url); } catch {}
     status.textContent=`Checkpoint confirmed: ${name}.`;
