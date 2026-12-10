@@ -1698,6 +1698,15 @@
     .cover-brand img { width:66px; height:66px; padding:6px; object-fit:contain; background:#fff9ef; border-radius:6px; }
     .cover-brand .event-badge { margin:0; }
     @media (max-width:600px) { .cover-brand img { width:51px; height:51px; } }
+
+    .bmc-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin:0; }
+    .bmc-grid > div { padding:.8rem 1rem;background:#13202ceb;border:1px solid #d7af774d;min-width:0; }
+    .bmc-grid .bmc-value { background:#183c3de8;border-color:#71b3a8a6; }
+    .bmc-grid dt { font-weight:800;color:#ffe1a5;font-size:clamp(.92rem,1.45vw,1.2rem); }
+    .bmc-grid dd { margin:.3rem 0 0;color:#f0f3f4;font-size:clamp(.84rem,1.2vw,1rem);line-height:1.42; }
+    .bmc-source { color:#ecdfc8;font-size:.8rem;margin-top:.85rem; }
+    @media(max-width:700px) { .bmc-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:390px) { .bmc-grid { grid-template-columns:1fr; } }
   </style>
 </head>
 <body>
@@ -1738,7 +1747,7 @@
 
   <!-- Whisper-quiet right chapter rail (no bulky buttons) -->
   <nav class="chapter-rail" aria-label="Presentation sections">
-    <span class="rail-counter" id="rail-counter">01 / 08</span>
+    <span class="rail-counter" id="rail-counter">01 / 09</span>
     <ol class="rail-dots" id="rail-dots"></ol>
   </nav>
 
@@ -1749,7 +1758,7 @@
   <main class="deck-main" id="deck-main">
 
     <!-- SLIDE 1: HOOK (20s) — Depth zoom & vertical clip unmask over GEM twilight facade -->
-    <section class="slide slide-hook" id="hook" data-slide-index="0" aria-label="Slide 1 of 8: A ticket is only the start">
+    <section class="slide slide-hook" id="hook" data-slide-index="0" aria-label="Slide 1 of 9: A ticket is only the start">
       <div class="hook-frame" aria-hidden="true"></div>
       <div class="slide-inner">
         <div class="hook-content">
@@ -1766,7 +1775,7 @@
     </section>
 
     <!-- SLIDE 2: PROBLEM (20s) — Enters from LEFT, Evidence from BOTTOM-RIGHT -->
-    <section class="slide" id="problem" data-slide-index="1" aria-label="Slide 2 of 8: The decisions after booking">
+    <section class="slide" id="problem" data-slide-index="1" aria-label="Slide 2 of 9: The decisions after booking">
       <div class="slide-inner">
         <p class="eyebrow" data-bind="s2.eyebrow" data-enter="left"></p>
         <h2 class="slide-headline" data-bind="s2.headline" data-enter="left" data-stagger="1"></h2>
@@ -1797,7 +1806,7 @@
     </section>
 
     <!-- SLIDE 3: SOLUTION (18s) — Copy descends from TOP, Mockup glides from RIGHT -->
-    <section class="slide" id="solution" data-slide-index="2" aria-label="Slide 3 of 8: Build a plan together">
+    <section class="slide" id="solution" data-slide-index="2" aria-label="Slide 3 of 9: Build a plan together">
       <div class="slide-inner solution-grid">
         <div>
           <p class="eyebrow" data-bind="s3.eyebrow" data-enter="top"></p>
@@ -1816,7 +1825,7 @@
     </section>
 
     <!-- SLIDE 4: HOW IT WORKS (17s) — Header TOP-LEFT, Steps from LEFT / BOTTOM / RIGHT -->
-    <section class="slide" id="how-it-works" data-slide-index="3" aria-label="Slide 4 of 8: The indoor navigation problem">
+    <section class="slide" id="how-it-works" data-slide-index="3" aria-label="Slide 4 of 9: The indoor navigation problem">
       <div class="slide-inner">
         <p class="eyebrow" data-bind="s4.eyebrow" data-enter="top-left"></p>
         <h2 class="slide-headline" data-bind="s4.headline" data-enter="top-left" data-stagger="1"></h2>
@@ -1829,7 +1838,7 @@
     </section>
 
     <!-- SLIDE 5: DEMO (120s) — Theater zooms from BOTTOM, notes glide from LEFT / BOTTOM / RIGHT -->
-    <section class="slide" id="demo" data-slide-index="4" aria-label="Slide 5 of 8: A group visit in two minutes">
+    <section class="slide" id="demo" data-slide-index="4" aria-label="Slide 5 of 9: The whole visit in two minutes">
       <div class="slide-inner">
         <div class="demo-header">
           <p class="eyebrow" data-bind="s5.eyebrow" data-enter="top"></p>
@@ -1842,7 +1851,7 @@
     </section>
 
     <!-- SLIDE 6: WHY IT'S DIFFERENT (45s) — Opposing Split-Axis LEFT vs RIGHT -->
-    <section class="slide" id="why-different" data-slide-index="5" aria-label="Slide 6 of 8: The reroute decision">
+    <section class="slide" id="why-different" data-slide-index="5" aria-label="Slide 6 of 9: The reroute decision">
       <div class="slide-inner">
         <p class="eyebrow" data-bind="s6.eyebrow" data-enter="top"></p>
         <h2 class="slide-headline" data-bind="s6.headline" data-enter="unmask" data-stagger="1"></h2>
@@ -1866,7 +1875,7 @@
     </section>
 
     <!-- SLIDE 7: FEASIBILITY & IMPACT (40s) — Header RIGHT, Pillars cascade from TOP, Metric from LEFT -->
-    <section class="slide" id="feasibility-impact" data-slide-index="6" aria-label="Slide 7 of 8: What GEM would need to validate">
+    <section class="slide" id="feasibility-impact" data-slide-index="6" aria-label="Slide 7 of 9: What GEM would need to validate">
       <div class="slide-inner">
         <p class="eyebrow" data-bind="s7.eyebrow" data-enter="right"></p>
         <h2 class="slide-headline" data-bind="s7.headline" data-enter="right" data-stagger="1"></h2>
@@ -1900,8 +1909,27 @@
       </div>
     </section>
 
-    <!-- SLIDE 8: CLOSING & ASK (20s) — Grand Converging Finale Over GEM Facade -->
-    <section class="slide" id="closing-ask" data-slide-index="7" aria-label="Slide 8 of 8: The group’s visit">
+    <section class="slide" id="business-model" data-slide-index="7" aria-label="Slide 8 of 9: Business Model Canvas">
+      <div class="slide-inner">
+        <p class="eyebrow" data-enter="top">Business Model Canvas</p>
+        <h2 class="slide-headline" data-enter="left">Free for visitors, funded by institutions</h2>
+        <dl class="bmc-grid" data-enter="bottom">
+          <div><dt>Key partnerships</dt><dd>Technology providers, schools and universities, tourism and cultural partners, sponsors and content studios</dd></div>
+          <div><dt>Key activities</dt><dd>Maintain maps and access data, validate learning content, refresh games, support staff and partners</dd></div>
+          <div class="bmc-value"><dt>Value proposition</dt><dd>Personal visit planning, 2D and 3D navigation, solo and group games, and a reason to return</dd></div>
+          <div><dt>Key resources</dt><dd>Mobile web app, GEM floor maps, learning content, game engine, team and museum-approved data</dd></div>
+          <div><dt>Visitor relationships</dt><dd>Self-service onboarding, progress and badges, personalized suggestions, recap and feedback</dd></div>
+          <div><dt>Visitor segments</dt><dd>Individuals, families and friends, tourists, first-time visitors, students and school groups</dd></div>
+          <div><dt>Channels</dt><dd>Ticket and on-site QR codes, GEM web channels, group bookings, and post-visit sharing</dd></div>
+          <div><dt>Cost structure</dt><dd>Product and map maintenance, content, hosting and security, staff training, testing and support</dd></div>
+          <div class="bmc-value"><dt>Funding</dt><dd>Museum operating budget, tourism and education partnerships, sponsorships and cultural grants</dd></div>
+        </dl>
+        <p class="bmc-source">Proposed model. Sponsorships require GEM approval. Based on the supplied Business Model Canvas and three-year income statement.</p>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: CLOSING & ASK (20s) — Grand Converging Finale Over GEM Facade -->
+    <section class="slide" id="closing-ask" data-slide-index="8" aria-label="Slide 9 of 9: The group’s visit">
       <div class="slide-inner closing-wrap">
         <p class="eyebrow" data-bind="s8.eyebrow" data-enter="top"></p>
         <h2 class="closing-project" data-bind="s8.projectName" data-enter="unmask" data-stagger="1"></h2>
@@ -1943,7 +1971,7 @@
       <div class="presenter-meta-grid">
         <div class="p-stat">
           <span class="p-stat-label">Slide</span>
-          <span class="p-stat-value" id="p-slide-pos">01 / 08</span>
+          <span class="p-stat-value" id="p-slide-pos">01 / 09</span>
         </div>
         <div class="p-stat">
           <span class="p-stat-label">Target Window</span>
@@ -2088,7 +2116,7 @@
         },
         {
           "id": "demo",
-          "title": "A group visit in two minutes",
+          "title": "The whole visit in two minutes",
           "durationSeconds": 120,
           "rubricCue": "1:15–3:15 · Embedded demo",
           "presenterNotes": [
@@ -2096,12 +2124,12 @@
           ],
           "content": {
             "eyebrow": "Two-minute app demo",
-            "headline": "One group, one shared plan",
+            "headline": "From booking to the next visit",
             "media": {
               "type": "video",
-              "videoSrc": "media/demo.mp4?v=mobile-visit",
-              "fallbackImageSrc": "media/demo-poster.jpg?v=mobile-visit",
-              "alt": "Portrait walkthrough of planning together, choosing a tour, step-free rerouting, feedback and saving a next visit",
+              "videoSrc": "media/demo.mp4?v=whole-journey",
+              "fallbackImageSrc": "media/demo-poster.jpg?v=whole-journey",
+              "alt": "Portrait walkthrough of group planning, step-free routing, solo and group games, quest rewards, feedback, and saving a return visit",
               "placeholderTitle": "Group visit demo",
               "placeholderHint": "Open the local demo MP4 from the media folder."
             }
@@ -2115,10 +2143,10 @@
         {
           "id": "why-different",
           "title": "The reroute decision",
-          "durationSeconds": 45,
-          "rubricCue": "3:15–4:00 · Live",
+          "durationSeconds": 35,
+          "rubricCue": "3:15–3:50 · Live",
           "presenterNotes": [
-            "During the standard tour, the group was heading to the Craft and Materials Trail. Their route starts at the Grand Hall, the landmark selected in the demo. Horus matches that landmark to a node on the ground floor. The route graph connects corridors to lifts and galleries. Step-free is a hard filter, so the engine drops stair links first. The shortest route initially uses Elevator A. When the sample signal marks the main concourse busy, the engine adds a cost to that corridor. The quieter path uses the side concourse and Elevator B. The destination and access preference stay the same."
+            "The standard tour starts at a selected Grand Hall landmark. Horus matches it to a graph node. It filters out stairs for step-free routes, then compares walking time and crowd penalties. The initial route uses Elevator A. When simulated crowd data marks the main concourse busy, the quieter route uses Elevator B. The Craft and Materials Trail remains the next stop."
           ],
           "content": {
             "eyebrow": "How the reroute worked",
@@ -2159,10 +2187,10 @@
         {
           "id": "feasibility-impact",
           "title": "What GEM would need to validate",
-          "durationSeconds": 40,
-          "rubricCue": "4:00–4:40 · Live",
+          "durationSeconds": 30,
+          "rubricCue": "3:50–4:20 · Live",
           "presenterNotes": [
-            "The invitation, itinerary blend and route engine ran in the app. The visitor selected the starting landmark, and the geometry, lift positions and occupancy event are sample data. At GEM, surveyed floor plans and approved checkpoint signs would give the browser reliable starting points. Native indoor ranging could estimate floor and zone between checkpoints. WiFi Radar could provide aggregate estimates from museum infrastructure, including people who never open Horus. We’d compare its estimates with independent counts across zones and busy periods to measure coverage, accuracy and update latency."
+            "The map, invitations and shared game scores run in the app. The geometry, lifts and crowd signal are modeled. GEM would need surveyed routes and approved checkpoint signs. Venue-side WiFi Radar could estimate occupancy for people who never open Horus. Compare its estimates with independent counts before using them to guide visitors."
           ],
           "content": {
             "eyebrow": "Prototype and venue pilot",
@@ -2189,18 +2217,33 @@
           }
         },
         {
+          "id": "business-model",
+          "title": "Business Model Canvas",
+          "durationSeconds": 25,
+          "rubricCue": "4:20–4:45 · Live",
+          "presenterNotes": [
+            "Horus is designed as a museum-owned service with free visitor access. GEM funds core operations, and schools, tour operators, sponsors and cultural grants can support expansion. The workbook models ten mission or badge sponsorship slots in Year One. Rewards are digital points and badges. The modeled discounts apply to partner terms."
+          ],
+          "glow": {
+            "x": "48%",
+            "y": "44%",
+            "color": "rgba(86, 194, 188, 0.21)"
+          },
+          "content": {}
+        },
+        {
           "id": "closing-ask",
           "title": "The group’s visit",
-          "durationSeconds": 20,
-          "rubricCue": "4:40–5:00 · Live",
+          "durationSeconds": 15,
+          "rubricCue": "4:45–5:00 · Live",
           "presenterNotes": [
-            "The group agreed on a plan that worked for children and friends. They adapted it inside GEM and stayed together. At the end, Nour left feedback and saved another visit in her profile, ready for next time."
+            "The group planned together, adapted its route, and earned a digital badge by exploring. Nour left feedback and saved a return visit. Horus connects what visitors do before, during, and after GEM."
           ],
           "content": {
             "eyebrow": "The visitor outcome",
             "projectName": "HORUS",
             "takeaway": "The group agreed on a visit before arriving and adapted it inside GEM.",
-            "ask": "The group stayed together, shared feedback, and left with a plan for next time.",
+            "ask": "Explore together, earn digital achievements, and leave with a plan for next time.",
             "teamCredits": "GEM Hackathon Team",
             "contactLink": "mvp/index.html",
             "contactLabel": "Open Horus ↗"
@@ -2580,8 +2623,8 @@
         setText('s7.evidenceSource', s7.evidenceSource, true);
         if (!hasMetric) document.getElementById('s7-metric-band').hidden = true;
 
-        // Slide 8
-        const s8 = cfgSlides[7].content;
+        // Closing slide
+        const s8 = cfgSlides.find(slide => slide.id === 'closing-ask').content;
         setText('s8.eyebrow', s8.eyebrow);
         setText('s8.projectName', s8.projectName);
         setText('s8.takeaway', s8.takeaway);
