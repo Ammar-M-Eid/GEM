@@ -1,3 +1,5 @@
+<a href="https://gem-mvp.vercel.app"><img align="right" width="144" alt="Scan to open the GEM Vercel deployment" src="media/horus-vercel-qr.png"></a>
+
 # HORUS · GEM visitor companion
 
 Horus helps solo visitors, families, and groups make a visit plan, explore GEM, and save a plan for next time.
