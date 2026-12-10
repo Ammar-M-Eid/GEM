@@ -6,6 +6,8 @@ Horus helps solo visitors, families, and groups make a visit plan, explore GEM, 
 
 Every push to `main` runs the browser tests and deploys the static site to [https://ammar-m-eid.github.io/GEM/](https://ammar-m-eid.github.io/GEM/). Pull requests run the tests without deploying. The deployment includes the pitch and visitor app; server-backed shared games, community listings, and automatic group syncing require the Node.js server. Static invitation responses can still be shared manually.
 
+For the first deployment, either add a repository secret named `PAGES_TOKEN` with Pages write permission so the workflow can enable Pages, or enable Pages manually in Settings > Pages with GitHub Actions as the source. Once Pages is enabled, the workflow can use the built-in token.
+
 ## Run the app and pitch
 
 From this folder, run Node.js 22 or later:

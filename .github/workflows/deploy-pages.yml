@@ -45,6 +45,7 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
+          token: ${{ secrets.PAGES_TOKEN || github.token }}
           enablement: true
       - name: Prepare static site
         run: |
